@@ -45,17 +45,15 @@ type FieldMetadataRegistry = ReturnType<typeof getDefaultFieldMetadataRegistry>;
 
 const STRUCTURAL_FIELD_TYPES = new Set(['array', 'map', 'object', 'oneof']);
 
-function collectFields(
-  fields: ParsedField[],
-  path: readonly string[] = []
-): Array<{ field: ParsedField; path: string }> {
-  return fields.flatMap((field) => {
+function collectFields(fields: ParsedField[], path: readonly string[] = []) {
+  const entries: Array<{ field: ParsedField; path: string }> = fields.flatMap((field) => {
     const fieldPath = [...path, field.key];
     return [{ field, path: fieldPath.join('.') }, ...collectFields(field.schema ?? [], fieldPath)];
   });
+  return entries;
 }
 
-function resolvedRenderer(field: ParsedField, registry: FieldMetadataRegistry): string {
+function resolvedRenderer(field: ParsedField, registry: FieldMetadataRegistry) {
   const configured = getFieldUiConfig(field).control;
   if (configured !== undefined && configured !== '') {
     return configured;
@@ -63,7 +61,7 @@ function resolvedRenderer(field: ParsedField, registry: FieldMetadataRegistry): 
   return registry.resolve(field, buildFieldMatchContext(field))?.name ?? resolveRenderFieldType(field);
 }
 
-function hasRenderer(field: ParsedField, renderer: string, registry: FieldMetadataRegistry): boolean {
+function hasRenderer(field: ParsedField, renderer: string, registry: FieldMetadataRegistry) {
   if (STRUCTURAL_FIELD_TYPES.has(field.type) && renderer === field.type) {
     return true;
   }
@@ -78,7 +76,7 @@ function fieldDiagnostics(
   path: string,
   registry: FieldMetadataRegistry,
   dataProviders: DataProviderRegistry | undefined
-): AutoFormConfigurationDiagnostic[] {
+) {
   const diagnostics: AutoFormConfigurationDiagnostic[] = [];
   const renderer = resolvedRenderer(field, registry);
   if (!hasRenderer(field, renderer, registry)) {
@@ -144,7 +142,7 @@ export function inspectAutoFormConfiguration<
   fieldRegistry,
   dataProviders,
   stepper,
-}: InspectAutoFormConfigurationInput<T, TCustomFieldType>): AutoFormConfigurationDiagnostic[] {
+}: InspectAutoFormConfigurationInput<T, TCustomFieldType>) {
   const stepConfigurationError = stepper ? getStepConfigurationError(stepper.steps, stepper.defaultStep) : undefined;
   const stepDiagnostic: AutoFormConfigurationDiagnostic[] =
     stepConfigurationError !== undefined && stepConfigurationError !== ''
@@ -162,7 +160,7 @@ export function inspectAutoFormConfiguration<
   try {
     resolvedSchema = resolveSchema(schema, protoConversionOptionsFromFieldConfig(fieldConfig));
   } catch (error) {
-    return [
+    const result: AutoFormConfigurationDiagnostic[] = [
       ...stepDiagnostic,
       {
         cause: error,
@@ -172,6 +170,7 @@ export function inspectAutoFormConfiguration<
         severity: 'error',
       },
     ];
+    return result;
   }
   const fields = mergeFieldOverrides(resolvedSchema.parsedSchema.fields, fieldConfig);
   const flattenedFields = collectFields(fields);
@@ -208,5 +207,8 @@ export function inspectAutoFormConfiguration<
     }
   }
 
-  return diagnostics.sort((left, right) => left.path.localeCompare(right.path) || left.code.localeCompare(right.code));
+  const result: AutoFormConfigurationDiagnostic[] = diagnostics.sort(
+    (left, right) => left.path.localeCompare(right.path) || left.code.localeCompare(right.code)
+  );
+  return result;
 }

@@ -9,18 +9,18 @@ const manifest = z
   .parse(JSON.parse(readFileSync('package.json', 'utf8')));
 const ledger = readFileSync('docs/dependencies.md', 'utf8');
 
-function ledgerRows(heading: string): string[] {
+function ledgerRows(heading: string) {
   const start = ledger.indexOf(`\n## ${heading}\n`);
   if (start === -1) {
     throw new Error(`docs/dependencies.md: missing "## ${heading}" section.`);
   }
   const end = ledger.indexOf('\n## ', start + 1);
-  return [...ledger.slice(start, end === -1 ? undefined : end).matchAll(/^\|\s*`([^`]+)`\s*\|/gmu)].map(
-    (match) => match[1] ?? ''
+  return [...ledger.slice(start, end === -1 ? undefined : end).matchAll(/^\|\s*`(?<name>[^`]+)`\s*\|/gmu)].map(
+    (match) => match.groups?.['name'] ?? ''
   );
 }
 
-function compare(heading: string, packageNames: string[]): string[] {
+function compare(heading: string, packageNames: string[]) {
   const rows = ledgerRows(heading);
   const documented = new Set(rows);
   const expected = new Set(packageNames);

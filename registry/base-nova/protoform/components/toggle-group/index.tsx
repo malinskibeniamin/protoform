@@ -194,7 +194,7 @@ function ToggleGroup(props: ToggleGroupProps) {
   return <OfficialToggleGroup {...props} />;
 }
 
-function toValueArray(v: string | string[] | undefined): string[] | undefined {
+function toValueArray(v: string | string[] | undefined) {
   if (v === undefined) {
     return;
   }
@@ -300,7 +300,7 @@ function LegacyToggleGroup({
     return () => ro.disconnect();
   }, [activeValue, hasActiveValue, isMultiple]);
 
-  const getPosition = (index: number): GroupPosition | undefined => {
+  const getPosition = (index: number) => {
     if (attached !== true || childCount === 1) {
       return;
     }

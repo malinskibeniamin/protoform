@@ -6,29 +6,29 @@ import { useAutoFormRuntimeContext } from '../context';
 import type { AutoFormFieldProps } from '../core-types';
 import { getFieldUiConfig, NUMERIC_OPTION_PATTERN, readDataProviderId as readFieldDataProviderId } from '../helpers';
 import { getAutoFormChoiceTestId, getAutoFormFieldTestId } from '../test-ids';
-import type { AutoFormOptionGroup, AutoFormOptionItem } from '../types';
+import type { AutoFormOptionItem } from '../types';
 import { Input, InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '../ui-components';
 
-const TIME_ZONE_SUFFIX_PATTERN = /([+-]\d{2}:\d{2}|Z)$/u;
-const CALENDAR_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/u;
+const TIME_ZONE_SUFFIX_PATTERN = /(?:[+-]\d{2}:\d{2}|Z)$/u;
+const CALENDAR_DATE_PATTERN = /^(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})$/u;
 
-function padTwoDigits(value: number): string {
+function padTwoDigits(value: number) {
   return String(value).padStart(2, '0');
 }
 
-function isValidDate(value: Date): boolean {
+function isValidDate(value: Date) {
   return !Number.isNaN(value.getTime());
 }
 
-export function formatCalendarDate(value: Date): string {
+export function formatCalendarDate(value: Date) {
   return `${String(value.getFullYear()).padStart(4, '0')}-${padTwoDigits(value.getMonth() + 1)}-${padTwoDigits(value.getDate())}`;
 }
 
-function formatLocalTime(value: Date): string {
+function formatLocalTime(value: Date) {
   return `${padTwoDigits(value.getHours())}:${padTwoDigits(value.getMinutes())}`;
 }
 
-export function getControlLabel(label: AutoFormFieldProps['label'], field: AutoFormFieldProps['field']): string {
+export function getControlLabel(label: AutoFormFieldProps['label'], field: AutoFormFieldProps['field']) {
   return typeof label === 'string' || typeof label === 'number'
     ? String(label)
     : String(field.fieldConfig?.label ?? field.key);
@@ -50,11 +50,11 @@ export function useFieldTestIds(id: string) {
   );
 }
 
-export function resolveControlTestId(inputProps: AutoFormFieldProps['inputProps'], fallback: string): string {
+export function resolveControlTestId(inputProps: AutoFormFieldProps['inputProps'], fallback: string) {
   return typeof inputProps.testId === 'string' ? inputProps.testId : fallback;
 }
 
-export function normalizeDateValue(value: unknown): string {
+export function normalizeDateValue(value: unknown) {
   if (typeof value === 'string') {
     if (TIME_ZONE_SUFFIX_PATTERN.test(value)) {
       const parsed = new Date(value);
@@ -71,7 +71,7 @@ export function normalizeDateValue(value: unknown): string {
   return '';
 }
 
-export function normalizeTimeValue(value: unknown): string {
+export function normalizeTimeValue(value: unknown) {
   if (typeof value === 'string') {
     if (TIME_ZONE_SUFFIX_PATTERN.test(value)) {
       const parsed = new Date(value);
@@ -88,15 +88,15 @@ export function normalizeTimeValue(value: unknown): string {
   return '';
 }
 
-export function parseCalendarDate(value: string): Date | undefined {
-  const match = CALENDAR_DATE_PATTERN.exec(value);
-  if (match === null) {
-    return undefined;
+export function parseCalendarDate(value: string) {
+  const dateParts = CALENDAR_DATE_PATTERN.exec(value)?.groups;
+  if (dateParts === undefined) {
+    return;
   }
 
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
+  const year = Number(dateParts['year']);
+  const month = Number(dateParts['month']);
+  const day = Number(dateParts['day']);
   const parsed = new Date(year, month - 1, day);
   parsed.setFullYear(year, month - 1, day);
   if (
@@ -105,12 +105,12 @@ export function parseCalendarDate(value: string): Date | undefined {
     parsed.getMonth() !== month - 1 ||
     parsed.getDate() !== day
   ) {
-    return undefined;
+    return;
   }
   return parsed;
 }
 
-export function buildTimestampValue(datePart: string, timePart: string): string {
+export function buildTimestampValue(datePart: string, timePart: string) {
   if (!datePart) {
     return '';
   }
@@ -118,19 +118,19 @@ export function buildTimestampValue(datePart: string, timePart: string): string 
   return `${datePart}T${timePart || '00:00'}`;
 }
 
-export function parseNumericProp(value: unknown): number | undefined {
+export function parseNumericProp(value: unknown) {
   if (typeof value === 'number') {
     return Number.isFinite(value) ? value : undefined;
   }
 
-  if (typeof value === 'string' && value.trim().length > 0) {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : undefined;
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    return;
   }
-  return undefined;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-export function resolveNumericStep(inputProps: AutoFormFieldProps['inputProps'], fallbackValue?: number): number {
+export function resolveNumericStep(inputProps: AutoFormFieldProps['inputProps'], fallbackValue?: number) {
   const explicitStep = parseNumericProp(inputProps['step']);
   if (explicitStep !== undefined && explicitStep > 0) {
     return explicitStep;
@@ -142,23 +142,23 @@ export function resolveNumericStep(inputProps: AutoFormFieldProps['inputProps'],
   return values.some((value) => !Number.isInteger(value)) ? 0.01 : 1;
 }
 
-export function normalizeNumberValue(value: unknown): number | undefined {
+export function normalizeNumberValue(value: unknown) {
   if (typeof value === 'number') {
     return Number.isFinite(value) ? value : undefined;
   }
 
-  if (typeof value === 'string' && value.trim().length > 0) {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : undefined;
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    return;
   }
-  return undefined;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-export function getGroupedOptions(field: AutoFormFieldProps['field']): AutoFormOptionGroup[] | undefined {
+export function getGroupedOptions(field: AutoFormFieldProps['field']) {
   return getFieldUiConfig(field).optionGroups;
 }
 
-export function getFlatOptions(field: AutoFormFieldProps['field']): AutoFormOptionItem[] {
+export function getFlatOptions(field: AutoFormFieldProps['field']) {
   const uiConfig = getFieldUiConfig(field);
   const labelOverrides = uiConfig.optionLabels;
   const optionGroups = getGroupedOptions(field);
@@ -166,15 +166,20 @@ export function getFlatOptions(field: AutoFormFieldProps['field']): AutoFormOpti
   if (optionGroups && optionGroups.length > 0) {
     const options = optionGroups.flatMap((group) => group.options);
     if (labelOverrides) {
-      return options.map((opt) => ({ ...opt, label: labelOverrides[opt.value] ?? opt.label }));
+      const result: AutoFormOptionItem[] = options.map((opt) => ({
+        ...opt,
+        label: labelOverrides[opt.value] ?? opt.label,
+      }));
+      return result;
     }
     return options;
   }
 
-  return (field.options || []).map(([value, label]) => ({
+  const result: AutoFormOptionItem[] = (field.options || []).map(([value, label]) => ({
     label: labelOverrides?.[value] ?? label,
     value,
   }));
+  return result;
 }
 
 export function renderOptionLabel(option: AutoFormOptionItem | { label?: React.ReactNode; value: string }) {
@@ -186,7 +191,7 @@ export function renderOptionLabel(option: AutoFormOptionItem | { label?: React.R
   );
 }
 
-export function hasNumericOptions(field: AutoFormFieldProps['field']): boolean {
+export function hasNumericOptions(field: AutoFormFieldProps['field']) {
   const options = getFlatOptions(field);
   return options.length > 0 && options.every((option) => NUMERIC_OPTION_PATTERN.test(option.value));
 }
@@ -250,6 +255,6 @@ export function StringLikeInput({
   );
 }
 
-export function readDataProviderId(field: AutoFormFieldProps['field'] | undefined): string | undefined {
+export function readDataProviderId(field: AutoFormFieldProps['field'] | undefined) {
   return readFieldDataProviderId(field);
 }

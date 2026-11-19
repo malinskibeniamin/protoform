@@ -30,11 +30,11 @@ const toolchain = [
   execFileSync('bun', ['--version'], { encoding: 'utf8' }).trim(),
 ];
 
-function git(args: string[]): string {
+function git(args: string[]) {
   return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
 }
 
-function hashPath(hash: Hash, path: string, allowLinks: boolean): void {
+function hashPath(hash: Hash, path: string, allowLinks: boolean) {
   const entry = lstatSync(path, { throwIfNoEntry: false });
   if (!entry) {
     if (!allowLinks) {
@@ -61,7 +61,7 @@ function hashPath(hash: Hash, path: string, allowLinks: boolean): void {
   hash.update(createHash('sha256').update(readFileSync(path)).digest());
 }
 
-function inputsDigest(): string {
+function inputsDigest() {
   const hash = createHash('sha256');
   hash.update(
     JSON.stringify([
@@ -80,7 +80,7 @@ function inputsDigest(): string {
   return hash.digest('hex');
 }
 
-function outputDigest(): string {
+function outputDigest() {
   for (const path of ['dist/index.html', 'dist/llms.txt']) {
     const output = statSync(path);
     if (!output.isFile() || output.size === 0) {
@@ -92,7 +92,7 @@ function outputDigest(): string {
   return hash.digest('hex');
 }
 
-function canReuse(expectedInputs: string): boolean {
+function canReuse(expectedInputs: string) {
   try {
     const receipt: unknown = JSON.parse(readFileSync(receiptPath, 'utf8'));
     return (

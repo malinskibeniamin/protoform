@@ -311,3 +311,10 @@ identical to the base captures. Only those six references were copied from the i
 captures. Five are byte-identical to the images the 2026-11-08 refresh replaced, so the generic
 Darwin set alternates between hosts; hosted macOS keeps using the `darwin-25-arm64` references.
 No comparator, tolerance, screenshot path, skip or automatic-update policy changed.
+
+## Landmines cutover
+
+The historical cohorts and paths above describe the original migration, not the current selection.
+The [Landmines migration record](landmines-migration.md) documents current routing and test cuts.
+The Darwin permission-policy branches now replay observed group-state inputs without replacing
+`process.kill`; real child-process and installed-consumer tests still verify teardown on the host.

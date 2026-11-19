@@ -130,56 +130,56 @@ export function Field() {
     expect(repeated.stdout).toBe(result.stdout);
   });
 
-  test.each(['node', 'dom', 'conformance'])(
-    'executes fail-fast React Compiler in the %s test project',
-    (suite) => {
-      mkdirSync('.tmp', { recursive: true });
-      const directory = mkdtempSync(resolve('.tmp/react-compiler-probe-'));
-      const fixture = resolve(directory, 'probe.test.tsx');
-      const config = resolve(directory, 'rstest.config.ts');
-      const baseConfig = resolve(`rstest.${suite}.config.ts`);
-      const run = () =>
-        spawnSync(process.execPath, ['scripts/run-tests.ts', suite, '--config', config, '--reporters', 'dot'], {
-          encoding: 'utf8',
-          timeout: 20_000,
-        });
-      try {
-        writeFileSync(
-          config,
-          `import base from ${JSON.stringify(baseConfig)};
-export default { ...base, include: [${JSON.stringify(fixture)}], performance: { buildCache: false } };
+  test.each(['node', 'dom', 'conformance'])('executes fail-fast React Compiler in the %s test project', (suite) => {
+    mkdirSync('.tmp', { recursive: true });
+    const directory = mkdtempSync(resolve('.tmp/react-compiler-probe-'));
+    const fixture = resolve(directory, 'probe.test.tsx');
+    const config = resolve(directory, 'rstest.config.ts');
+    const baseConfig = resolve(`rstest.${suite}.config.ts`);
+    const run = () =>
+      spawnSync(process.execPath, ['scripts/run-tests.ts', suite, '--config', config, '--reporters', 'dot'], {
+        encoding: 'utf8',
+        timeout: 20_000,
+      });
+    try {
+      writeFileSync(
+        config,
+        `import base from ${JSON.stringify(baseConfig)};
+const project = base.projects === undefined
+  ? base
+  : base.projects.find((candidate) => candidate.name === ${JSON.stringify(suite)});
+if (project === undefined) throw new Error('Compiler probe could not find its test project');
+export default { ...project, include: [${JSON.stringify(fixture)}], performance: { buildCache: false } };
 `
-        );
-        writeFileSync(
-          fixture,
-          `import { expect, test } from '@rstest/core';
+      );
+      writeFileSync(
+        fixture,
+        `import { expect, test } from '@rstest/core';
 export function Probe({ label }: { label: string }) { return <p>{label}</p>; }
 test('valid component', () => { expect(typeof Probe).toBe('function'); });
 `
-        );
-        const valid = run();
-        expect(valid.error).toBeUndefined();
-        expect(valid.stdout + valid.stderr).toContain('1 passed');
-        expect(valid.status).toBe(0);
+      );
+      const valid = run();
+      expect(valid.error).toBeUndefined();
+      expect(valid.stdout + valid.stderr).toContain('1 passed');
+      expect(valid.status).toBe(0);
 
-        writeFileSync(
-          fixture,
-          `import { expect, test } from '@rstest/core';
+      writeFileSync(
+        fixture,
+        `import { expect, test } from '@rstest/core';
 let renders = 0;
 export function Probe() { renders += 1; return <p>{renders}</p>; }
 test('invalid component', () => { expect(typeof Probe).toBe('function'); });
 `
-        );
-        const invalid = run();
-        expect(invalid.error).toBeUndefined();
-        expect(invalid.status).toBe(1);
-        expect(invalid.stdout + invalid.stderr).toContain('[ReactCompiler] Cannot reassign variables declared outside');
-      } finally {
-        rmSync(directory, { recursive: true, force: true });
-      }
-    },
-    60_000
-  );
+      );
+      const invalid = run();
+      expect(invalid.error).toBeUndefined();
+      expect(invalid.status).toBe(1);
+      expect(invalid.stdout + invalid.stderr).toContain('[ReactCompiler] Cannot reassign variables declared outside');
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
 
   test('rejects invalid authored tests through the primary strict compiler program', () => {
     const directory = mkdtempSync(resolve('scripts/typecheck-probe-'));
@@ -203,5 +203,5 @@ test('invalid component', () => { expect(typeof Probe).toBe('function'); });
     } finally {
       rmSync(directory, { recursive: true, force: true });
     }
-  }, 60_000);
+  });
 });

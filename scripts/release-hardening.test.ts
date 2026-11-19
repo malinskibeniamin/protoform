@@ -9,7 +9,7 @@ declare const { expect, test }: typeof import('bun:test');
 
 const object = z.record(z.string(), z.unknown());
 
-function copyBiomeConfiguration(directory: string): void {
+function copyBiomeConfiguration(directory: string) {
   writeFileSync(join(directory, 'biome.jsonc'), readFileSync('biome.jsonc', 'utf8'));
   writeFileSync(join(directory, 'theme.css'), readFileSync('theme.css', 'utf8'));
   symlinkSync(resolve('node_modules'), join(directory, 'node_modules'), 'dir');
@@ -60,37 +60,33 @@ test('refuses to format a file with syntax errors', () => {
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
-}, 25_000);
+});
 
-test.each(['.js', '.mjs', '.cjs'])(
-  'rejects JSX in %s but accepts it in .jsx',
-  (extension) => {
-    const directory = mkdtempSync(join(tmpdir(), 'protoform-biome-jsx-extension-'));
-    const source = 'const Example = () => <div />;\n';
-    const format = (suffix: string) => {
-      const fixture = join(directory, `probe${suffix}`);
-      writeFileSync(fixture, source);
-      return spawnSync(
-        resolve('node_modules/.bin/biome'),
-        ['format', fixture, '--config-path', directory, '--vcs-enabled=false', '--colors=off'],
-        { encoding: 'utf8', timeout: 10_000 }
-      );
-    };
-    try {
-      copyBiomeConfiguration(directory);
-      const invalid = format(extension);
-      expect(invalid.error).toBeUndefined();
-      expect(invalid.stderr).toContain('parse');
-      expect(invalid.status).toBe(1);
-      const valid = format('.jsx');
-      expect(valid.error).toBeUndefined();
-      expect(valid.status, valid.stdout + valid.stderr).toBe(0);
-    } finally {
-      rmSync(directory, { recursive: true, force: true });
-    }
-  },
-  25_000
-);
+test.each(['.js', '.mjs', '.cjs'])('rejects JSX in %s but accepts it in .jsx', (extension) => {
+  const directory = mkdtempSync(join(tmpdir(), 'protoform-biome-jsx-extension-'));
+  const source = 'const Example = () => <div />;\n';
+  const format = (suffix: string) => {
+    const fixture = join(directory, `probe${suffix}`);
+    writeFileSync(fixture, source);
+    return spawnSync(
+      resolve('node_modules/.bin/biome'),
+      ['format', fixture, '--config-path', directory, '--vcs-enabled=false', '--colors=off'],
+      { encoding: 'utf8', timeout: 10_000 }
+    );
+  };
+  try {
+    copyBiomeConfiguration(directory);
+    const invalid = format(extension);
+    expect(invalid.error).toBeUndefined();
+    expect(invalid.stderr).toContain('parse');
+    expect(invalid.status).toBe(1);
+    const valid = format('.jsx');
+    expect(valid.error).toBeUndefined();
+    expect(valid.status, valid.stdout + valid.stderr).toBe(0);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
 
 test('keeps malformed source untouched in lint:fix without letting it pass the final check', () => {
   const directory = mkdtempSync(join(tmpdir(), 'protoform-lint-fix-errors-'));
@@ -135,7 +131,7 @@ test('keeps malformed source untouched in lint:fix without letting it pass the f
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
-}, 25_000);
+});
 
 test('reports adjacent branches without letting the unsafe useElseIf fixer duplicate them', () => {
   const source =
@@ -197,7 +193,7 @@ test('enforces explicit-any safety in inherited test-file scopes', () => {
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
-}, 25_000);
+});
 
 test('keeps enabled and disabled nursery rules distinct beyond 256 entries', () => {
   const directory = mkdtempSync(join(tmpdir(), 'protoform-biome-rule-selection-'));
@@ -247,9 +243,9 @@ export function drain(items: string[]) {
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
-}, 25_000);
+});
 
-function readConfig(file: string): Record<string, unknown> {
+function readConfig(file: string) {
   const value: unknown = ts.parseConfigFileTextToJson(file, readFileSync(file, 'utf8')).config;
   return object.parse(value);
 }
@@ -318,7 +314,7 @@ export function safeNarrow(value: unknown) {
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
-}, 65_000);
+});
 
 test.each([
   {
@@ -590,8 +586,7 @@ test.each([
     } finally {
       rmSync(directory, { recursive: true, force: true });
     }
-  },
-  25_000
+  }
 );
 
 test('bounds assertion exceptions to named bridges and keeps other safety checks active there', () => {
@@ -642,7 +637,7 @@ test('bounds assertion exceptions to named bridges and keeps other safety checks
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
-}, 65_000);
+});
 
 test('keeps one IIFE diagnostic owner and stable accepted factory fixes', () => {
   const directory = mkdtempSync(join(tmpdir(), 'protoform-arrow-compatibility-'));
@@ -718,4 +713,4 @@ test('keeps one IIFE diagnostic owner and stable accepted factory fixes', () => 
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
-}, 65_000);
+});

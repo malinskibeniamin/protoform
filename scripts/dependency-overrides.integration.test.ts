@@ -53,7 +53,7 @@ interface FileLists {
 
 const toolingRequire = createRequire(resolve('package.json'));
 
-function loadTool<T>(name: string, members: string[]): T {
+function loadTool<T>(name: string, members: string[]) {
   const loaded: unknown = toolingRequire(name);
   return z
     .custom<T>(

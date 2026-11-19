@@ -1,4 +1,3 @@
-import type { DescMessage } from '@bufbuild/protobuf';
 import { create, createFileRegistry, fromBinary, toBinary } from '@bufbuild/protobuf';
 import {
   FieldMaskSchema,
@@ -13,7 +12,7 @@ import { createDescriptorAwareStandardSchema } from './validation-schema.js';
 
 declare const { describe, expect, test }: typeof import('bun:test');
 
-function evolutionSchema(future: boolean, name = 'Choice'): DescMessage {
+function evolutionSchema(future: boolean, name = 'Choice') {
   const registry = createFileRegistry(
     create(FileDescriptorProtoSchema, {
       name: 'oneof_evolution.proto',
