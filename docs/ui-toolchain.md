@@ -27,7 +27,7 @@ The primary strict program includes authored tests, so the combined gate checks 
 `typecheck:tests` remains available for a targeted test program. Coverage is checked against
 the primary program, preventing tests from silently moving outside the combined gate.
 
-Rstest's Node and Happy DOM projects enable React Compiler through SWC's
+Rstest's plain Node and TurboDOM projects enable React Compiler through SWC's
 `jsc.transform.reactCompiler`; the React plugin's `reactCompiler` option applies only to
 web targets. Real CLI regressions compile a valid component and reject an impure render
 in all three Node-target projects. Browser mode retains the plugin's web-target transform.
@@ -54,8 +54,9 @@ boundary without losing locale persistence, dismissal or routing behavior.
 
 The 2.2.7 upgrade retains that patch: its unpatched source still defers initialization
 until the disclosure toggle. Blume's declaration exports and localized reference labels,
-Astro's build/router fixes, Connect's cancellation cleanup and Rstest's Happy DOM 21
-prebundling apply without local opt-ins. Resolver 7's breaking TypeBox migration does not
+Astro's build/router fixes and Connect's cancellation cleanup apply without local opt-ins.
+That refresh also picked up Rstest's Happy DOM 21 prebundling, before the simulated-DOM
+suites moved to TurboDOM. Resolver 7's breaking TypeBox migration does not
 affect Protoform, which only uses `toNestErrors` and `validateFieldsNatively`.
 
 Pixelmatch 8 uses OKLab/HyAB color differences and improved transparency detection. The
