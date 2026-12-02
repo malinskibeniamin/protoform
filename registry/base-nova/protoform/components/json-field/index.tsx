@@ -871,6 +871,8 @@ const JSONField = ({
   );
 };
 
+const EDITED_TEXT_HISTORY_LIMIT = 32;
+
 interface JSONEditorProps {
   error?: string | undefined;
   id?: string | undefined;
@@ -888,8 +890,16 @@ const JSONEditor = ({ value, onChange, error: externalError, label, onDraftChang
   const generatedId = React.useId();
   const editorId = id ?? generatedId;
   const containerRef = useRef<HTMLDivElement>(null);
-  const lastPublishedTextRef = useRef<string | undefined>(undefined);
+  const editedTextsRef = useRef<string[]>([]);
   const previousValueRef = useRef(value);
+
+  const rememberEditedText = (text: string) => {
+    const editedTexts = editedTextsRef.current;
+    editedTexts.push(text);
+    if (editedTexts.length > EDITED_TEXT_HISTORY_LIMIT) {
+      editedTexts.shift();
+    }
+  };
 
   useEffect(
     function synchronizeEditor() {
@@ -897,17 +907,21 @@ const JSONEditor = ({ value, onChange, error: externalError, label, onDraftChang
         return;
       }
       previousValueRef.current = value;
-      if (value !== lastPublishedTextRef.current && value !== editorContent) {
+      if (editedTextsRef.current.includes(value)) {
+        return;
+      }
+      editedTextsRef.current = [];
+      if (value !== editorContent) {
         setEditorContent(value);
         setInternalError(undefined);
       }
-      lastPublishedTextRef.current = undefined;
     },
     [value, editorContent]
   );
 
   const handleEditorChange = (newContent: string) => {
     setEditorContent(newContent);
+    rememberEditedText(newContent);
     onDraftChange?.(newContent);
     let parsed: JSONValue;
     try {
@@ -916,7 +930,7 @@ const JSONEditor = ({ value, onChange, error: externalError, label, onDraftChang
       setInternalError(`Invalid JSON. ${error instanceof Error ? error.message : 'Check the syntax.'}`);
       return;
     }
-    lastPublishedTextRef.current = JSON.stringify(parsed, null, 2);
+    rememberEditedText(JSON.stringify(parsed, null, 2));
     setInternalError(undefined);
     onChange(parsed);
   };

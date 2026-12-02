@@ -197,6 +197,7 @@ export function JSONCodeEditor({ error, errorId, id, label, onChange, value }: J
   const containerRef = React.useRef<HTMLDivElement>(null);
   const viewRef = React.useRef<CodeMirrorView | null>(null);
   const attributesCompartmentRef = React.useRef<InstanceType<typeof Compartment> | null>(null);
+  const emittedDocumentsRef = React.useRef<string[]>([]);
   const getInitialConfig = React.useEffectEvent(() => ({
     attributes: contentAttributes({ error, errorId, id, label }),
     doc: value,
@@ -222,7 +223,9 @@ export function JSONCodeEditor({ error, errorId, id, label, onChange, value }: J
             update.docChanged &&
             update.transactions.every((transaction) => transaction.annotation(externalSyncAnnotation) !== true)
           ) {
-            onChangeEvent(update.state.doc.toString());
+            const nextDocument = update.state.doc.toString();
+            emittedDocumentsRef.current.push(nextDocument);
+            onChangeEvent(nextDocument);
           }
         }),
       ],
@@ -243,6 +246,13 @@ export function JSONCodeEditor({ error, errorId, id, label, onChange, value }: J
       if (view === null) {
         return;
       }
+      const emittedDocuments = emittedDocumentsRef.current;
+      const acknowledgedIndex = emittedDocuments.indexOf(value);
+      if (acknowledgedIndex !== -1) {
+        emittedDocuments.splice(0, acknowledgedIndex + 1);
+        return;
+      }
+      emittedDocuments.length = 0;
       const current = view.state.doc.toString();
       if (current === value) {
         return;

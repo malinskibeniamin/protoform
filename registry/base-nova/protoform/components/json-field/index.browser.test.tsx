@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Toaster, toast } from '@/components/ui/toast';
 import type { JSONValue } from '.';
 import { JSONField } from '.';
+import { JSONCodeEditor } from './json-code-editor';
 
 afterEach(() => {
   act(() => toast.close());
@@ -90,6 +91,35 @@ test('external resets replace malformed drafts with the last valid JSON value', 
   await expect.element(browserEditor).toHaveText(/\{\s*"theme":\s*"dark"\s*\}/u);
   expect(editor).not.toHaveAttribute('aria-invalid', 'true');
   expect(onChange).not.toHaveBeenCalled();
+});
+
+test('keeps the latest edit when a stale value from an earlier edit arrives', async () => {
+  const onChange = rs.fn();
+  const props = { onChange, schema: { type: 'object' as const }, showPlaceholder: false };
+  const { rerender } = render(<JSONField {...props} value={{}} />);
+  await screen.findByRole('textbox', { name: 'JSON value' });
+  const browserEditor = page.getByRole('textbox', { name: 'JSON value' });
+  await browserEditor.fill('{"step":1}');
+  await browserEditor.fill('{"step":2}');
+  expect(onChange).toHaveBeenLastCalledWith({ step: 2 });
+  rerender(<JSONField {...props} value={{ step: 1 }} />);
+  await expect.element(browserEditor).toHaveText('{"step":2}');
+  rerender(<JSONField {...props} value={{ step: 3 }} />);
+  await expect.element(browserEditor).toHaveText(/\{\s*"step":\s*3\s*\}/u);
+});
+
+test('code editor ignores stale echoes of its own edits and applies external values', async () => {
+  const onChange = rs.fn();
+  const props = { error: undefined, errorId: 'probe-error', id: 'probe', label: 'Probe JSON', onChange };
+  const { rerender } = render(<JSONCodeEditor {...props} value="" />);
+  await screen.findByRole('textbox', { name: 'Probe JSON' });
+  const browserEditor = page.getByRole('textbox', { name: 'Probe JSON' });
+  await browserEditor.pressSequentially('12');
+  expect(onChange).toHaveBeenLastCalledWith('12');
+  rerender(<JSONCodeEditor {...props} value="1" />);
+  await expect.element(browserEditor).toHaveText('12');
+  rerender(<JSONCodeEditor {...props} value="[3]" />);
+  await expect.element(browserEditor).toHaveText('[3]');
 });
 
 test('cannot discard a malformed nested draft by switching to JSON mode', async () => {
