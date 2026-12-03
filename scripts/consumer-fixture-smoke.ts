@@ -732,14 +732,11 @@ async function assertVersionedConsumer(
 async function assertSupportedVersionMatrix(modes: ConsumerDependencyMode[]) {
   const matrixRoot = await mkdtemp(join(tmpdir(), 'protoform-registry-matrix-'));
   try {
-    await modes.reduce(
-      (previous, mode) =>
-        previous.then(async () => {
-          await assertVersionedConsumer(mode, 'capabilities', matrixRoot);
-          return assertVersionedConsumer(mode, 'protobuf-v1', matrixRoot);
-        }),
-      Promise.resolve()
-    );
+    await modes.reduce<Promise<void>>(async (previous: Promise<void>, mode) => {
+      await previous;
+      await assertVersionedConsumer(mode, 'capabilities', matrixRoot);
+      await assertVersionedConsumer(mode, 'protobuf-v1', matrixRoot);
+    }, Promise.resolve());
   } finally {
     await rm(matrixRoot, { force: true, recursive: true });
   }

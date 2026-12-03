@@ -589,8 +589,7 @@ function generateRegistry(): void {
       ];
       if (demo.engine === 'tanstack-form') {
         registryDependencies.push(registryItem('use-proto-form-tanstack'));
-      }
-      if (demo.engine === 'formik' || demo.engine === 'final-form') {
+      } else if (demo.engine === 'formik' || demo.engine === 'final-form') {
         registryDependencies.push(registryItem('form-library-adapters'));
       }
 

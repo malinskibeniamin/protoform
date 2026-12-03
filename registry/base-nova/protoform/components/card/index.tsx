@@ -24,7 +24,7 @@ const cardVariants = cva(
       },
       variant: {
         choice:
-          'rounded-md border-2 border-solid p-4 shadow-none transition-all group-data-[state=checked]:!border-selected hover:shadow-lg',
+          'rounded-md border-2 border-solid p-4 shadow-none transition-all group-data-[state=checked]:border-selected! hover:shadow-lg',
         elevated: 'shadow-lg',
         ghost: 'border-0 bg-transparent shadow-none dark:bg-transparent',
         outlined: 'border-1',
@@ -160,7 +160,7 @@ const cardContentVariants = cva('', {
   variants: {
     variant: {
       'selection-indicator':
-        'flex aspect-square size-4 shrink-0 items-center justify-center rounded-full border !border-input p-0 text-selected shadow-xs transition outline-none group-data-[state=checked]:!border-selected focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30 dark:aria-invalid:ring-destructive/40',
+        'flex aspect-square size-4 shrink-0 items-center justify-center rounded-full border border-input! p-0 text-selected shadow-xs transition outline-none group-data-[state=checked]:border-selected! focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30 dark:aria-invalid:ring-destructive/40',
     },
     padding: {
       lg: 'px-8',

@@ -80,6 +80,22 @@ function populatedUpdatableBookPaths(book: Book): UpdatableBookPath[] {
   return paths;
 }
 
+function applyBookUpdatePath(next: Book, update: Book, path: UpdatableBookPath): void {
+  switch (path) {
+    case 'display_name':
+      if (!update.displayName.trim()) {
+        throw fieldError('book.display_name', 'Enter a book title.');
+      }
+      next.displayName = update.displayName;
+      return;
+    case 'note':
+      next.note = update.note;
+      return;
+    default:
+      throw new TypeError(`Unsupported update path: ${path satisfies never}`);
+  }
+}
+
 export function createLibraryService({
   maxBooks = DEFAULT_MAX_BOOKS,
   maxLibraries = DEFAULT_MAX_LIBRARIES,
@@ -299,19 +315,7 @@ export function createLibraryService({
       }
       const next = clone(BookSchema, current);
       for (const path of updatablePaths) {
-        switch (path) {
-          case 'display_name':
-            if (!request.book.displayName.trim()) {
-              throw fieldError('book.display_name', 'Enter a book title.');
-            }
-            next.displayName = request.book.displayName;
-            break;
-          case 'note':
-            next.note = request.book.note;
-            break;
-          default:
-            throw new TypeError(`Unsupported update path: ${path satisfies never}`);
-        }
+        applyBookUpdatePath(next, request.book, path);
       }
       next.etag = nextEtag();
       next.updateTime = timestampFromDate(new Date(now()));

@@ -134,8 +134,7 @@ if (canReuse(inputs) && inputsDigest() === inputs) {
     process.exitCode = build.status ?? 1;
     if (build.signal === 'SIGINT') {
       process.exitCode = 130;
-    }
-    if (build.signal === 'SIGTERM') {
+    } else if (build.signal === 'SIGTERM') {
       process.exitCode = 143;
     }
   }

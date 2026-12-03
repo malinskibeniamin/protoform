@@ -112,7 +112,7 @@ const tabsListVariants = cva('inline-flex h-10 items-center justify-center text-
     variant: {
       default: 'w-fit gap-1 rounded-lg bg-muted p-1',
       line: 'gap-1 bg-transparent',
-      underline: 'relative w-full justify-start rounded-t-xl border-b !border-border bg-background py-0 text-current',
+      underline: 'relative w-full justify-start rounded-t-xl border-b border-border! bg-background py-0 text-current',
     },
   },
 });

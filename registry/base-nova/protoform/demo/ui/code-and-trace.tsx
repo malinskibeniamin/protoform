@@ -45,7 +45,7 @@ const changes = {
 const failure =
   'INVALID_ARGUMENT: title is required.\n    at CreateBook (library.ts:27:9)\n    at submitRequest (request.ts:12:3)';
 
-function CodeAndTraceExample() {
+export default function CodeAndTraceExample() {
   const [wrap, setWrap] = useState(false);
 
   return (
@@ -137,5 +137,3 @@ function CodeAndTraceExample() {
     </div>
   );
 }
-
-export default CodeAndTraceExample;

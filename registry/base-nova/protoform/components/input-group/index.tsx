@@ -24,7 +24,7 @@ function InputGroup({ className, testId, ...props }: React.ComponentProps<'div'>
   return (
     <div
       className={cn(
-        'group/input-group relative flex w-full rounded-md border !border-input shadow-xs transition outline-none dark:bg-input/30',
+        'group/input-group relative flex w-full rounded-md border border-input! shadow-xs transition outline-none dark:bg-input/30',
         'h-9 min-w-0 has-[>textarea]:h-auto',
 
         hasBlockAlign === true ? 'h-auto flex-col items-stretch' : 'items-center',

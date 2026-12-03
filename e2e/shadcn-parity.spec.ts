@@ -168,8 +168,7 @@ for (const name of ['Basics', 'Overlays', 'Layout', 'Messages', 'Recipes']) {
       await page.keyboard.press('ArrowRight');
       await expect.poll(() => tableViewport.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
     };
-  }
-  if (name === 'Messages') {
+  } else if (name === 'Messages') {
     checkScenario = async (page) => {
       const message = page.getByText('The schema passed its sample validation.', { exact: true });
       const bounds2 = await message.boundingBox();

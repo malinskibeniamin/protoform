@@ -438,8 +438,7 @@ describe('unknown oneof edit sources', () => {
       await act(async () => {
         if (baseline === 'reset') {
           result.current.reset(source);
-        }
-        if (baseline === 'reset callback') {
+        } else if (baseline === 'reset callback') {
           result.current.reset((values) => ({ ...values, username: 'reset_user' }));
         }
         result.current.setOneofValue('preferredContact', 'preferredEmail', 'forms@example.com', {

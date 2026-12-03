@@ -70,7 +70,7 @@ export const dotColorVariants = cva('', {
   },
 });
 
-export const dotStackedVariants = cva('!border-background', {
+export const dotStackedVariants = cva('border-background!', {
   defaultVariants: {
     size: 'md',
   },

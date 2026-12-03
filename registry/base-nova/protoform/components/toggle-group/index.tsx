@@ -346,7 +346,7 @@ function LegacyToggleGroup({
           'relative flex items-center justify-center',
           !isHorizontal && 'flex-col',
           !isHorizontal && attached === true && 'items-stretch',
-          variant === 'outline' && 'rounded-md border !border-primary-foreground p-0.5',
+          variant === 'outline' && 'rounded-md border border-primary-foreground! p-0.5',
           attached !== true && 'gap-1',
           typeof className === 'function' ? className(state) : className
         )

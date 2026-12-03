@@ -392,18 +392,14 @@ export function resolveRenderFieldType<TFieldType extends string = string>(
     if (inputType === 'textarea' || maxLength > 120 || LONG_TEXT_FIELD_PATTERN.test(identity)) {
       return 'textarea';
     }
-  }
-
-  if (field.type === 'number') {
+  } else if (field.type === 'number') {
     const min = Number(field.fieldConfig?.inputProps?.['min']);
     const max = Number(field.fieldConfig?.inputProps?.['max']);
 
     if (Number.isFinite(min) && Number.isFinite(max)) {
       return 'slider';
     }
-  }
-
-  if (field.type === 'array') {
+  } else if (field.type === 'array') {
     const itemField = field.schema?.[0];
     if (itemField?.type === 'select' && itemField.options && itemField.options.length > 0) {
       return 'multiselect';
@@ -411,9 +407,7 @@ export function resolveRenderFieldType<TFieldType extends string = string>(
     if (isSimpleKeyValueLikeObject(itemField)) {
       return 'keyValue';
     }
-  }
-
-  if (field.type === 'map') {
+  } else if (field.type === 'map') {
     const keyField = field.schema?.[0];
     const valueField = field.schema?.[1];
     if (isKeyValueScalarField(keyField) && isKeyValueScalarField(valueField)) {

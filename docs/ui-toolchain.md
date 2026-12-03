@@ -3,14 +3,14 @@
 Run `bun run lint:fix` and `bun run type:check` before submitting changes. CI also runs component,
 conformance, browser, registry-consumer and documentation tests.
 
-## Reviewed versions (updated 2026-12-02)
+## Reviewed versions (updated 2026-12-04)
 
 | Tool         | Version          | Responsibility                                      |
 | ------------ | ---------------- | --------------------------------------------------- |
 | Bun          | 1.4.4            | Package manager; pinned across workflows            |
 | Blume        | 2.2.7            | Astro/MDX checking, builds and audits               |
 | Ultracite    | 8.3.2            | Shared conventions and safe edit hooks              |
-| Biome        | 2.6.9            | General linting and source formatting               |
+| Biome        | 2.6.10           | General linting and source formatting               |
 | Oxlint       | 1.96.0           | Additional syntax, import, promise and test checks  |
 | tsrs         | 7.1.0-beta.tsrs8 | Strict source/test checks; type-aware Oxlint runner |
 | Oxfmt        | 0.79.0           | Astro/Markdown/YAML formatting                      |
@@ -333,6 +333,51 @@ file and rule pairs no longer matched any finding, mostly Motion-era exemptions 
 `prefer-motion-transform-property`, `no-layout-property-animation`), plus blanket
 `no-barrel-import` and `no-multi-comp` component globs. They are removed; 15 entries remain.
 `docs:blume:audit` no longer skips `url_style`, which reports nothing.
+
+### Biome 2.6.10 additions (reviewed 2026-12-04)
+
+Biome 2.6.10 adds 36 nursery rules, which Ultracite 8.3.2 leaves off; this review enables 21 of
+them as errors. Fourteen find nothing in the current source and now guard against AMD modules,
+bracket access on `Map` and `Set`, duplicate and mutable exports, negated equality comparisons,
+outer-scope references in isolated functions, deprecated Sass color functions, `export *` from
+modules without named exports, TanStack Query results used as hook dependencies, query options
+built without `queryOptions()`, and index-existence, negative-index and `Set` method idioms.
+`useConsistentBooleanProps` uses its `implicit` mode, which matches React Doctor's shorthand
+`true` props.
+
+Seven need source changes:
+
+- `noTailwindLegacyImportant`: 31 classes in 18 registry files move the important modifier to
+  Tailwind 4's suffix form, so `!border-input` becomes `border-input!`. Tailwind compiles both
+  forms to the same declarations and variant selectors; only the class name changes.
+- `useElseIf`: 24 adjacent comparisons of the same value use `else if`; 19 are in tests. They were
+  edited by hand: in 2.6.10, the rule's unsafe fix duplicated and dropped branches when it rewrote
+  several neighboring `if` statements in one pass, so do not apply it with `--unsafe`.
+- `noBreakInNestedLoop`: the bookstore demo's update-mask loop and the Protovalidate violation
+  path move their `switch` statements into helper functions.
+- `noDuplicateIfBranches`: the protoc plugin's message-field walk merges three identical branches.
+- `useCustomErrorDefinition`: `ProtoOperationError` and the CEL cost-limit error accept optional
+  `ErrorOptions` and pass them to `super()`, so callers can attach a `cause`.
+- `noArrayReduce`: the CEL expression-id maximum uses a loop. The promise chains that start test
+  servers and install version-matrix consumers one at a time keep `reduce()`, because
+  `noAwaitInLoops` rejects the loop form. Those two scripts are the only exemption, listed in
+  `scripts/lint-exceptions.ts`.
+- `useConsistentDefaultExportStyle`: two demo components declare their default export inline.
+
+Fifteen additions stay off. `noMixedReturns` conflicts with `noUselessUndefined`: without a
+return type, the `return undefined` it asks for is rejected, and most of its 110 reports are
+React cleanup callbacks that return early with `return;`. The eleven Convex and three Vue rules
+target code this project does not have.
+
+Upgrading also changes existing rules. `useTailwindSortedClasses` reorders seven class strings
+(safe fix). `useStrictBooleanExpressions` reports a nullable lookup in
+`scripts/check-core-boundaries.ts`, which now reads each file name with its contents.
+`useAwaitThenable` no longer infers the consumer version-matrix `.then()` chain as a Promise, so
+it uses the same `async` reducer as the test-server chain.
+
+On this repository, `biome check .` averaged 20.7 s on 2.6.10 and 25.9 s on 2.6.9 with the same
+configuration, about 20% faster. Each figure is five warm runs on a shared machine (18.7–23.4 s and
+24.7–27.5 s). With the 21 new error rules it averaged 19.7 s.
 
 ### Release hardening
 

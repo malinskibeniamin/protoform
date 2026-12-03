@@ -130,20 +130,15 @@ test.each(['missing', 'corrupt', 'extra', 'receipt', 'missing-receipt', 'missing
       const asset = join(docs.directory, 'dist/assets/app.js');
       if (damage === 'missing') {
         rmSync(asset);
-      }
-      if (damage === 'corrupt') {
+      } else if (damage === 'corrupt') {
         writeFileSync(asset, 'other application');
-      }
-      if (damage === 'extra') {
+      } else if (damage === 'extra') {
         writeFileSync(join(docs.directory, 'dist/extra.js'), 'unexpected');
-      }
-      if (damage === 'receipt') {
+      } else if (damage === 'receipt') {
         writeFileSync(join(docs.directory, '.tmp/docs-build.json'), 'invalid JSON');
-      }
-      if (damage === 'missing-receipt') {
+      } else if (damage === 'missing-receipt') {
         rmSync(join(docs.directory, '.tmp/docs-build.json'));
-      }
-      if (damage === 'missing-directory') {
+      } else if (damage === 'missing-directory') {
         rmSync(join(docs.directory, 'dist'), { recursive: true });
       }
       const rebuilt = docs.run();

@@ -733,6 +733,48 @@
         "noVueExposeAfterAwait": "off",
         "useVueConsistentVOnHandlerStyle": "off",
         "useVueRegisteredComponentNameCasing": "off",
+        // Biome 2.6.10 additions.
+        "noAmd": "error",
+        "noArrayReduce": "error",
+        "noBreakInNestedLoop": "error",
+        "noCollectionBracketAccess": "error",
+        "noDuplicateExports": "error",
+        "noDuplicateIfBranches": "error",
+        "noMutableExports": "error",
+        "noNegatedComparison": "error",
+        "noOuterScopeInIsolatedFunctions": "error",
+        "noScssDeprecatedColorFunctions": "error",
+        "noTailwindLegacyImportant": "error",
+        "noTanstackQueryUnstableDeps": "error",
+        "noUselessReExportAll": "error",
+        "useConsistentDefaultExportStyle": "error",
+        "useConsistentExistenceIndexCheck": "error",
+        "useCustomErrorDefinition": "error",
+        "useElseIf": "error",
+        "useNegativeIndex": "error",
+        "useSetMethods": "error",
+        "useTanstackQueryQueryOptions": "error",
+        // React Doctor requires shorthand true props; the matching implicit mode keeps Biome consistent with it.
+        "useConsistentBooleanProps": { "level": "error", "options": { "mode": "implicit" } },
+        // Conflicts with noUselessUndefined: without a return type, the `return undefined` it asks for is rejected,
+        // and React cleanup callbacks mix an early `return;` with a returned function.
+        "noMixedReturns": "off",
+        // Convex is not a project backend.
+        "noConvexCollectInQuery": "off",
+        "noConvexDuplicateIndexes": "off",
+        "noConvexOldRegisteredFunctionSyntax": "off",
+        "noConvexProcessEnv": "off",
+        "noConvexQueryFilter": "off",
+        "noConvexTimeOrRandomInQueries": "off",
+        "noConvexTopOfHourCrons": "off",
+        "noConvexWrongRuntimeImports": "off",
+        "useConvexAccessControl": "off",
+        "useConvexArgsValidator": "off",
+        "useConvexExplicitTableIds": "off",
+        // Vue is not a project runtime.
+        "noVueComputedPropertyCall": "off",
+        "noVueContentOutsideBlock": "off",
+        "noVueRestrictedComponentOptions": "off",
         "useTailwindSortedClasses": {
           "fix": "safe",
           "level": "error"
@@ -1602,6 +1644,18 @@
         "rules": {
           "performance": {
             "noAwaitInLoops": "off"
+          }
+        }
+      }
+    },
+    {
+      // Test servers start one at a time and the version matrix installs one consumer at a time.
+      // A reduce() promise chain keeps them sequential without an await inside a loop.
+      "includes": ["scripts/consumer-fixture-smoke.ts", "scripts/test-servers.ts"],
+      "linter": {
+        "rules": {
+          "nursery": {
+            "noArrayReduce": "off"
           }
         }
       }
