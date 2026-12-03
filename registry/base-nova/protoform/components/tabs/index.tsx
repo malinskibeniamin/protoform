@@ -1,10 +1,11 @@
 'use client';
 
 import { Tabs as TabsPrimitive } from '@base-ui/react/tabs';
-import { cva, type VariantProps } from 'class-variance-authority';
+import type { VariantProps } from 'class-variance-authority';
+import { cva } from 'class-variance-authority';
 import React from 'react';
-
-import { cn, type SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import type { SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import { cn } from '@/registry/base-nova/protoform/lib/utils';
 
 interface HighlightBounds {
   height: number;

@@ -1,7 +1,8 @@
 'use client';
 
 import { FormischEngine } from '../auto-form/adapters/formisch';
-import { type FormischAutoFormApi, objectStorage } from '../auto-form/adapters/formisch-storage';
+import type { FormischAutoFormApi } from '../auto-form/adapters/formisch-storage';
+import { objectStorage } from '../auto-form/adapters/formisch-storage';
 import { AutoFormCore } from '../auto-form/auto-form-core';
 import { shadcnUIComponents } from '../auto-form/shadcn-ui-components';
 import type { AutoFormProps as BaseAutoFormProps } from '../auto-form/types';

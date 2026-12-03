@@ -6,7 +6,8 @@ import { formatProtoformMessage } from '@/registry/base-nova/protoform/lib/core/
 import { cn } from '@/registry/base-nova/protoform/lib/utils';
 import { useAutoFormRenderContext, useAutoFormRuntimeContext } from '../context';
 import type { ParsedField } from '../core-types';
-import { type AutoFormArrayController, useAutoFormEngine } from '../engine';
+import type { AutoFormArrayController } from '../engine';
+import { useAutoFormEngine } from '../engine';
 import { formSpacing } from '../form-spacing';
 import { createEmptyFieldValue, getFieldErrorMessage } from '../helpers';
 import { FormDepthProvider, useFormDepth } from '../layout-context';

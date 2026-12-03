@@ -1,4 +1,4 @@
-import { expect } from '@rstest/core';
+import { expect, test } from '@rstest/core';
 import { act, render, screen } from '@testing-library/react';
 import type { ComponentType } from 'react';
 

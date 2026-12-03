@@ -2,8 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { z } from 'zod';
-
-import { type DemoCatalogEntry, demoCatalog } from '../examples/catalog/demo-catalog.js';
+import type { DemoCatalogEntry } from '../examples/catalog/demo-catalog.js';
+import { demoCatalog } from '../examples/catalog/demo-catalog.js';
 import { demoHubs, demosForHub } from '../examples/catalog/demo-docs.js';
 import { synchronizeRegistryDependencies } from './registry-dependencies.js';
 

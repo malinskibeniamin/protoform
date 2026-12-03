@@ -3,7 +3,8 @@
 import { Questionnaire as QuestionnairePrimitive } from '@shadcn/react/questionnaire';
 import { CheckIcon } from 'lucide-react';
 import type React from 'react';
-import { type Button, buttonVariants } from '@/components/ui/button';
+import type { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/registry/base-nova/protoform/lib/utils';
 
 function Questionnaire({ className, ...props }: React.ComponentProps<typeof QuestionnairePrimitive.Root>) {
@@ -87,7 +88,7 @@ function QuestionnaireChoice({
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none relative flex size-4 shrink-0 translate-y-[--spacing(0.45)] items-center justify-center rounded-sm border border-input group-has-data-[slot=questionnaire-choice-description]/questionnaire-choice:translate-y-0.5 group-data-checked/questionnaire-choice:border-primary group-data-checked/questionnaire-choice:bg-primary group-data-checked/questionnaire-choice:text-primary-foreground group-data-[type=radio]/questionnaire-choice:rounded-full dark:bg-input/30 dark:group-data-checked/questionnaire-choice:bg-primary"
+        className="translate-y-[--spacing(0.45)] pointer-events-none relative flex size-4 shrink-0 items-center justify-center rounded-sm border border-input group-has-data-[slot=questionnaire-choice-description]/questionnaire-choice:translate-y-0.5 group-data-checked/questionnaire-choice:border-primary group-data-checked/questionnaire-choice:bg-primary group-data-checked/questionnaire-choice:text-primary-foreground group-data-[type=radio]/questionnaire-choice:rounded-full dark:bg-input/30 dark:group-data-checked/questionnaire-choice:bg-primary"
         data-slot="questionnaire-choice-indicator"
       >
         <span
@@ -106,7 +107,7 @@ function QuestionnaireChoice({
         {children}
       </QuestionnairePrimitive.ChoiceLabel>
       <QuestionnairePrimitive.ChoiceShortcut
-        className="pointer-events-none ms-auto hidden size-5 shrink-0 translate-y-[--spacing(0.45)] items-center justify-center rounded-md border border-input bg-background font-mono text-xs leading-none font-medium text-muted-foreground group-has-data-[slot=questionnaire-choice-description]/questionnaire-choice:translate-y-0.5 group-data-[shortcut]/questionnaire-choice:inline-flex"
+        className="translate-y-[--spacing(0.45)] pointer-events-none ms-auto hidden size-5 shrink-0 items-center justify-center rounded-md border border-input bg-background font-mono text-xs leading-none font-medium text-muted-foreground group-has-data-[slot=questionnaire-choice-description]/questionnaire-choice:translate-y-0.5 group-data-[shortcut]/questionnaire-choice:inline-flex"
         data-slot="questionnaire-choice-shortcut"
       />
     </QuestionnairePrimitive.Choice>

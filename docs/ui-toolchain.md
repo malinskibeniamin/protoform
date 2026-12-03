@@ -3,19 +3,19 @@
 Run `bun run lint:fix` and `bun run type:check` before submitting changes. CI also runs component,
 conformance, browser, registry-consumer and documentation tests.
 
-## Reviewed versions (updated 2026-11-16)
+## Reviewed versions (updated 2026-12-02)
 
-| Tool         | Version             | Responsibility                                      |
-| ------------ | ------------------- | --------------------------------------------------- |
-| Bun          | 1.4.4               | Package manager; pinned across workflows            |
-| Blume        | 2.2.7               | Astro/MDX checking, builds and audits               |
-| Ultracite    | 8.2.1               | Shared conventions and safe edit hooks              |
-| Biome        | 2.6.8               | General linting and source formatting               |
-| Oxlint       | 1.94.0              | Additional syntax, import, promise and test checks  |
-| tsrs         | 0.25.0-ts7.1.0-beta | Strict source/test checks; type-aware Oxlint runner |
-| Oxfmt        | 0.79.0              | Astro/Markdown/YAML formatting                      |
-| React Doctor | 0.9.23              | Full warning-blocking component/design audit        |
-| React Scan   | 0.5.7               | Interactive profiling: `bun run scan:react`         |
+| Tool         | Version          | Responsibility                                      |
+| ------------ | ---------------- | --------------------------------------------------- |
+| Bun          | 1.4.4            | Package manager; pinned across workflows            |
+| Blume        | 2.2.7            | Astro/MDX checking, builds and audits               |
+| Ultracite    | 8.3.2            | Shared conventions and safe edit hooks              |
+| Biome        | 2.6.9            | General linting and source formatting               |
+| Oxlint       | 1.96.0           | Additional syntax, import, promise and test checks  |
+| tsrs         | 7.1.0-beta.tsrs8 | Strict source/test checks; type-aware Oxlint runner |
+| Oxfmt        | 0.79.0           | Astro/Markdown/YAML formatting                      |
+| React Doctor | 0.9.23           | Full warning-blocking component/design audit        |
+| React Scan   | 0.5.7            | Interactive profiling: `bun run scan:react`         |
 
 Source, test, and authored-file coverage checks use the exactly pinned Rust compiler, `tsrs`.
 This release targets TypeScript 7.1 beta and uses upstream checker defaults. It supports macOS
@@ -114,8 +114,10 @@ and named forwardRef render callbacks retain their debugging/display names.
 
 Oxlint's type-aware runner is explicitly `node_modules/.bin/tsrs-lint`. Source and test
 `tsrs --noEmit` commands remain available; the combined gate checks the primary program once because it includes authored tests. The installed stable-tag tsrs runner accepts the
-Boolean `checksConditionals` option, not Oxlint 1.94's new object-form `flagUnions` option.
-Do not enable that option until the stable tsrs runner supports it. Numeric CSS parsing,
+Boolean `checksConditionals` option. tsrs 7.1.0-beta.tsrs8 also accepts Oxlint's object-form
+`flagUnions` option, but both `strict` and `all` report 27–28 truthiness checks on React 19
+`ReactNode` values, whose union includes a Promise. Those are not Promise misuse, so the Boolean
+form stays. Numeric CSS parsing,
 empty callback expressions, generic builder returns and compiler inference retain their
 existing contracts rather than accepting destructive autofixes.
 
@@ -193,10 +195,10 @@ plus a valid edit that formats only its target. Run it with
 ## Rule decisions and coverage
 
 `lint:rules` compares installed Biome, Oxlint, shadcn and React Doctor catalogs with explicit decisions.
-New or removed rules fail until reviewed. Biome has 648 rules globally enabled as errors out of
-816 explicit decisions. The React, Astro, Playwright, TanStack and type-aware presets match
+New or removed rules fail until reviewed. Biome has 669 rules globally enabled as errors out of
+844 explicit decisions. The React, Astro, Playwright, TanStack and type-aware presets match
 this project's dependencies. React Native, Drizzle, Vue and Svelte presets are not installed.
-`.oxlintrc.jsonc` records all 872 Oxlint decisions,
+`.oxlintrc.jsonc` records all 886 Oxlint decisions,
 including nursery rules. Incompatible duplicate conventions retain one owner: Biome owns
 mixed/type-only import placement and lowercase hexadecimal digits.
 `prefer-return-this-type` is not safe for generic builders: an intersection silently erased the
@@ -290,6 +292,47 @@ The full source lint gate exercises the intentionally accepted cases above.
 Biome 2.6.8 improves flow narrowing, conditional types and overload selection. The faster
 suppression-free and Tailwind lint paths apply without configuration changes; this repository
 has not benchmarked the upstream performance claims. Markdown/YAML formatting remains with Oxfmt.
+
+### Biome 2.6.9, Oxlint 1.95–1.96 and tsrs 7.1 beta additions (reviewed 2026-12-02)
+
+Blume 2.2.7 and React Doctor 0.9.23 were already the latest stable releases. Biome 2.6.9 adds
+28 nursery rules, which Ultracite 8.3.2 leaves off; this review enables 21 of them as errors.
+Most found nothing in the current source and now guard against `delete` on array elements,
+Astro default exports, useless `bind()`, nested ternaries, default values and `Set`
+construction, conflicting Tailwind classes and incomplete TanStack Query keys. Five need
+source changes:
+
+- `noTestGlobals`: 99 Rstest files import `test` from `@rstest/core` instead of relying on the
+  runner's global. Biome's own fix would import from `@jest/globals`, so it is not used.
+- `useExpectToStrictEqual`: 359 `toEqual()` assertions become `toStrictEqual()`, which also
+  checks `undefined` properties, array sparseness and class types.
+- `noExpectToHaveBeenCalledOnce`, `useEarlyContinue` and `useExpectToHaveLength` apply their fixes.
+
+Seven additions stay off. The Vue and Biome-plugin rules target code this project does not
+have. `useTopLevelDescribe` would wrap 109 flat test files in `describe` blocks without adding
+isolation. `noTestHooks` only sees Playwright member hooks such as `test.beforeEach`, which the
+end-to-end suites use for shared navigation and page-error collection.
+`useConsistentIndexedObjectStyle` conflicts with the existing mergeable public dictionary
+interfaces, as its Oxlint counterpart does.
+
+Upgrading also tightens existing rules. Ultracite 8.3.1 sets `useImportType` to
+`separatedType`, so 171 files move inline `type` specifiers into separate `import type`
+declarations, matching the Oxlint and ESLint presets. Biome 2.6.9's `noMisusedPromises` reports
+React 19 `ReactNode` labels used directly as conditions; those components now test
+`Boolean(label)`. `noUnnecessaryConditions` removes optional chaining that an earlier guard
+already proved safe, and the chart tooltip value type now admits the `null` it already handled.
+
+Oxlint 1.95–1.96 adds 14 rules. `typescript/no-unsafe-class-instance-assignment` needs
+tsrs 7.1.0-beta.tsrs5 or later, which the pinned 7.1.0-beta.tsrs8 satisfies. It and
+`jsdoc/require-template-description` are errors and find nothing. The
+twelve Jest and Vitest padding rules stay off like the existing padding rules: the formatter owns
+blank lines, and the Vitest variants alone report about 2,900 sites.
+
+React Doctor overrides were re-derived from a run with every override removed. Fifty-five
+file and rule pairs no longer matched any finding, mostly Motion-era exemptions (`use-lazy-motion`,
+`prefer-motion-transform-property`, `no-layout-property-animation`), plus blanket
+`no-barrel-import` and `no-multi-comp` component globs. They are removed; 15 entries remain.
+`docs:blume:audit` no longer skips `url_style`, which reports nothing.
 
 ### Release hardening
 

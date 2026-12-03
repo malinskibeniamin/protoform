@@ -21,14 +21,14 @@ test('budgets static, shared and deferred modules once across cycles', async () 
       return source;
     }
   );
-  expect(reads.toSorted((left, right) => left.localeCompare(right))).toEqual(
+  expect(reads.toSorted((left, right) => left.localeCompare(right))).toStrictEqual(
     [...sources.keys()].toSorted((left, right) => left.localeCompare(right))
   );
-  expect(result.initialModules.toSorted((left, right) => left.localeCompare(right))).toEqual([
+  expect(result.initialModules.toSorted((left, right) => left.localeCompare(right))).toStrictEqual([
     'https://docs.test/entry.js',
     'https://docs.test/shared.js',
   ]);
-  expect(result.deferredModules).toEqual(['https://docs.test/lazy.js']);
+  expect(result.deferredModules).toStrictEqual(['https://docs.test/lazy.js']);
   expect(result.initialGzipBytes).toBe(
     gzipSync('import "./shared.js"; import("./lazy.js");').byteLength +
       gzipSync('export { value } from "./entry.js";').byteLength
@@ -87,14 +87,14 @@ test('includes inline modules and workers while reporting unresolved runtime ref
       return source;
     }
   );
-  expect(result.initialModules.toSorted((left, right) => left.localeCompare(right))).toEqual([
+  expect(result.initialModules.toSorted((left, right) => left.localeCompare(right))).toStrictEqual([
     inline.url,
     'https://docs.test/shared.js',
   ]);
-  expect(result.deferredModules.toSorted((left, right) => left.localeCompare(right))).toEqual([
+  expect(result.deferredModules.toSorted((left, right) => left.localeCompare(right))).toStrictEqual([
     'https://docs.test/runtime.js',
     'https://docs.test/worker.js',
   ]);
-  expect(result.computedImports).toEqual([{ count: 1, module: inline.url }]);
-  expect(result.computedWorkers).toEqual([{ count: 1, module: 'https://docs.test/shared.js' }]);
+  expect(result.computedImports).toStrictEqual([{ count: 1, module: inline.url }]);
+  expect(result.computedWorkers).toStrictEqual([{ count: 1, module: 'https://docs.test/shared.js' }]);
 });

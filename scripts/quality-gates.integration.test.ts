@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 import { z } from 'zod';
 
 const reportSchema = z.object({ diagnostics: z.array(z.object({ code: z.string().optional() })) });
@@ -35,7 +35,7 @@ function lint(source: string): { codes: string[]; status: number | null } {
 
 describe('strict quality gates at the CLI', () => {
   test('accepts checked source', () => {
-    expect(lint('export const meaningfulName = 1;\n')).toEqual({ codes: [], status: 0 });
+    expect(lint('export const meaningfulName = 1;\n')).toStrictEqual({ codes: [], status: 0 });
   });
 
   test('rejects discarded promises instead of silently accepting a type-aware flag', () => {
@@ -47,7 +47,7 @@ describe('strict quality gates at the CLI', () => {
   test('rejects unsafe data flows from untyped APIs', () => {
     const result = lint('const payload = JSON.parse("{}");\npayload.run();\n');
     expect(result.status).toBe(1);
-    expect(result.codes).toEqual(
+    expect(result.codes).toStrictEqual(
       expect.arrayContaining(['typescript(no-unsafe-assignment)', 'typescript(no-unsafe-call)'])
     );
   });

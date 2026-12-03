@@ -1,4 +1,5 @@
-import { type DescField, ScalarType } from '@bufbuild/protobuf';
+import type { DescField } from '@bufbuild/protobuf';
+import { ScalarType } from '@bufbuild/protobuf';
 import { FeatureSet_FieldPresence } from '@bufbuild/protobuf/wkt';
 
 const GOOGLE_PROTOBUF_PREFIX = 'google.protobuf.';

@@ -1,9 +1,10 @@
 import { create, createFileRegistry } from '@bufbuild/protobuf';
 import { FieldDescriptorProto_Type, FileDescriptorProtoSchema } from '@bufbuild/protobuf/wkt';
-import { afterEach, describe, expect, rs } from '@rstest/core';
+import { afterEach, describe, expect, rs, test } from '@rstest/core';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Form, type FormSubmitHandler } from 'react-hook-form';
+import type { FormSubmitHandler } from 'react-hook-form';
+import { Form } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SubmitBasicFormRequestSchema } from '@/examples/gen/protoform/examples/v1/forms_pb.js';

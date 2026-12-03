@@ -1,4 +1,4 @@
-import { describe, expect, rs } from '@rstest/core';
+import { describe, expect, rs, test } from '@rstest/core';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { SchemaProvider } from '../registry/base-nova/protoform/components/auto-form/core-types.js';
@@ -37,7 +37,7 @@ describe('untrusted input hardening', () => {
         output = { value: 'safe' };
         await user.click(screen.getByRole('button', { name: 'Submit' }));
         await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
-        expect(onSubmit.mock.calls[0]?.[0]).toEqual({ value: 'safe' });
+        expect(onSubmit.mock.calls[0]?.[0]).toStrictEqual({ value: 'safe' });
       });
     }
   }

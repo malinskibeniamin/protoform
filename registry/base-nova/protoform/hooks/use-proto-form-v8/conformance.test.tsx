@@ -1,7 +1,7 @@
 import { BadRequestSchema } from '@buf/googleapis_googleapis.bufbuild_es/google/rpc/error_details_pb.js';
 import { create, isMessage } from '@bufbuild/protobuf';
 import { Code, ConnectError } from '@connectrpc/connect';
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 import { renderHook, waitFor } from '@testing-library/react';
 import { act } from 'react';
 
@@ -37,7 +37,7 @@ describe('experimental React Hook Form v8 useProtoForm conformance', () => {
     });
 
     await waitFor(() => {
-      expect(result.current.createUpdateMask().paths).toEqual(['primary_email']);
+      expect(result.current.createUpdateMask().paths).toStrictEqual(['primary_email']);
     });
   });
 
@@ -100,6 +100,6 @@ describe('experimental React Hook Form v8 useProtoForm conformance', () => {
     expect(prefixed.current.getFieldState('primaryEmail').error?.message).toBe('Enter a value.');
     expect(prefixed.current.getFieldState('tags').error?.message).toBe('Add at least one item.');
     expect(mapped?.handled).toBe(true);
-    expect(mapped?.unmapped).toEqual([]);
+    expect(mapped?.unmapped).toStrictEqual([]);
   });
 });

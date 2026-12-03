@@ -6,8 +6,8 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Toaster, toast } from '@/components/ui/toast';
-
-import { JSONField, type JSONValue } from '.';
+import type { JSONValue } from '.';
+import { JSONField } from '.';
 
 afterEach(() => {
   act(() => toast.close());
@@ -50,12 +50,12 @@ test('auto-closes brackets, indents new lines and undoes edits like the former b
   const lines = () => [...editor.querySelectorAll('.cm-line')].map((line) => line.textContent);
   await browserEditor.fill('');
   await browserEditor.pressSequentially('[');
-  await waitFor(() => expect(lines()).toEqual(['[]']));
+  await waitFor(() => expect(lines()).toStrictEqual(['[]']));
   await browserEditor.press('Enter');
-  await waitFor(() => expect(lines()).toEqual(['[', '  ', ']']));
+  await waitFor(() => expect(lines()).toStrictEqual(['[', '  ', ']']));
   expect(onChange).toHaveBeenLastCalledWith([]);
   await browserEditor.press('ControlOrMeta+z');
-  await waitFor(() => expect(lines()).not.toEqual(['[', '  ', ']']));
+  await waitFor(() => expect(lines()).not.toStrictEqual(['[', '  ', ']']));
 });
 
 test('blocks malformed drafts, describes the error, and recovers after correction', async () => {

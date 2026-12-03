@@ -1,14 +1,11 @@
-import {
-  createRegistry,
-  type DescMessage,
-  isMessage,
-  type MessageShape,
-  type MessageValidType,
-} from '@bufbuild/protobuf';
+import type { DescMessage, MessageShape, MessageValidType } from '@bufbuild/protobuf';
+import { createRegistry, isMessage } from '@bufbuild/protobuf';
 import { usedTypes } from '@bufbuild/protobuf/reflect';
-import { createValidator, RuntimeError, type ValidatorOptions, type Violation } from '@bufbuild/protovalidate';
+import type { ValidatorOptions, Violation } from '@bufbuild/protovalidate';
+import { createValidator, RuntimeError } from '@bufbuild/protovalidate';
 import type { StandardSchemaV1 } from '../core/index.js';
-import { formatProtoformMessage, type ProtoformMessageFormatter } from '../core/messages.js';
+import type { ProtoformMessageFormatter } from '../core/messages.js';
+import { formatProtoformMessage } from '../core/messages.js';
 import { humanizeValidationError } from './humanize-validation-error.js';
 
 function violationToIssue(violation: Violation, formatter?: ProtoformMessageFormatter): StandardSchemaV1.Issue {

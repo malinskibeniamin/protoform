@@ -4,21 +4,19 @@ import React from 'react';
 import { formatProtoformMessage } from '@/registry/base-nova/protoform/lib/core/messages';
 import { useAutoForm } from '../context';
 import type { AutoFormFieldProps } from '../core-types';
-import {
-  type DataProviderOption,
-  type DataProviderRequest,
-  type DataProviderResult,
-  type ResolvedDataProvider,
-  resolveDataProvider,
-  useDataProviderSignal,
-  useProviderOptions,
+import type {
+  DataProviderOption,
+  DataProviderRequest,
+  DataProviderResult,
+  ResolvedDataProvider,
 } from '../data-providers';
+import { resolveDataProvider, useDataProviderSignal, useProviderOptions } from '../data-providers';
 import { getPathInObject } from '../field-utils';
 import type { FieldTypeDefinition } from '../registry';
+import type { ComboboxOption } from '../ui-components';
 import {
   Button,
   Combobox,
-  type ComboboxOption,
   Select,
   SelectContent,
   SelectGroup,
@@ -114,19 +112,22 @@ function SelectFieldComponent({ error, field, id, inputProps, label, path }: Aut
           </SelectItem>
         )}
         {optionGroups && optionGroups.length > 0
-          ? optionGroups.map((group) => (
-              <SelectGroup
-                key={`${field.key}-group-${String(group.label ?? group.options.map((option) => option.value).join('-'))}`}
-                testId={testIds.group(String(group.label ?? group.options.map((option) => option.value).join('-')))}
-              >
-                {group.label ? <SelectLabel>{group.label}</SelectLabel> : null}
-                {group.options.map((option) => (
-                  <SelectItem key={option.value} testId={testIds.option(option.value)} value={option.value}>
-                    {renderOptionLabel(option)}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            ))
+          ? optionGroups.map((group) => {
+              const hasGroupLabel = Boolean(group.label);
+              return (
+                <SelectGroup
+                  key={`${field.key}-group-${String(group.label ?? group.options.map((option) => option.value).join('-'))}`}
+                  testId={testIds.group(String(group.label ?? group.options.map((option) => option.value).join('-')))}
+                >
+                  {hasGroupLabel ? <SelectLabel>{group.label}</SelectLabel> : null}
+                  {group.options.map((option) => (
+                    <SelectItem key={option.value} testId={testIds.option(option.value)} value={option.value}>
+                      {renderOptionLabel(option)}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              );
+            })
           : flatOptions.map((option) => (
               <SelectItem key={option.value} testId={testIds.option(option.value)} value={option.value}>
                 {renderOptionLabel(option)}

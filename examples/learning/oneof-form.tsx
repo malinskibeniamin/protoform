@@ -4,8 +4,8 @@ import { useState } from 'react';
 
 import { Alert, AlertDescription } from '@/registry/base-nova/protoform/components/alert';
 import { AutoForm } from '@/registry/base-nova/protoform/components/auto-form';
-
-import { type OneofForm, OneofFormSchema } from '../gen/protoform/examples/v1/oneof_form_pb.js';
+import type { OneofForm } from '../gen/protoform/examples/v1/oneof_form_pb.js';
+import { OneofFormSchema } from '../gen/protoform/examples/v1/oneof_form_pb.js';
 
 export const client = 'only';
 

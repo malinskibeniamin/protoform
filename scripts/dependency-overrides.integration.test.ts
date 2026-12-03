@@ -90,14 +90,14 @@ test('compiles prose selectors, excluded children and nested heading modifiers',
 });
 
 test('preserves Vercel config passthrough, credential validation and auth-file filtering', () => {
-  expect(parseGlobalConfig({ credStorage: 'file', telemetry: { enabled: false }, future: 'kept' })).toEqual({
+  expect(parseGlobalConfig({ credStorage: 'file', telemetry: { enabled: false }, future: 'kept' })).toStrictEqual({
     credStorage: 'file',
     telemetry: { enabled: false },
     future: 'kept',
   });
   expect(() => parseGlobalConfig({ credStorage: 'invalid' })).toThrow('Invalid value for `credStorage`');
   expect(() => parseGlobalConfig({ telemetry: { enabled: 'invalid' } })).toThrow();
-  expect(parseAuthFileConfig({ token: 'fixture-token', tokenSource: 'env', expiresAt: 100 })).toEqual({
+  expect(parseAuthFileConfig({ token: 'fixture-token', tokenSource: 'env', expiresAt: 100 })).toStrictEqual({
     token: 'fixture-token',
     expiresAt: 100,
   });
@@ -126,11 +126,11 @@ test('traces dynamic deployment assets through glob with symlinks and dependency
     writeFileSync(join(directory, 'templates', 'node_modules', 'ignored', 'private.txt'), 'Private');
     symlinkSync('welcome.txt', join(directory, 'templates', 'linked.txt'));
     const result = await nodeFileTrace([join(directory, 'entry.cjs')], { base: directory });
-    expect([...result.fileList]).toEqual(
+    expect([...result.fileList]).toStrictEqual(
       expect.arrayContaining(['entry.cjs', 'templates/welcome.txt', 'templates/.hidden.txt', 'templates/linked.txt'])
     );
     expect([...result.fileList]).not.toContain('templates/node_modules/ignored/private.txt');
-    expect([...result.warnings]).toEqual([]);
+    expect([...result.warnings]).toStrictEqual([]);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
@@ -158,7 +158,7 @@ test('retains ESLint config matching and filelist glob exclusions across Minimat
         .toArray()
         .map((file) => file.slice(directory.length + 1))
         .sort()
-    ).toEqual(['source/main.ts', 'source/view.tsx']);
+    ).toStrictEqual(['source/main.ts', 'source/view.tsx']);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

@@ -1,4 +1,5 @@
-import { create, type DescMessage, fromJson } from '@bufbuild/protobuf';
+import type { DescMessage } from '@bufbuild/protobuf';
+import { create, fromJson } from '@bufbuild/protobuf';
 import {
   anyPack,
   durationFromMs,

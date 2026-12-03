@@ -1,5 +1,5 @@
 import { CelScalar, celEnv, isCelError, parse, plan, run } from '@bufbuild/cel';
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 
 function expectCelTrue(expression: string): void {
   expect(run(expression)).toBe(true);

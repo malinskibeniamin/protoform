@@ -1,6 +1,7 @@
 'use client';
 
-import { AutoForm as HostAutoForm, type AutoFormProps as HostAutoFormProps } from './host';
+import type { AutoFormProps as HostAutoFormProps } from './host';
+import { AutoForm as HostAutoForm } from './host';
 import { shadcnUIComponents } from './shadcn-ui-components';
 
 export type {

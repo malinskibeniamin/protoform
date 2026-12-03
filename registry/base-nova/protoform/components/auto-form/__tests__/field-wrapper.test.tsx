@@ -1,9 +1,10 @@
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type React from 'react';
 import { Input as BundledInput } from '@/components/ui/input';
-import { AutoFormContext, type AutoFormContextValue } from '../context';
+import type { AutoFormContextValue } from '../context';
+import { AutoFormContext } from '../context';
 import type { ParsedField } from '../core-types';
 import {
   ArrayElementWrapper,

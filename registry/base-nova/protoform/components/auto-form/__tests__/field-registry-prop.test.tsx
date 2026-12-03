@@ -1,4 +1,4 @@
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 import { render, screen } from '@testing-library/react';
 import { AutoForm, defaultRegistry } from '..';
 import { createMockProvider } from './test-utils';

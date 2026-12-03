@@ -4,14 +4,8 @@ import React from 'react';
 import { formatProtoformMessage } from '@/registry/base-nova/protoform/lib/core/messages';
 import { useAutoForm } from '../context';
 import type { AutoFormFieldProps } from '../core-types';
-import {
-  type DataProviderOption,
-  type DataProviderResult,
-  type ResolvedDataProvider,
-  resolveDataProvider,
-  useDataProviderSignal,
-  useProviderOptions,
-} from '../data-providers';
+import type { DataProviderOption, DataProviderResult, ResolvedDataProvider } from '../data-providers';
+import { resolveDataProvider, useDataProviderSignal, useProviderOptions } from '../data-providers';
 import { getPathInObject } from '../field-utils';
 import { getFieldUiConfig, NUMERIC_OPTION_PATTERN } from '../helpers';
 import type { FieldTypeDefinition } from '../registry';

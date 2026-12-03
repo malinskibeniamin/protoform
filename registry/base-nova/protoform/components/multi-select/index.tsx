@@ -10,12 +10,8 @@ import { TagsValue } from '@/components/ui/tags';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useControllableState } from '@/registry/base-nova/protoform/hooks/use-controllable-state';
 import { usePortalContainer } from '@/registry/base-nova/protoform/hooks/use-portal-container';
-import {
-  cn,
-  type PortalContentProps,
-  type PortalRootProps,
-  type SharedProps,
-} from '@/registry/base-nova/protoform/lib/utils';
+import type { PortalContentProps, PortalRootProps, SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import { cn } from '@/registry/base-nova/protoform/lib/utils';
 
 export interface MultiSelectOptionItem {
   label?: React.ReactNode | undefined;

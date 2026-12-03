@@ -5,11 +5,8 @@ import { useState } from 'react';
 
 import { AutoForm } from '@/registry/base-nova/protoform/components/auto-form';
 import '@/registry/base-nova/protoform/lib/protobuf-provider/auto-form-example-annotations';
-
-import {
-  type AutoFormExample,
-  AutoFormExampleSchema,
-} from '@/registry/base-nova/protoform/lib/protobuf-provider/gen/auto-form-example_pb';
+import type { AutoFormExample } from '@/registry/base-nova/protoform/lib/protobuf-provider/gen/auto-form-example_pb';
+import { AutoFormExampleSchema } from '@/registry/base-nova/protoform/lib/protobuf-provider/gen/auto-form-example_pb';
 
 const defaultValues = {
   accessTier: 3,

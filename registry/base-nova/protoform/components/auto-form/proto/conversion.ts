@@ -1,4 +1,5 @@
-import { type DescMessage, isMessage, type MessageShape } from '@bufbuild/protobuf';
+import type { DescMessage, MessageShape } from '@bufbuild/protobuf';
+import { isMessage } from '@bufbuild/protobuf';
 import { getFieldHints } from '@/registry/base-nova/protoform/lib/core/field-model';
 
 import type { ParsedField } from '@/registry/base-nova/protoform/lib/form-types';

@@ -3,11 +3,8 @@
 import { create } from '@bufbuild/protobuf';
 
 import { AutoForm } from '@/registry/base-nova/protoform/components/auto-form';
-
-import {
-  type SubmitDeeplyNestedFormRequest,
-  SubmitDeeplyNestedFormRequestSchema,
-} from '../gen/protoform/examples/v1/forms_pb.js';
+import type { SubmitDeeplyNestedFormRequest } from '../gen/protoform/examples/v1/forms_pb.js';
+import { SubmitDeeplyNestedFormRequestSchema } from '../gen/protoform/examples/v1/forms_pb.js';
 
 export const client = 'only';
 

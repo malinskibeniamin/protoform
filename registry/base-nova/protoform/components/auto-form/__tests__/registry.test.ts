@@ -1,7 +1,8 @@
 import { expectTypeOf } from 'expect-type';
 
 import type { AutoFormFieldProps, ParsedField } from '../core-types';
-import { type FieldMatchContext, type FieldTypeDefinition, FieldTypeRegistry } from '../registry';
+import type { FieldMatchContext, FieldTypeDefinition } from '../registry';
+import { FieldTypeRegistry } from '../registry';
 
 declare const { describe, expect, test }: typeof import('bun:test');
 
@@ -42,7 +43,7 @@ describe('fieldTypeRegistry', () => {
       .register(makeDef('beta', 200, (f) => f.type === 'string'))
       .register(makeDef('gamma', 5, () => false));
 
-    expect(registry.list().map((d) => d.name)).toEqual(['beta', 'alpha', 'gamma']);
+    expect(registry.list().map((d) => d.name)).toStrictEqual(['beta', 'alpha', 'gamma']);
     expect(registry.resolve(stubField('string'), stubContext())?.name).toBe('beta');
     expect(registry.resolve(stubField('number'), stubContext())).toBeUndefined();
 

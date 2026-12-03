@@ -68,7 +68,7 @@ test('preserves router preloading, refs and client navigation', async () => {
   await page.getByRole('link', { name: 'Read post' }).click();
   await screen.findByRole('heading', { name: 'Post loaded' });
   expect(router.state.location.pathname).toBe('/posts/42');
-  expect(router.state.location.search).toEqual({ page: 2 });
+  expect({ ...router.state.location.search }).toStrictEqual({ page: 2 });
   expect(router.state.location.hash).toBe('details');
-  expect(history.length).toBe(1);
+  expect(history).toHaveLength(1);
 });

@@ -1,23 +1,25 @@
+import type {
+  DescField,
+  DescMessage,
+  JsonValue,
+  MessageInitShape,
+  MessageShape,
+  MessageValidType,
+} from '@bufbuild/protobuf';
 import {
   clone,
   create,
-  type DescField,
-  type DescMessage,
   fromJson,
   fromJsonString,
   isMessage,
-  type JsonValue,
-  type MessageInitShape,
-  type MessageShape,
-  type MessageValidType,
   ScalarType,
   toJson,
   toJsonString,
 } from '@bufbuild/protobuf';
 import { base64Decode, base64Encode } from '@bufbuild/protobuf/wire';
+import type { FieldMask } from '@bufbuild/protobuf/wkt';
 import {
   DurationSchema,
-  type FieldMask,
   isWrapperDesc,
   ListValueSchema,
   StructSchema,
@@ -29,6 +31,7 @@ import {
 import type { ValidatorOptions } from '@bufbuild/protovalidate';
 import type { EmptyRepeatedStringPolicy, FormValues, StandardSchemaV1 } from '../core/index.js';
 import type { ProtoformMessageFormatter } from '../core/messages.js';
+import type { ListField, MapField, MessageField } from './descriptor-utils.js';
 import {
   ANY_TYPE,
   cloneField,
@@ -36,9 +39,6 @@ import {
   FIELD_MASK_TYPE,
   is64BitScalar,
   LIST_VALUE_TYPE,
-  type ListField,
-  type MapField,
-  type MessageField,
   STRUCT_TYPE,
   TIMESTAMP_TYPE,
   tracksPresence,
@@ -502,8 +502,8 @@ function normalizeMessageFieldValue(
       const anyValue = isPlainObject(value) ? (value as ProtoAnyFormValue) : undefined;
       if (
         !(
-          (anyValue?.typeUrl !== undefined && anyValue?.typeUrl !== '') ||
-          (anyValue?.valueBase64 !== undefined && anyValue?.valueBase64 !== '')
+          (anyValue?.typeUrl !== undefined && anyValue.typeUrl !== '') ||
+          (anyValue?.valueBase64 !== undefined && anyValue.valueBase64 !== '')
         )
       ) {
         return;

@@ -1,8 +1,10 @@
-import { cva, type VariantProps } from 'class-variance-authority';
+import type { VariantProps } from 'class-variance-authority';
+import { cva } from 'class-variance-authority';
 import React from 'react';
 
 import { Heading, Text } from '@/components/ui/typography';
-import { cn, type SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import type { SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import { cn } from '@/registry/base-nova/protoform/lib/utils';
 
 const cardVariants = cva(
   'flex min-w-0 flex-col rounded-lg border border-solid border-border bg-card text-card-foreground',

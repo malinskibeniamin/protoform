@@ -1,11 +1,13 @@
 import { Radio as RadioGroupPrimitive } from '@base-ui/react/radio';
 import { Circle } from 'lucide-react';
-import { type ComponentProps, forwardRef, type HTMLAttributes } from 'react';
-
-import { Card, CardContent, CardDescription, CardHeader, type CardProps, CardTitle } from '@/components/ui/card';
+import type { ComponentProps, HTMLAttributes } from 'react';
+import { forwardRef } from 'react';
+import type { CardProps } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RadioGroup } from '@/components/ui/radio-group';
 import { renderWithDataState } from '@/registry/base-nova/protoform/lib/base-ui-compat';
-import { cn, type SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import type { SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import { cn } from '@/registry/base-nova/protoform/lib/utils';
 
 export type ChoiceboxProps = ComponentProps<typeof RadioGroup> & SharedProps;
 

@@ -1,14 +1,13 @@
 import { BadRequestSchema } from '@buf/googleapis_googleapis.bufbuild_es/google/rpc/error_details_pb.js';
 import { clone, create } from '@bufbuild/protobuf';
 import { EmptySchema, timestampFromDate, timestampMs } from '@bufbuild/protobuf/wkt';
-import { Code, ConnectError, type ServiceImpl } from '@connectrpc/connect';
-
-import {
-  type Book,
-  BookSchema,
-  BookState,
-  type LibraryService,
+import type { ServiceImpl } from '@connectrpc/connect';
+import { Code, ConnectError } from '@connectrpc/connect';
+import type {
+  Book,
+  LibraryService,
 } from '@/registry/base-nova/protoform/demo/runtime/gen/protoform/conformance/v1/aip_pb';
+import { BookSchema, BookState } from '@/registry/base-nova/protoform/demo/runtime/gen/protoform/conformance/v1/aip_pb';
 
 const PARENT_PATTERN = /^publishers\/[a-z0-9][a-z0-9-]{2,63}$/u;
 const BOOK_ID_PATTERN = /^[a-z][a-z0-9-]{2,62}[a-z0-9]$/u;

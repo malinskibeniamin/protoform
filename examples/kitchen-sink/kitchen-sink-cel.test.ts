@@ -1,12 +1,8 @@
 import { create } from '@bufbuild/protobuf';
 import { timestampFromDate } from '@bufbuild/protobuf/wkt';
 import { createValidator } from '@bufbuild/protovalidate';
-
-import {
-  KitchenSinkEnvironment,
-  type SubmitKitchenSinkFormRequest,
-  SubmitKitchenSinkFormRequestSchema,
-} from '../gen/protoform/examples/v1/forms_pb.js';
+import type { SubmitKitchenSinkFormRequest } from '../gen/protoform/examples/v1/forms_pb.js';
+import { KitchenSinkEnvironment, SubmitKitchenSinkFormRequestSchema } from '../gen/protoform/examples/v1/forms_pb.js';
 
 declare const { describe, expect, test }: typeof import('bun:test');
 
@@ -141,7 +137,7 @@ describe('kitchen-sink CEL contract', () => {
     if (result.kind !== 'invalid') {
       throw new Error(`Expected invalid, received ${result.kind}.`);
     }
-    expect(result.violations).toEqual<unknown>(
+    expect(result.violations).toStrictEqual<unknown>(
       expect.arrayContaining([
         expect.objectContaining({
           message: expectedMessage,

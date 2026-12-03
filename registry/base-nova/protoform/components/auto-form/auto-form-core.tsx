@@ -2,10 +2,8 @@
 
 import { isMessage } from '@bufbuild/protobuf';
 import React from 'react';
-import {
-  formatProtoformMessage,
-  type ProtoformMessageFormatter,
-} from '@/registry/base-nova/protoform/lib/core/messages';
+import type { ProtoformMessageFormatter } from '@/registry/base-nova/protoform/lib/core/messages';
+import { formatProtoformMessage } from '@/registry/base-nova/protoform/lib/core/messages';
 import { createUpdateMask } from '@/registry/base-nova/protoform/lib/protobuf-provider/field-mask';
 import {
   formValuesToProto,
@@ -15,7 +13,8 @@ import {
   PROTO_FORM_ROOT_ERROR_KEY,
   preserveProtoMessageSource,
 } from '@/registry/base-nova/protoform/lib/protobuf-provider/provider';
-import { type AutoFormDiagnostic, inspectAutoFormConfiguration } from './configuration';
+import type { AutoFormDiagnostic } from './configuration';
+import { inspectAutoFormConfiguration } from './configuration';
 import type { AutoFormEngine } from './engine';
 import {
   ArrayElementWrapper,
@@ -34,13 +33,13 @@ import { resolveProtoSourceMessage } from './proto/conversion';
 import { AutoFormFields } from './renderers';
 import { OneofWrapper } from './renderers/oneof';
 import { AutoFormRuntimeProvider } from './runtime-provider';
+import type { ValidatedFormValues } from './schema';
 import {
   mergeFieldOverrides,
   normalizeProtoInitialValues,
   normalizeSchemaValidation,
   protoConversionOptionsFromFieldConfig,
   resolveSchema,
-  type ValidatedFormValues,
 } from './schema';
 import { AutoFormStepPanel, fieldsForStep, initialStepIndex, validateSteps } from './stepper';
 import { buildAutoFormTestId, resolveAutoFormTestIdPrefix } from './test-ids';

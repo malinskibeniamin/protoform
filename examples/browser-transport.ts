@@ -1,4 +1,5 @@
-import { createRouterTransport, type Transport } from '@connectrpc/connect';
+import type { Transport } from '@connectrpc/connect';
+import { createRouterTransport } from '@connectrpc/connect';
 import { createConnectTransport } from '@connectrpc/connect-web';
 
 import { FormExamplesService } from './gen/protoform/examples/v1/forms_pb.js';

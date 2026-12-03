@@ -1,4 +1,4 @@
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 import { render, screen } from '@testing-library/react';
 
 import '@/registry/base-nova/protoform/lib/protobuf-provider/auto-form-example-annotations';

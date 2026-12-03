@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from '@rstest/core';
 import { cleanup, render, screen } from '@testing-library/react';
-import { type ComponentPropsWithRef, createRef } from 'react';
+import type { ComponentPropsWithRef } from 'react';
+import { createRef } from 'react';
 
 import { Heading, Link, Text } from '.';
 

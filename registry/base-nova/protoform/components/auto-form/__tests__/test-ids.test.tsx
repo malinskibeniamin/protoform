@@ -1,6 +1,6 @@
 import '@/registry/base-nova/protoform/lib/protobuf-provider/auto-form-example-annotations';
 
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 

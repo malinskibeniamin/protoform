@@ -417,7 +417,7 @@ test('bounds assertion exceptions to named bridges and keeps other safety checks
       .object({ diagnostics: z.array(z.object({ filename: z.string(), code: z.string() })) })
       .parse(JSON.parse(result.stdout));
     expect(result.status).toBe(1);
-    expect(diagnostics).toEqual([{ filename: leaf, code: 'typescript(no-unsafe-type-assertion)' }]);
+    expect(diagnostics).toStrictEqual([{ filename: leaf, code: 'typescript(no-unsafe-type-assertion)' }]);
     writeFileSync(join(directory, bridge), 'export const unsafe: string = JSON.parse("{}");');
     const unsafeBridge = spawnSync(resolve('node_modules/.bin/oxlint'), args, {
       cwd: directory,

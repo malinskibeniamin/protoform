@@ -1,4 +1,5 @@
-import { formatProtoformMessage, type ProtoformMessageFormatter } from '../core/messages.js';
+import type { ProtoformMessageFormatter } from '../core/messages.js';
+import { formatProtoformMessage } from '../core/messages.js';
 
 const REGEX_ERROR_PATTERN = /regex pattern\s*`([^`]+)`/u;
 const MIN_LEN_PATTERN = /^value length must be at least (\d+)/u;

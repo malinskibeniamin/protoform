@@ -21,10 +21,10 @@ describe('sortFieldsByOrder', () => {
       },
     ];
     const result = sortFieldsByOrder(fields);
-    expect(result.map((f) => f.key)).toEqual(['a', 'b', 'c', 'parent']);
-    expect(result[3]?.schema?.map((f) => f.key)).toEqual(['y', 'z']);
+    expect(result.map((f) => f.key)).toStrictEqual(['a', 'b', 'c', 'parent']);
+    expect(result[3]?.schema?.map((f) => f.key)).toStrictEqual(['y', 'z']);
 
-    expect(sortFieldsByOrder(undefined)).toEqual([]);
+    expect(sortFieldsByOrder(undefined)).toStrictEqual([]);
   });
 });
 

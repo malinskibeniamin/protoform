@@ -1,10 +1,6 @@
-import { describe, expect } from '@rstest/core';
-import {
-  getReadinessSummary,
-  type ReadinessRequirement,
-  readinessCategories,
-  readinessRequirements,
-} from '../readiness/profile.js';
+import { describe, expect, test } from '@rstest/core';
+import type { ReadinessRequirement } from '../readiness/profile.js';
+import { getReadinessSummary, readinessCategories, readinessRequirements } from '../readiness/profile.js';
 import { formatReadinessReport } from '../readiness/report.js';
 
 describe('readiness scoring', () => {

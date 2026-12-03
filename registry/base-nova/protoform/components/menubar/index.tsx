@@ -4,6 +4,7 @@ import { Menu as MenuPrimitive } from '@base-ui/react/menu';
 import { Menubar as MenubarPrimitive } from '@base-ui/react/menubar';
 import { CheckIcon } from 'lucide-react';
 import type React from 'react';
+import type { DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,7 +18,6 @@ import {
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-  type DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/registry/base-nova/protoform/lib/utils';
 

@@ -13,9 +13,9 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/registry/base-nova/protoform/components/tooltip';
+import type { ReadinessRequirement } from '../../readiness/profile.js';
 import {
   getReadinessSummary,
-  type ReadinessRequirement,
   readinessCategories,
   readinessProfile,
   readinessRequirements,

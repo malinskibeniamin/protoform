@@ -1,13 +1,7 @@
 import RELEASE_SYNC from '@jitl/quickjs-wasmfile-release-sync';
 import { newQuickJSWASMModuleFromVariant, newVariant } from 'quickjs-emscripten-core';
-
-import {
-  isRecord,
-  parseQuickJsPresentation,
-  parseQuickJsRequest,
-  QUICKJS_TEXT_LIMIT,
-  type QuickJsPresentation,
-} from './contract';
+import type { QuickJsPresentation } from './contract';
+import { isRecord, parseQuickJsPresentation, parseQuickJsRequest, QUICKJS_TEXT_LIMIT } from './contract';
 
 export async function evaluateQuickJs(request: unknown): Promise<QuickJsPresentation> {
   const { source, values, fields, fieldInfo } = parseQuickJsRequest(request);

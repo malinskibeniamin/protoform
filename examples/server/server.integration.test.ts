@@ -2,7 +2,7 @@ import { Code, ConnectError, createClient, createRouterTransport } from '@connec
 import { createConnectTransport } from '@connectrpc/connect-node';
 import { callUnaryMethod } from '@connectrpc/connect-query';
 import { createValidateInterceptor } from '@connectrpc/validate';
-import { afterEach, describe, expect } from '@rstest/core';
+import { afterEach, describe, expect, test } from '@rstest/core';
 
 import { LibraryService } from '../../conformance/gen/protoform/conformance/v1/aip_pb.js';
 import { FormExamplesService } from '../gen/protoform/examples/v1/forms_pb.js';
@@ -26,7 +26,7 @@ describe('form example Connect server', () => {
       headers: { Origin: 'https://protoform.pages.dev' },
     });
 
-    await expect(response.json()).resolves.toEqual({ status: 'ok' });
+    await expect(response.json()).resolves.toStrictEqual({ status: 'ok' });
     expect(response.headers.get('access-control-allow-origin')).toBe('https://protoform.pages.dev');
 
     const preflight = await fetch(`${address}/health`, {

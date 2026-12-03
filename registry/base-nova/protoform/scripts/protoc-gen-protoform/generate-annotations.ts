@@ -1,6 +1,7 @@
 import type { DescMessage } from '@bufbuild/protobuf';
 import type { GeneratedFile } from '@bufbuild/protoplugin';
-import { getProtoAnnotationEntries, type ProtoAnnotationEntry } from './source-comments.js';
+import type { ProtoAnnotationEntry } from './source-comments.js';
+import { getProtoAnnotationEntries } from './source-comments.js';
 
 function printAnnotationMap(f: GeneratedFile, name: string, entries: readonly ProtoAnnotationEntry[]): void {
   if (entries.length === 0) {

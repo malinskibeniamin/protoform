@@ -1,7 +1,8 @@
 'use client';
 
 import { createClient } from '@connectrpc/connect';
-import { Formik, type FormikErrors } from 'formik';
+import type { FormikErrors } from 'formik';
+import { Formik } from 'formik';
 import React from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/registry/base-nova/protoform/components/alert';
 import { Button } from '@/registry/base-nova/protoform/components/button';
@@ -10,8 +11,8 @@ import { Input } from '@/registry/base-nova/protoform/components/input';
 import { createFormikValidator } from '@/registry/base-nova/protoform/lib/core/form-library-adapters';
 import { createFormExamplesTransport } from '../browser-transport.js';
 import { FormExamplesService } from '../gen/protoform/examples/v1/forms_pb.js';
+import type { BasicFormValues } from './profile-form.js';
 import {
-  type BasicFormValues,
   firstServerErrorField,
   initialProfileValues,
   joinErrorMessages,

@@ -1,11 +1,14 @@
 'use client';
 
 import { Plus, X } from 'lucide-react';
-import { type ReactNode, useId, useRef } from 'react';
+import type { ReactNode } from 'react';
+import { useId, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Combobox, type ComboboxProps } from '@/components/ui/combobox';
-import { Input, type InputProps } from '@/components/ui/input';
+import type { ComboboxProps } from '@/components/ui/combobox';
+import { Combobox } from '@/components/ui/combobox';
+import type { InputProps } from '@/components/ui/input';
+import { Input } from '@/components/ui/input';
 import { findDuplicateIndices, useInputListFocus } from '@/registry/base-nova/protoform/lib/input-utils';
 import type { SharedProps } from '@/registry/base-nova/protoform/lib/utils';
 
@@ -229,23 +232,26 @@ export function KeyValueField({
     onRemove(index);
   };
 
+  const hasLabel = Boolean(label);
+  const hasDescription = Boolean(description);
+
   return (
     <fieldset
-      aria-describedby={description ? descriptionId : undefined}
-      aria-labelledby={label ? labelId : undefined}
+      aria-describedby={hasDescription ? descriptionId : undefined}
+      aria-labelledby={hasLabel ? labelId : undefined}
       className="@container/key-value flex min-w-0 flex-col gap-2"
       data-slot="key-value-field"
       data-testid={testId}
       ref={containerRef}
     >
-      {label || description ? (
+      {hasLabel || hasDescription ? (
         <div className="flex flex-col gap-0.5">
-          {label ? (
+          {hasLabel ? (
             <span className="text-sm leading-none font-medium select-none" id={labelId}>
               {label}
             </span>
           ) : null}
-          {description ? (
+          {hasDescription ? (
             <p className="text-sm text-muted-foreground" id={descriptionId}>
               {description}
             </p>

@@ -1,4 +1,4 @@
-import { describe, expect, rs } from '@rstest/core';
+import { describe, expect, rs, test } from '@rstest/core';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type React from 'react';
@@ -56,7 +56,7 @@ describe('protoformUIProvider', () => {
     const button = screen.getByRole('button', { name: 'Continue' });
     expect(button).toHaveAttribute('data-consumer-component', 'button');
     await user.click(button);
-    expect(onClick).toHaveBeenCalledOnce();
+    expect(onClick).toHaveBeenCalledTimes(1);
 
     expect(() =>
       render(

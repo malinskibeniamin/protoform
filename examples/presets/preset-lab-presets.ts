@@ -1,4 +1,5 @@
-import { decodePreset, encodePreset, type PresetConfig } from 'shadcn/preset';
+import type { PresetConfig } from 'shadcn/preset';
+import { decodePreset, encodePreset } from 'shadcn/preset';
 
 export type PresetMode = 'light' | 'dark';
 export type PresetRadius = PresetConfig['radius'];

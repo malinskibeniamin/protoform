@@ -1,5 +1,6 @@
 import type { DescMessage } from '@bufbuild/protobuf';
-import { createEcmaScriptPlugin, type GeneratedFile, type Schema } from '@bufbuild/protoplugin';
+import type { GeneratedFile, Schema } from '@bufbuild/protoplugin';
+import { createEcmaScriptPlugin } from '@bufbuild/protoplugin';
 import { generateMessageAnnotations } from './generate-annotations.js';
 
 const DEFAULT_RUNTIME_IMPORT = '@/lib/protobuf-provider';

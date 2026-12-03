@@ -1,9 +1,10 @@
 import type { DescMessage, MessageShape, MessageValidType } from '@bufbuild/protobuf';
-import { type FieldError, type FieldErrors, get, type Resolver, type ResolverOptions, set } from 'react-hook-form-v8';
+import type { FieldError, FieldErrors, Resolver, ResolverOptions } from 'react-hook-form-v8';
+import { get, set } from 'react-hook-form-v8';
 import type { FormValues } from '@/registry/base-nova/protoform/lib/core/index.js';
+import type { ProtoFormOptions } from '@/registry/base-nova/protoform/lib/protobuf-provider/hook-runtime.js';
 import {
   PROTO_FORM_ROOT_ERROR_KEY,
-  type ProtoFormOptions,
   validateFormValuesAgainstProtoSchema,
 } from '@/registry/base-nova/protoform/lib/protobuf-provider/hook-runtime.js';
 import {

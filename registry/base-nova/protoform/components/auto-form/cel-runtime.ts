@@ -1,4 +1,5 @@
-import { type CelError, CelScalar, celEnv, celError, celFunc, isCelError, parse, plan } from '@bufbuild/cel';
+import type { CelError } from '@bufbuild/cel';
+import { CelScalar, celEnv, celError, celFunc, isCelError, parse, plan } from '@bufbuild/cel';
 
 type CelExpr = NonNullable<ReturnType<typeof parse>['expr']>;
 

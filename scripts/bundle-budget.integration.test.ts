@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 
 const external = [
   '@bufbuild/*',
@@ -133,7 +133,7 @@ describe('bundle budgets', () => {
       chunks
         .flatMap((chunk) => [...chunk.imports, ...chunk.dynamicImports])
         .filter((name) => chunks.every((chunk) => chunk.name !== name))
-    ).toEqual([]);
+    ).toStrictEqual([]);
     expect(initial.some((chunk) => chunk.modules.some((file) => file.endsWith(`/auto-form/${entry.entry}`)))).toBe(
       true
     );
@@ -143,14 +143,14 @@ describe('bundle budgets', () => {
       initialModules.filter((file) =>
         /\/node_modules\/(?:@codemirror|@uiw\/react-codemirror|react-day-picker|date-fns)\//u.test(file)
       )
-    ).toEqual([]);
+    ).toStrictEqual([]);
     expect(
       allModules.filter((file) =>
         /\/node_modules\/(?:motion|motion-dom|framer-motion|@uiw\/react-codemirror|@bufbuild\/protovalidate\/node_modules\/@bufbuild\/)\//u.test(
           file
         )
       )
-    ).toEqual([]);
+    ).toStrictEqual([]);
     expect(sum(initial)).toBeLessThanOrEqual(entry.initialBudget);
     expect(sum(deferred)).toBeLessThanOrEqual(entry.asyncBudget);
     expect(sum(chunks)).toBeLessThanOrEqual(entry.totalBudget);
@@ -158,7 +158,7 @@ describe('bundle budgets', () => {
       allModules.filter((file) =>
         /\/node_modules\/(?:recharts|formik|react-final-form|@tanstack\/react-form)\//u.test(file)
       )
-    ).toEqual([]);
+    ).toStrictEqual([]);
     expect(deferred.some((chunk) => chunk.modules.some((file) => file.includes('/node_modules/@codemirror/')))).toBe(
       entry.name === 'default UI'
     );
@@ -201,10 +201,10 @@ describe('bundle budgets', () => {
       },
     });
     expect(modules.some((file) => file.endsWith('/auto-form/configuration.ts'))).toBe(true);
-    expect(modules.filter((file) => /\/auto-form\/fields\/.*\.tsx$/u.test(file))).toEqual([]);
+    expect(modules.filter((file) => /\/auto-form\/fields\/.*\.tsx$/u.test(file))).toStrictEqual([]);
     expect(
       modules.filter((file) => /\/node_modules\/(?:date-fns|lucide-react|motion|framer-motion|react)\//u.test(file))
-    ).toEqual([]);
+    ).toStrictEqual([]);
     expect(compressedBytes).toBeLessThan(160_000);
   });
 

@@ -201,23 +201,23 @@ for (const entry of [
     expect(payload.initialModules.length).toBeGreaterThan(0);
     expect(payload.deferredModules.length).toBeGreaterThan(0);
     expect(new TextEncoder().encode(roots.inline.join('\n')).byteLength).toBeLessThanOrEqual(16_000);
-    expect(payload.computedImports.filter(({ module }) => inlineUrls.has(module)).map(({ count }) => count)).toEqual([
-      3,
-    ]);
+    expect(
+      payload.computedImports.filter(({ module }) => inlineUrls.has(module)).map(({ count }) => count)
+    ).toStrictEqual([3]);
     expect(
       payload.computedImports
         .filter(({ module }) => !inlineUrls.has(module))
         .map(({ module, count }) => [/\/_astro\/search-client\.[^/]+\.js$/u.test(new URL(module).pathname), count])
-    ).toEqual([[true, 1]]);
+    ).toStrictEqual([[true, 1]]);
     const searchWorkerOwner = new URL('/pagefind/pagefind.js', docsBaseURL).href;
-    expect(payload.computedWorkers.filter(({ module }) => module === searchWorkerOwner)).toEqual([
+    expect(payload.computedWorkers.filter(({ module }) => module === searchWorkerOwner)).toStrictEqual([
       { count: 1, module: searchWorkerOwner },
     ]);
     expect(
       payload.computedWorkers
         .filter(({ module }) => module !== searchWorkerOwner)
         .map(({ module, count }) => [/\/_astro\/elk-[^/]+\.js$/u.test(new URL(module).pathname), count])
-    ).toEqual([[true, 1]]);
+    ).toStrictEqual([[true, 1]]);
     expect(payload.initialGzipBytes).toBeLessThanOrEqual(entry.initialBudget);
     expect(payload.deferredGzipBytes).toBeLessThanOrEqual(entry.deferredBudget);
   });

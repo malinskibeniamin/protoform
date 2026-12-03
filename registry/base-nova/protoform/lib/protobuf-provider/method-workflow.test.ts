@@ -5,7 +5,8 @@ import {
   OperationSchema,
   operation_info,
 } from '@buf/googleapis_googleapis.bufbuild_es/google/longrunning/operations_pb.js';
-import { create, type DescMessage, type DescMethod, setExtension } from '@bufbuild/protobuf';
+import type { DescMessage, DescMethod } from '@bufbuild/protobuf';
+import { create, setExtension } from '@bufbuild/protobuf';
 import { MethodDescriptorProtoSchema, MethodOptionsSchema } from '@bufbuild/protobuf/wkt';
 
 import {
@@ -111,7 +112,7 @@ describe('getProtoMethodWorkflow', () => {
         },
       ],
     });
-    expect(createBook.httpBindings).toEqual([
+    expect(createBook.httpBindings).toStrictEqual([
       {
         bodyFields: ['book'],
         method: 'POST',

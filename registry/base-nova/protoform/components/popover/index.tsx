@@ -5,7 +5,8 @@ import React from 'react';
 
 import { usePortalContainer } from '@/registry/base-nova/protoform/hooks/use-portal-container';
 import { asChildTrigger, Slot, useMirroredOpen } from '@/registry/base-nova/protoform/lib/base-ui-compat';
-import { cn, type PortalContentProps, type SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import type { PortalContentProps, SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import { cn } from '@/registry/base-nova/protoform/lib/utils';
 
 interface PopoverContextType {
   isOpen: boolean;

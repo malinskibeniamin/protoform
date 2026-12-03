@@ -4,7 +4,8 @@ import { Collapsible as CollapsiblePrimitive } from '@base-ui/react/collapsible'
 import React from 'react';
 
 import { asChildToRender, asChildTrigger } from '@/registry/base-nova/protoform/lib/base-ui-compat';
-import { cn, type SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import type { SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import { cn } from '@/registry/base-nova/protoform/lib/utils';
 
 interface CollapsibleContextType {
   isOpen: boolean;

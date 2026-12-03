@@ -1,4 +1,5 @@
-import { type InspectAutoFormConfigurationInput, inspectAutoFormConfiguration } from './configuration';
+import type { InspectAutoFormConfigurationInput } from './configuration';
+import { inspectAutoFormConfiguration } from './configuration';
 
 export type AutoFormAuditFormat = 'json' | 'sarif';
 

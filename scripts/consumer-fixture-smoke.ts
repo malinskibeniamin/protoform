@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { $, Glob, resolveSync, semver } from 'bun';
 import { z } from 'zod';
 import shadcnCatalog from '../registry/shadcn-catalog.json' with { type: 'json' };
-import { type ConsumerDependencyMode, consumerDependencyVersion } from './registry-dependencies';
+import type { ConsumerDependencyMode } from './registry-dependencies';
+import { consumerDependencyVersion } from './registry-dependencies';
 
 const root = resolvePath(fileURLToPath(new URL('..', import.meta.url)));
 const fixture = join(root, '.tmp', 'consumer-fixture');
