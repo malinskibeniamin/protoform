@@ -168,7 +168,16 @@ registry consumers, form integrations, native compiler and complete documentatio
 
 ## Client payload budgets
 
-`@bufbuild/cel` is pinned to `0.6.1` to match `@bufbuild/protovalidate` 1.3.0's exact `@bufbuild/cel`/`@bufbuild/re2` 0.6.1 pins, eliminating duplicate CEL and RE2 runtimes from consumer bundles without adding a package override. Revisit the pin when Protovalidate updates its declared CEL/RE2 versions.
+`@bufbuild/cel` stays at `^0.6.2`. Its RE2 0.6.2 fixes [an infinite loop](https://github.com/bufbuild/cel-es/issues/357)
+when a pattern is compiled on an engine whose ICU ships Unicode 18 data (ICU 79, already in Homebrew Node):
+`\p{L}` or a case-insensitive astral letter never finishes compiling. `@bufbuild/protovalidate` 1.3.0 (and its unreleased main)
+still pin `@bufbuild/cel`/`@bufbuild/re2` to exactly 0.6.1, so a scoped `@bufbuild/protovalidate` override moves its
+copy to 0.6.2. This repository then bundles one fixed CEL/RE2 runtime, and the bundle budgets measure that graph.
+Overrides do not reach registry consumers: until Protovalidate ships its pending bump
+([#224](https://github.com/bufbuild/protovalidate-es/pull/224), [#226](https://github.com/bufbuild/protovalidate-es/pull/226)),
+a consumer installs two copies (Protovalidate's CEL/RE2 share of a minified bundle measures about 50 kB gzip) and Protovalidate's `string.pattern` rules use the unfixed RE2, unless the consumer adds
+the same override. Remove the override, and this note, once a Protovalidate release declares 0.6.2 or later and
+a frozen install resolves a single `@bufbuild/cel` and `@bufbuild/re2`.
 
 Own-code bundle checks remain in place. Fully resolved, no-externals host/default-UI probes additionally bound initial,
 async and total gzip JavaScript: `motion` and `@uiw/react-codemirror` are absent from all chunks (UI transitions use native CSS / Base UI state attributes, and `JSONCodeEditor` loads each CodeMirror package through a dynamic import that keeps only the exports it uses, all in one `Promise.all`, so packages load in parallel and are tree-shaken to the extensions it uses, keeping the former basic-setup history, keymaps, bracket handling, folding and search without the wrapper); `date-fns` is absent from host and initial default-UI loads (AutoForm date normalization uses native `Date` helpers); and `Calendar` (`react-day-picker`), CodeMirror and the copy-toast module remain deferred from initial load. Built-route budgets follow representative routes'

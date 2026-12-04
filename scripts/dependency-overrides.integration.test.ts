@@ -1,7 +1,9 @@
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { expect, test } from '@rstest/core';
 import { z } from 'zod';
 
@@ -161,5 +163,24 @@ test('retains ESLint config matching and filelist glob exclusions across Minimat
     ).toStrictEqual(['source/main.ts', 'source/view.tsx']);
   } finally {
     rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('compiles case-insensitive astral patterns under Unicode 18 case data for every RE2 owner', () => {
+  const probe = [
+    'const astral = String.fromCodePoint(0x1df95);',
+    'const upper = String.prototype.toUpperCase;',
+    'String.prototype.toUpperCase = function toUpperCase() { return String(this) === astral ? "SS" : upper.call(this); };',
+    'const { RE2JS } = await import(process.argv[1]);',
+    'RE2JS.compile("(?i)" + astral);',
+  ].join('\n');
+  for (const owner of ['@bufbuild/protovalidate', '@bufbuild/cel']) {
+    const re2 = createRequire(toolingRequire.resolve(owner)).resolve('@bufbuild/re2');
+    const result = spawnSync(process.execPath, ['--input-type=module', '--eval', probe, pathToFileURL(re2).href], {
+      encoding: 'utf8',
+      timeout: 10_000,
+    });
+    expect(result.error, `${owner} RE2 at ${re2}`).toBeUndefined();
+    expect(result.status, result.stderr).toBe(0);
   }
 });
