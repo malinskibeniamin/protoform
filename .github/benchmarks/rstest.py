@@ -81,6 +81,13 @@ def align_assertions(repo):
                 raise ValueError(f"Expected one matching assertion in {relpath}: {original}")
             body = body.replace(original, replacement)
         path.write_text(body)
+    readiness = repo / "examples/readiness/readiness-dashboard.test.tsx"
+    body = readiness.read_text()
+    original = "expect(await screen.findByRole('tooltip')).toHaveTextContent(\n      'Generated service methods"
+    replacement = "expect(await screen.findByRole('tooltip', { name: /Service and RPC descriptors/iu })).toHaveTextContent(\n      'Generated service methods"
+    if body.count(original) != 1:
+        raise ValueError("Expected one readiness tooltip assertion")
+    readiness.write_text(body.replace(original, replacement))
 
 
 def read_report(stdout):
