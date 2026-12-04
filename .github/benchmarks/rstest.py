@@ -56,6 +56,47 @@ VARIANTS = {
 }
 
 
+
+def align_assertions(repo):
+    components = repo / "registry/base-nova/protoform/components"
+    replacements = {
+        "auto-form/__tests__/data-provider-v2.test.tsx": (
+            ("expect(screen.getByText('GET')).toBeVisible();", "await waitFor(() => expect(screen.getByText('GET')).toBeVisible());"),
+            ("expect(screen.getByRole('option', { name: 'GET' })).toBeVisible();", "await waitFor(() => expect(screen.getByRole('option', { name: 'GET' })).toBeVisible());"),
+        ),
+        "auto-form/__tests__/modes-and-payload.test.tsx": (
+            ("cleanup, render, screen, waitFor }", "cleanup, render, screen, waitFor, within }"),
+            ("const jsonEditor = screen.getByRole('textbox');", "const jsonEditor = within(screen.getByRole('tabpanel', { name: JSON_TAB })).getByRole('textbox');"),
+            ("const jsonEditorSummary = screen.getByRole('textbox');", "const jsonEditorSummary = within(screen.getByRole('tabpanel', { name: JSON_TAB })).getByRole('textbox');"),
+        ),
+        "multi-select/index.test.tsx": (
+            ("expect(await screen.findByText('No statuses available')).toBeVisible();", "await waitFor(() => expect(screen.getByText('No statuses available')).toBeVisible());"),
+        ),
+    }
+    for relpath, edits in replacements.items():
+        path = components / relpath
+        body = path.read_text()
+        for original, replacement in edits:
+            if body.count(original) != 1:
+                raise ValueError(f"Expected one matching assertion in {relpath}: {original}")
+            body = body.replace(original, replacement)
+        path.write_text(body)
+
+
+def read_report(stdout):
+    decoder = json.JSONDecoder()
+    for match in re.finditer(r"(?m)^\{", stdout):
+        try:
+            report, _ = decoder.raw_decode(stdout[match.start():])
+        except ValueError:
+            continue
+        if isinstance(report, dict) and report.get("tool") == "rstest":
+            return report
+    if stdout:
+        print("  Missing Rstest JSON report:", stdout[:240], stdout[-240:], flush=True)
+    return {}
+
+
 def prepare(root):
     for key in ("base", "beta"):
         prefix = root / key
@@ -64,7 +105,7 @@ def prepare(root):
             subprocess.run(["git", "archive", APP], stdout=stream, check=True)
         subprocess.run(["tar", "-xf", str(root / f"{key}.tar"), "-C", str(prefix)], check=True)
         (root / f"{key}.tar").unlink()
-        subprocess.run(["patch", "--quiet", "-p1", "-i", str(FILES / "preserve-assertions.patch")], cwd=prefix, check=True)
+        align_assertions(prefix)
         if key == "beta":
             path = prefix / "package.json"
             manifest = json.loads(path.read_text())
@@ -127,10 +168,7 @@ def run(root, name, suite, config, run_id):
             rc = "timeout"
         wall = time.perf_counter() - start
     raw_report = stem.with_suffix(".json").read_text()
-    try:
-        report = json.loads(raw_report)
-    except ValueError:
-        report = {}
+    report = read_report(raw_report)
     tests = report.get("tests", [])
     failed = [(t.get("testPath"), t.get("fullName"),
                (t.get("errors") or [{}])[0].get("message", "").split("\n", 1)[0]) for t in tests if t.get("status") not in ("pass", "passed")]
