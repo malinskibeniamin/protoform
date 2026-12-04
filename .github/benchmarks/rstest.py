@@ -49,6 +49,7 @@ VARIANTS = {
     "beta-vmforks-happy": ("beta", "happy-dom", "vmForks", False, False),
     "beta-tuned-happy": ("beta", "happy-dom", "vmThreads", True, False),
     "beta-tuned-jsdom": ("beta", "jsdom", "vmThreads", True, False),
+    "beta-native-jsdom": ("beta", "jsdom", "vmThreads", True, False),
     "beta-tuned-turbo": ("beta", "turbo", "vmThreads", True, False),
     "beta-tuned-ctrl": ("beta", "ctrl", "vmThreads", True, True),
     "beta-tuned-ctrl-stock": ("beta", "ctrl", "vmThreads", True, False),
@@ -63,6 +64,7 @@ def prepare(root):
             subprocess.run(["git", "archive", APP], stdout=stream, check=True)
         subprocess.run(["tar", "-xf", str(root / f"{key}.tar"), "-C", str(prefix)], check=True)
         (root / f"{key}.tar").unlink()
+        subprocess.run(["patch", "--quiet", "-p1", "-i", str(FILES / "preserve-assertions.patch")], cwd=prefix, check=True)
         if key == "beta":
             path = prefix / "package.json"
             manifest = json.loads(path.read_text())
@@ -94,7 +96,8 @@ export default {{
     if dom == "happy-dom" and (pool or cache):
         code += "  testEnvironment: { ...base.testEnvironment, prebundle: true },\n"
     elif dom == "jsdom":
-        code += "  testEnvironment: { name: 'jsdom', prebundle: true },\n  setupFiles: ['./bench-jsdom.setup.ts'],\n"
+        prebundle = "false" if name == "beta-native-jsdom" else "true"
+        code += f"  testEnvironment: {{ name: 'jsdom', prebundle: {prebundle}, options: {{ url: 'http://localhost/' }} }},\n  setupFiles: ['./bench-jsdom.setup.ts'],\n"
     elif dom in ("turbo", "ctrl"):
         external = "@ctrl/dom/vitest-environment" if dom == "ctrl" else "@miaskiewicz/turbo-dom/install"
         code += f"""  testEnvironment: 'node',
@@ -175,7 +178,7 @@ def measure(root, settings):
 
 
 def render_summary(root, doc):
-    rows = ["| Suite | Variant | Cases | Median s | Range s | Status |", "| --- | --- | ---: | ---: | ---: | --- |"]
+    rows = ["| Suite | Variant | Passed / total | Median s | Range s | Status |", "| --- | --- | ---: | ---: | ---: | --- |"]
     groups = {}
     for sample in doc["samples"]:
         groups.setdefault((sample["suite"], sample["variant"]), []).append(sample)
@@ -184,7 +187,9 @@ def render_summary(root, doc):
         eligible = len(samples) == doc["rounds"] and all(r["parity"] for r in group)
         time_data = f"{median(samples):.2f} | {min(samples):.2f}–{max(samples):.2f}" if eligible else "— | —"
         state = "Parity" if eligible else "Not timed (parity failed or incomplete)"
-        rows.append(f"| {suite} | {variant} | {group[0]['cases']} | {time_data} | {state} |")
+        first = group[0]
+        counts = first["summary"] or {}
+        rows.append(f"| {suite} | {variant} | {counts.get('passedTests', 0)}/{first['cases']} | {time_data} | {state} |")
     summary = "\n".join(rows) + "\n"
     (root / "results/summary.md").write_text(summary)
     print(summary)

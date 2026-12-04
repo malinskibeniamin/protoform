@@ -5,6 +5,10 @@ on:
     branches: [beniamin-malinski/rstest-beta-benchmark]
   workflow_dispatch:
 
+concurrency:
+  group: rstest-benchmark-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
