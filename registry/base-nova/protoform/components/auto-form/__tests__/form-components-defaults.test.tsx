@@ -1,7 +1,7 @@
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 import { render, screen } from '@testing-library/react';
-
-import { AutoForm, type AutoFormFieldProps, type AutoFormProps } from '..';
+import type { AutoFormFieldProps, AutoFormProps } from '..';
+import { AutoForm } from '..';
 import { createMockProvider } from './test-utils';
 
 function StepperNumber({ id }: AutoFormFieldProps) {

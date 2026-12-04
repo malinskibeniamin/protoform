@@ -5,13 +5,10 @@ import { timestampFromDate } from '@bufbuild/protobuf/wkt';
 import React from 'react';
 
 import { Alert, AlertDescription, AlertTitle } from '@/registry/base-nova/protoform/components/alert';
-import { AutoForm, type AutoFormStep } from '@/registry/base-nova/protoform/components/auto-form';
-
-import {
-  KitchenSinkEnvironment,
-  type SubmitKitchenSinkFormRequest,
-  SubmitKitchenSinkFormRequestSchema,
-} from '../gen/protoform/examples/v1/forms_pb.js';
+import type { AutoFormStep } from '@/registry/base-nova/protoform/components/auto-form';
+import { AutoForm } from '@/registry/base-nova/protoform/components/auto-form';
+import type { SubmitKitchenSinkFormRequest } from '../gen/protoform/examples/v1/forms_pb.js';
+import { KitchenSinkEnvironment, SubmitKitchenSinkFormRequestSchema } from '../gen/protoform/examples/v1/forms_pb.js';
 import { KitchenSinkSummary } from './kitchen-sink-summary.js';
 
 export const client = 'only';

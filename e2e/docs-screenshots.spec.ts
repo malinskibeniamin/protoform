@@ -658,7 +658,7 @@ test('shows line numbers in component code previews', async ({ page }) => {
         reset: getComputedStyle(code).counterReset,
       };
     })
-  ).toEqual({
+  ).toStrictEqual({
     content: 'counter(line)',
     increment: 'line 1',
     reset: 'line 0',
@@ -704,7 +704,7 @@ test('keeps readiness areas readable with enlarged text', async ({ page }) => {
         .filter((element) => element.scrollWidth > element.clientWidth)
         .map((element) => element.querySelector('h3')?.textContent)
     )
-  ).toEqual([]);
+  ).toStrictEqual([]);
 });
 
 for (const pageInfo of pages) {
@@ -721,8 +721,7 @@ for (const pageInfo of pages) {
       await page.getByRole('button', { name: 'Submit' }).click();
       await expect(page.getByRole('status')).toContainText('Submitted: Ada');
     });
-  }
-  if (pageInfo.name === 'two-step-form') {
+  } else if (pageInfo.name === 'two-step-form') {
     scenarioChecks.push(async (page) => {
       await expect(page.getByText('Step 1 of 2')).toBeVisible();
       await page.getByRole('textbox', { name: 'Name' }).fill('Ada');
@@ -732,8 +731,7 @@ for (const pageInfo of pages) {
       await page.getByRole('button', { name: 'Submit' }).click();
       await expect(page.getByRole('status')).toContainText('Submitted: Ada, ada@example.com');
     });
-  }
-  if (pageInfo.name === 'cel-re2-form') {
+  } else if (pageInfo.name === 'cel-re2-form') {
     scenarioChecks.push(async (page) => {
       await page.getByRole('textbox', { name: 'Project ID' }).fill('Not valid');
       await page.getByRole('button', { name: 'Submit' }).click();
@@ -741,8 +739,7 @@ for (const pageInfo of pages) {
         page.getByRole('alert').filter({ hasText: 'Use lowercase letters, digits, and hyphens.' })
       ).toBeVisible();
     });
-  }
-  if (pageInfo.name === 'oneof-form') {
+  } else if (pageInfo.name === 'oneof-form') {
     scenarioChecks.push(async (page) => {
       await page.getByRole('combobox', { name: 'Contact' }).click();
       await page.getByRole('option', { name: 'Phone' }).click();
@@ -751,8 +748,7 @@ for (const pageInfo of pages) {
       await page.getByRole('button', { name: 'Submit' }).click();
       await expect(page.getByRole('status')).toContainText('Submitted phone: +442079460000');
     });
-  }
-  if (pageInfo.name === 'server-error-form') {
+  } else if (pageInfo.name === 'server-error-form') {
     scenarioChecks.push(async (page) => {
       await page.getByRole('textbox', { name: 'Display Name' }).fill('Ada Lovelace');
       const email = page.getByRole('textbox', { name: 'Email' });
@@ -761,8 +757,7 @@ for (const pageInfo of pages) {
       await expect(page.getByText('Use an email address from an approved domain.')).toBeVisible();
       await expect(email).toHaveAttribute('aria-invalid', 'true');
     });
-  }
-  if (pageInfo.name === 'aip-resource-form') {
+  } else if (pageInfo.name === 'aip-resource-form') {
     scenarioChecks.push(async (page) => {
       const displayName = page.getByRole('textbox', { name: 'Display Name' });
       await displayName.fill('Grace Hopper');
@@ -770,8 +765,7 @@ for (const pageInfo of pages) {
       await page.getByRole('button', { name: 'Submit' }).click();
       await expect(page.getByRole('status')).toContainText('Update mask: display_name, biography');
     });
-  }
-  if (pageInfo.name === 'complex-example') {
+  } else if (pageInfo.name === 'complex-example') {
     scenarioChecks.push(async (page) => {
       const projectId = page.getByRole('textbox', { name: 'Project ID' });
       await expect(projectId).toBeVisible();
@@ -779,8 +773,7 @@ for (const pageInfo of pages) {
       const bounds4 = await projectId.boundingBox();
       expect(bounds4?.width).toBeGreaterThanOrEqual(200);
     });
-  }
-  if (pageInfo.name === 'kitchen-sink') {
+  } else if (pageInfo.name === 'kitchen-sink') {
     scenarioChecks.push(async (page) => {
       await expect(
         page.getByRole('heading', {
@@ -790,8 +783,7 @@ for (const pageInfo of pages) {
       await expect(page.getByRole('navigation', { name: 'Form progress' })).toBeVisible();
       await expect(page.getByText('Step 1 of 5')).toBeVisible();
     });
-  }
-  if (pageInfo.name === 'deeply-nested') {
+  } else if (pageInfo.name === 'deeply-nested') {
     scenarioChecks.push(async (page) => {
       await expect(
         page.getByRole('heading', {
@@ -804,27 +796,23 @@ for (const pageInfo of pages) {
       await expect(page.getByRole('heading', { name: 'Value' })).toHaveCount(0);
       await expect(page.getByRole('button', { name: 'Add Routes' })).toBeVisible();
     });
-  }
-  if (pageInfo.name === 'tanstack-form') {
+  } else if (pageInfo.name === 'tanstack-form') {
     scenarioChecks.push(async (page) => {
       await expect(page.getByRole('textbox', { name: 'Display name' })).toBeVisible();
       await page.getByRole('button', { name: 'Create profile' }).click();
       await expect(page.getByText('Enter a value.')).toHaveCount(2);
     });
-  }
-  if (pageInfo.name === 'formik') {
+  } else if (pageInfo.name === 'formik') {
     scenarioChecks.push(async (page) => {
       await expect(page.getByRole('textbox', { name: 'Display name' })).toBeVisible();
       await expect(page.getByRole('status', { name: 'Loading Formik example' })).toHaveCount(0);
     });
-  }
-  if (pageInfo.name === 'final-form') {
+  } else if (pageInfo.name === 'final-form') {
     scenarioChecks.push(async (page) => {
       await expect(page.getByRole('textbox', { name: 'Display name' })).toBeVisible();
       await expect(page.getByRole('status', { name: 'Loading Final Form example' })).toHaveCount(0);
     });
-  }
-  if (pageInfo.name === 'production-readiness') {
+  } else if (pageInfo.name === 'production-readiness') {
     scenarioChecks.push(async (page) => {
       await expect(page.getByRole('progressbar', { name: 'Overall readiness' })).toBeVisible();
       await expect(page.getByText('100%', { exact: true }).first()).toBeVisible();
@@ -865,6 +853,6 @@ for (const pageInfo of pages) {
     const unexpectedConsoleErrors = consoleErrors.filter(
       (message) => !(pageInfo.name === 'server-error-form' && message.includes('server responded with a status of 400'))
     );
-    expect(unexpectedConsoleErrors).toEqual([]);
+    expect(unexpectedConsoleErrors).toStrictEqual([]);
   });
 }

@@ -534,6 +534,18 @@
     // jest is not the UI runtime/test framework. React/Astro/Rstest/Playwright checks own this surface.
     "jest/padding-around-after-all-blocks": "off",
     // jest is not the UI runtime/test framework. React/Astro/Rstest/Playwright checks own this surface.
+    "jest/padding-around-after-each-blocks": "off",
+    // jest is not the UI runtime/test framework. React/Astro/Rstest/Playwright checks own this surface.
+    "jest/padding-around-all": "off",
+    // jest is not the UI runtime/test framework. React/Astro/Rstest/Playwright checks own this surface.
+    "jest/padding-around-before-all-blocks": "off",
+    // jest is not the UI runtime/test framework. React/Astro/Rstest/Playwright checks own this surface.
+    "jest/padding-around-before-each-blocks": "off",
+    // jest is not the UI runtime/test framework. React/Astro/Rstest/Playwright checks own this surface.
+    "jest/padding-around-describe-blocks": "off",
+    // jest is not the UI runtime/test framework. React/Astro/Rstest/Playwright checks own this surface.
+    "jest/padding-around-expect-groups": "off",
+    // jest is not the UI runtime/test framework. React/Astro/Rstest/Playwright checks own this surface.
     "jest/padding-around-test-blocks": "off",
     // jest is not the UI runtime/test framework. React/Astro/Rstest/Playwright checks own this surface.
     "jest/prefer-called-with": "off",
@@ -631,6 +643,8 @@
     "jsdoc/require-returns-description": "error",
     // Authored source comments are forbidden; TypeScript owns the API types.
     "jsdoc/require-returns-type": "off",
+    // Reviewed: enforce as an error, including nursery checks.
+    "jsdoc/require-template-description": "error",
     // Reviewed: enforce as an error, including nursery checks.
     "jsdoc/require-throws-description": "error",
     // Reviewed: enforce as an error, including nursery checks.
@@ -1184,6 +1198,8 @@
     "typescript/no-unsafe-assignment": "error",
     // Reviewed: enforce as an error, including nursery checks.
     "typescript/no-unsafe-call": "error",
+    // Reject assigning a class instance to an unrelated structurally similar class type.
+    "typescript/no-unsafe-class-instance-assignment": "error",
     // Reviewed: enforce as an error, including nursery checks.
     "typescript/no-unsafe-declaration-merging": "error",
     // Reviewed: enforce as an error, including nursery checks.
@@ -1622,6 +1638,18 @@
     "vitest/no-unneeded-async-expect-function": "off",
     // Reviewed vitest/padding-around-after-all-blocks: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
     "vitest/padding-around-after-all-blocks": "off",
+    // Reviewed vitest/padding-around-after-each-blocks: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
+    "vitest/padding-around-after-each-blocks": "off",
+    // Reviewed vitest/padding-around-all: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
+    "vitest/padding-around-all": "off",
+    // Reviewed vitest/padding-around-before-all-blocks: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
+    "vitest/padding-around-before-all-blocks": "off",
+    // Reviewed vitest/padding-around-before-each-blocks: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
+    "vitest/padding-around-before-each-blocks": "off",
+    // Reviewed vitest/padding-around-describe-blocks: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
+    "vitest/padding-around-describe-blocks": "off",
+    // Reviewed vitest/padding-around-expect-groups: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
+    "vitest/padding-around-expect-groups": "off",
     // Reviewed vitest/padding-around-test-blocks: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
     "vitest/padding-around-test-blocks": "off",
     // Reviewed vitest/prefer-called-exactly-once-with: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.

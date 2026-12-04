@@ -1,14 +1,7 @@
 'use client';
 
-import {
-  type ComponentType,
-  createElement,
-  type LazyExoticComponent,
-  lazy,
-  Suspense,
-  useEffect,
-  useState,
-} from 'react';
+import type { ComponentType, LazyExoticComponent } from 'react';
+import { createElement, lazy, Suspense, useEffect, useState } from 'react';
 
 import { Alert, AlertDescription, AlertTitle } from '@/registry/base-nova/protoform/components/alert';
 import { Badge } from '@/registry/base-nova/protoform/components/badge';
@@ -23,8 +16,10 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/registry/base-nova/protoform/components/tabs';
 
 import { ExampleLoading } from '../shared/example-loading';
-import { type DemoCatalogEntry, demoCatalog } from './demo-catalog';
-import { type DemoHubCategory, demosForHub, getDemoHub } from './demo-docs';
+import type { DemoCatalogEntry } from './demo-catalog';
+import { demoCatalog } from './demo-catalog';
+import type { DemoHubCategory } from './demo-docs';
+import { demosForHub, getDemoHub } from './demo-docs';
 
 interface DemoModule {
   default: ComponentType;

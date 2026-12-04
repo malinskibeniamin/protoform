@@ -2,7 +2,8 @@
 import { createParts } from '@ui-sdk/react/primitive';
 import type { ComponentProps } from 'react';
 import { rating } from '@/components/ui/sdk/rating/primitive';
-import { definedProps, type UIProps } from '@/registry/base-nova/protoform/lib/sdk-props';
+import type { UIProps } from '@/registry/base-nova/protoform/lib/sdk-props';
+import { definedProps } from '@/registry/base-nova/protoform/lib/sdk-props';
 import { cn } from '@/registry/base-nova/protoform/lib/utils';
 
 function stateClassName<State>(

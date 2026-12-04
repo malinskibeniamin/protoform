@@ -2,7 +2,8 @@
 
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from 'lucide-react';
 import type React from 'react';
-import { type Button, buttonVariants } from '@/components/ui/button';
+import type { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/registry/base-nova/protoform/lib/utils';
 
 function Pagination({ className, ...props }: React.ComponentProps<'nav'>) {

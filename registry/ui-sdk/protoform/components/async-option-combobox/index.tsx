@@ -1,9 +1,11 @@
 'use client';
 
-import { type AsyncOptionsContext, useAsyncOptions } from '@ui-sdk/react/async-options';
+import type { AsyncOptionsContext } from '@ui-sdk/react/async-options';
+import { useAsyncOptions } from '@ui-sdk/react/async-options';
 import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { Combobox, type ComboboxOption, type ComboboxProps } from '@/components/ui/combobox';
+import type { ComboboxOption, ComboboxProps } from '@/components/ui/combobox';
+import { Combobox } from '@/components/ui/combobox';
 import { definedProps } from '@/registry/base-nova/protoform/lib/sdk-props';
 
 export interface AsyncOptionComboboxProps extends Omit<ComboboxProps, 'options' | 'loading' | 'filter' | 'footer'> {

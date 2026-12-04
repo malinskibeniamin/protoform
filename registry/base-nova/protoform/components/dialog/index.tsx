@@ -1,5 +1,6 @@
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
-import { cva, type VariantProps } from 'class-variance-authority';
+import type { VariantProps } from 'class-variance-authority';
+import { cva } from 'class-variance-authority';
 import { X } from 'lucide-react';
 import type React from 'react';
 
@@ -11,7 +12,8 @@ import {
   renderWithDataState,
   warnDeprecatedProp,
 } from '@/registry/base-nova/protoform/lib/base-ui-compat';
-import { cn, type FixedPositionContentProps, type SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import type { FixedPositionContentProps, SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import { cn } from '@/registry/base-nova/protoform/lib/utils';
 
 type DialogRootProps = React.ComponentProps<typeof DialogPrimitive.Root> & SharedProps;
 

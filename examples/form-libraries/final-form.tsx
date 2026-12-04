@@ -1,7 +1,8 @@
 'use client';
 
 import { createClient } from '@connectrpc/connect';
-import { FORM_ERROR, type SubmissionErrors } from 'final-form';
+import type { SubmissionErrors } from 'final-form';
+import { FORM_ERROR } from 'final-form';
 import React from 'react';
 import { Field as FinalField, Form as FinalForm } from 'react-final-form';
 import { Alert, AlertDescription, AlertTitle } from '@/registry/base-nova/protoform/components/alert';
@@ -14,8 +15,8 @@ import {
 } from '@/registry/base-nova/protoform/lib/core/form-library-adapters';
 import { createFormExamplesTransport } from '../browser-transport.js';
 import { FormExamplesService } from '../gen/protoform/examples/v1/forms_pb.js';
+import type { BasicFormValues } from './profile-form.js';
 import {
-  type BasicFormValues,
   firstServerErrorField,
   initialProfileValues,
   mapProfileServerErrors,

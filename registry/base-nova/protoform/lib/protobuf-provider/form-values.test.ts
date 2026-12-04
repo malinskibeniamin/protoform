@@ -2,11 +2,8 @@ import type { DescMessage, MessageValidType } from '@bufbuild/protobuf';
 import { expectTypeOf } from 'expect-type';
 import type { Control, Path, Resolver } from 'react-hook-form';
 import type { Control as ControlV8 } from 'react-hook-form-v8';
-import {
-  createProtoResolver,
-  type ProtoResolverOptions,
-  type UseProtoFormReturn,
-} from '../../hooks/use-proto-form/index.js';
+import type { ProtoResolverOptions, UseProtoFormReturn } from '../../hooks/use-proto-form/index.js';
+import { createProtoResolver } from '../../hooks/use-proto-form/index.js';
 import type { UseProtoFormReturn as UseProtoFormV8Return } from '../../hooks/use-proto-form-v8/index.js';
 import type { ProtoFormShape, ProtoFormValues } from './form-values.js';
 import { AutoFormExampleSchema } from './gen/auto-form-example_pb.js';

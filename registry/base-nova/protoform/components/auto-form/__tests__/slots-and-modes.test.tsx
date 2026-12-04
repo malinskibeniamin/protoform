@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, rs } from '@rstest/core';
+import { afterEach, describe, expect, rs, test } from '@rstest/core';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { AutoForm, AutoFormSlot } from '..';
 import { createMockProvider } from './test-utils';

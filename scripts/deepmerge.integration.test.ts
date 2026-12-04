@@ -1,11 +1,12 @@
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
-import { expect } from '@rstest/core';
+import { expect, test } from '@rstest/core';
 import { z } from 'zod';
 
 interface MergeOptions {
   arrayMerge?: (target: unknown[], source: unknown[]) => unknown[];
   clone?: boolean;
+  customMerge?: (key: string) => ((target: unknown, source: unknown) => unknown) | undefined;
 }
 
 interface Merge {
@@ -54,12 +55,12 @@ test('preserves recursive configuration merging, array concatenation and indepen
   const source = { files: ['tests'], rules: { style: { enabled: true } } };
   const result = merge(target, source);
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     files: ['source', 'tests'],
     rules: { correctness: { enabled: true }, style: { enabled: true } },
   });
-  expect(target).toEqual({ files: ['source'], rules: { correctness: { enabled: true } } });
-  expect(source).toEqual({ files: ['tests'], rules: { style: { enabled: true } } });
+  expect(target).toStrictEqual({ files: ['source'], rules: { correctness: { enabled: true } } });
+  expect(source).toStrictEqual({ files: ['tests'], rules: { style: { enabled: true } } });
   if (!(isRecord(result) && isRecord(result['rules']))) {
     throw new TypeError('Expected merged configuration rules.');
   }
@@ -71,8 +72,8 @@ test('preserves the custom array merger used by shadcn config updaters and merge
   const merge = loadMerge('shadcn');
   const options: MergeOptions = { arrayMerge: (_target, source) => source };
 
-  expect(merge({ files: ['old'] }, { files: ['replacement'] }, options)).toEqual({ files: ['replacement'] });
-  expect(merge.all([{ left: true }, { files: ['first'] }, { files: ['last'] }], options)).toEqual({
+  expect(merge({ files: ['old'] }, { files: ['replacement'] }, options)).toStrictEqual({ files: ['replacement'] });
+  expect(merge.all([{ left: true }, { files: ['first'] }, { files: ['last'] }], options)).toStrictEqual({
     files: ['last'],
     left: true,
   });
@@ -93,4 +94,36 @@ test('does not inherit properties from either input when the target has a null p
     expect(Object.hasOwn(value, '__proto__')).toBe(false);
     expect(Object.getPrototypeOf(value)).toBe(Object.prototype);
   }
+});
+
+test('retains custom property merging through the shadcn-resolved replacement', () => {
+  const merge = loadMerge('shadcn');
+  const result = merge(
+    { settings: { enabled: true } },
+    { settings: { theme: 'dark' } },
+    {
+      customMerge: (key) => (key === 'settings' ? (target, source) => [target, source] : undefined),
+    }
+  );
+  expect(result).toStrictEqual({ settings: [{ enabled: true }, { theme: 'dark' }] });
+});
+
+test('preserves cycles while cloning non-cyclic shared configuration independently', () => {
+  const merge = loadMerge('ultracite');
+  const source: { name: string; self?: unknown } = { name: 'root' };
+  source.self = source;
+  const cyclic = merge({}, source);
+  if (!isRecord(cyclic)) {
+    throw new TypeError('Expected a merged cyclic configuration.');
+  }
+  expect(cyclic['self']).toBe(cyclic);
+  expect(cyclic).not.toBe(source);
+  const shared = { enabled: true };
+  const result = merge({}, { first: shared, second: shared });
+  if (!isRecord(result)) {
+    throw new TypeError('Expected a merged configuration.');
+  }
+  expect(result).toStrictEqual({ first: { enabled: true }, second: { enabled: true } });
+  expect(result['first']).not.toBe(shared);
+  expect(result['first']).not.toBe(result['second']);
 });

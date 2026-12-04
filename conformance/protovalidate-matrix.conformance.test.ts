@@ -1,7 +1,7 @@
 import { fromJson } from '@bufbuild/protobuf';
 import { base64Encode } from '@bufbuild/protobuf/wire';
 import { anyPack, StructSchema, ValueSchema } from '@bufbuild/protobuf/wkt';
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 
 import { createProtoFormSchema } from '../registry/base-nova/protoform/lib/protobuf-provider/index.js';
 import { AnyMatrixSchema, ValidationMatrixSchema } from './gen/protoform/conformance/v1/conformance_pb.js';
@@ -235,7 +235,7 @@ describe('protovalidate collection and Any rule conformance', () => {
     });
 
     expect(valid.issues).toBeUndefined();
-    expect(issuePaths(wrongAllowList.issues)).toEqual([['allowedPayload']]);
-    expect(issuePaths(denied.issues)).toEqual([['deniedPayload']]);
+    expect(issuePaths(wrongAllowList.issues)).toStrictEqual([['allowedPayload']]);
+    expect(issuePaths(denied.issues)).toStrictEqual([['deniedPayload']]);
   });
 });

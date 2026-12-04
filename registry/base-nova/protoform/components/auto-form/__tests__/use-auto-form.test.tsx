@@ -1,4 +1,4 @@
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 import { renderHook } from '@testing-library/react';
 import { useAutoForm } from '../context';
 

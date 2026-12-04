@@ -1,10 +1,5 @@
-import {
-  isRecord,
-  parseQuickJsPresentation,
-  parseQuickJsRequest,
-  type QuickJsPresentation,
-  type QuickJsRequest,
-} from './contract';
+import type { QuickJsPresentation, QuickJsRequest } from './contract';
+import { isRecord, parseQuickJsPresentation, parseQuickJsRequest } from './contract';
 
 export interface QuickJsOptions {
   createWorker?: () => Worker;

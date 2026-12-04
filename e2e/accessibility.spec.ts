@@ -7,8 +7,9 @@ async function expectContentSettled(content: Locator) {
   await expect
     .poll(() =>
       content.evaluate((element) => {
+        const panelOpacity = Number(getComputedStyle(element).opacity);
         const visual = element.firstElementChild;
-        return visual === null ? 1 : Number(getComputedStyle(visual).opacity);
+        return visual === null ? panelOpacity : Math.min(panelOpacity, Number(getComputedStyle(visual).opacity));
       })
     )
     .toBe(1);
@@ -23,7 +24,7 @@ async function expectNoSeriousViolations(page: Page) {
       id: violation.id,
       targets: violation.nodes.map((node) => node.target),
     }))
-  ).toEqual([]);
+  ).toStrictEqual([]);
 }
 
 for (const theme of ['light', 'dark'] as const) {

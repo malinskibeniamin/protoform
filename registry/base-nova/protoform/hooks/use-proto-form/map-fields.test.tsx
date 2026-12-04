@@ -1,5 +1,5 @@
 import { create } from '@bufbuild/protobuf';
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 import { renderHook } from '@testing-library/react';
 import { act } from 'react';
 
@@ -24,7 +24,7 @@ describe('useProtoForm map fields', () => {
     const instance = result.current.createMessage();
     const updateMask = result.current.createUpdateMask();
 
-    expect(instance.labels).toEqual({ region: 'eu' });
-    expect(updateMask.paths).toEqual(['labels']);
+    expect(instance.labels).toStrictEqual({ region: 'eu' });
+    expect(updateMask.paths).toStrictEqual(['labels']);
   });
 });

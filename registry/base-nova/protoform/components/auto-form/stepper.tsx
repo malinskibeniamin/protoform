@@ -3,10 +3,8 @@
 import { Check } from 'lucide-react';
 import type React from 'react';
 import type { CSSProperties } from 'react';
-import {
-  formatProtoformMessage,
-  type ProtoformMessageFormatter,
-} from '@/registry/base-nova/protoform/lib/core/messages';
+import type { ProtoformMessageFormatter } from '@/registry/base-nova/protoform/lib/core/messages';
+import { formatProtoformMessage } from '@/registry/base-nova/protoform/lib/core/messages';
 
 import { useAutoFormRuntimeContext } from './context';
 import type { ParsedField } from './core-types';

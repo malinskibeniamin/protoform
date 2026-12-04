@@ -3,9 +3,9 @@ import type { FieldMask } from '@bufbuild/protobuf/wkt';
 import { toNestErrors, validateFieldsNatively } from '@hookform/resolvers';
 import type { Resolver } from 'react-hook-form';
 import type { FormValues } from '@/registry/base-nova/protoform/lib/core/index.js';
+import type { ProtoFormOptions } from '@/registry/base-nova/protoform/lib/protobuf-provider/hook-runtime.js';
 import {
   PROTO_FORM_ROOT_ERROR_KEY,
-  type ProtoFormOptions,
   validateFormValuesAgainstProtoSchema,
 } from '@/registry/base-nova/protoform/lib/protobuf-provider/hook-runtime.js';
 import {

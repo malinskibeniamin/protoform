@@ -1,5 +1,7 @@
-import { createAgent, type ObservedChange } from '@ui-sdk/react/agent';
-import { createHistory, type HistoryOptions } from '@ui-sdk/react/history';
+import type { ObservedChange } from '@ui-sdk/react/agent';
+import { createAgent } from '@ui-sdk/react/agent';
+import type { HistoryOptions } from '@ui-sdk/react/history';
+import { createHistory } from '@ui-sdk/react/history';
 
 type AgentOptions = NonNullable<Parameters<typeof createAgent>[0]>;
 type AgentPolicy = NonNullable<AgentOptions['allow']>;

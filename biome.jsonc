@@ -317,15 +317,21 @@
         "useVueValidVFor": "off"
       },
       "nursery": {
+        "noArrayDelete": "error",
         "noArrayForEach": "error",
         "noArrayMethodsOnArguments": "error",
+        "noAstroComponentDefaultExport": "error",
         "noAwaitInPromiseMethods": "error",
+        "noCanvasToImage": "error",
         "noChainedComparison": "error",
         "noConstantComparisons": "error",
         "noDynamicDelete": "error",
         "noErasingOperation": "error",
         "noExcessiveNestedBlocks": "error",
+        "noExpectToHaveBeenCalledOnce": "error",
+        "noImmediateMutation": "error",
         "noInvalidRemoveEventListener": "error",
+        "noJasmineGlobals": "error",
         "noLateEventControl": "error",
         // Immutable map results must not mutate the original objects through Object.assign.
         "noMapSpread": "off",
@@ -337,6 +343,7 @@
         "noObjectLiteralComparison": "error",
         "noPlaywrightUnsafeReferences": "error",
         "noPseudoElementInFunctionalPseudoClass": "error",
+        "noReturnInTest": "error",
         "noSharedBranchCode": "error",
         "noSinglePromiseInPromiseMethods": "error",
         "noSubtractionComparison": "error",
@@ -344,11 +351,20 @@
         "noSvelteIgnoredUnsubscribe": "off",
         // Synchronous CLI and test-fixture setup is intentional; browser code has no Node APIs.
         "noSyncMethods": "off",
+        "noTailwindConflictingClasses": "error",
         "noTanstackQueryVoidQueryFn": "error",
+        "noTestGlobals": "error",
+        // Shared Playwright navigation and page-error collection stay in hooks; the rule only sees member hooks such as test.beforeEach.
+        "noTestHooks": "off",
         "noUninvokedArrayCallback": "error",
         "noUnnecessaryStringTrim": "error",
+        "noUnsafeSqliteInterpolation": "error",
         "noUselessAwait": "error",
+        "noUselessBind": "error",
+        "noUselessDefaultAssignment": "error",
         "noUselessLengthCheck": "error",
+        "noUselessNestedTernary": "error",
+        "noUselessSetConstruction": "error",
         "noUselessTypeAssertion": "error",
         // New Vue/Svelte checks stay off: neither framework is a project runtime.
         "noVueChildContent": "off",
@@ -364,10 +380,12 @@
         "noVueDeprecatedSlotScope": "off",
         "noVueDeprecatedVBindSync": "off",
         "noVueDeprecatedVOnNativeModifier": "off",
+        "noVueDuplicateVElseIf": "off",
         "noVueExcessiveProps": "off",
         "noVueLoneTemplate": "off",
         "noVueMixin": "off",
         "noVueMultipleObjectsInClass": "off",
+        "noVueNegationElse": "off",
         "noVueRefObjectReactivityLoss": "off",
         "noVueRestrictedCallAfterAwait": "off",
         "noVueRestrictedVOn": "off",
@@ -383,6 +401,15 @@
         "noVueUselessVBind": "off",
         "noVueVForTemplateKeyOnChild": "off",
         "useAccessorPairs": "error",
+        "useBiomeKindSets": "off",
+        "useBiomeTopLevelTypes": "off",
+        // Public dictionaries retain mergeable interfaces; anonymous lookup maps use Record.
+        "useConsistentIndexedObjectStyle": "off",
+        "useDescribeFunctionTitle": "error",
+        "useEarlyContinue": "error",
+        "useExpectEqualityMatcher": "error",
+        "useExpectToHaveLength": "error",
+        "useExpectToStrictEqual": "error",
         // Next.js is not used; documentation is built with Astro/Blume.
         "useNextScriptForGoogleAnalytics": "off",
         "useObjectFromEntries": "error",
@@ -392,8 +419,12 @@
         "useSetSize": "error",
         "useSvelteStoreInitialValue": "off",
         "useTailwindVariablesShorthand": "error",
+        "useTanstackQueryExhaustiveDependencies": "error",
         "useTanstackQueryInfiniteQueryPropertyOrder": "error",
+        "useTanstackQueryMutationPropertyOrder": "error",
         "useTanstackQueryStableQueryClient": "error",
+        // Top-level tests are valid; forcing describe blocks adds nesting without isolation.
+        "useTopLevelDescribe": "off",
         "useVueBlockOrder": "off",
         "useVueBooleanPropTypeFirst": "off",
         "useVueComputedPropertyReturn": "off",
@@ -702,6 +733,48 @@
         "noVueExposeAfterAwait": "off",
         "useVueConsistentVOnHandlerStyle": "off",
         "useVueRegisteredComponentNameCasing": "off",
+        // Biome 2.6.10 additions.
+        "noAmd": "error",
+        "noArrayReduce": "error",
+        "noBreakInNestedLoop": "error",
+        "noCollectionBracketAccess": "error",
+        "noDuplicateExports": "error",
+        "noDuplicateIfBranches": "error",
+        "noMutableExports": "error",
+        "noNegatedComparison": "error",
+        "noOuterScopeInIsolatedFunctions": "error",
+        "noScssDeprecatedColorFunctions": "error",
+        "noTailwindLegacyImportant": "error",
+        "noTanstackQueryUnstableDeps": "error",
+        "noUselessReExportAll": "error",
+        "useConsistentDefaultExportStyle": "error",
+        "useConsistentExistenceIndexCheck": "error",
+        "useCustomErrorDefinition": "error",
+        "useElseIf": "error",
+        "useNegativeIndex": "error",
+        "useSetMethods": "error",
+        "useTanstackQueryQueryOptions": "error",
+        // React Doctor requires shorthand true props; the matching implicit mode keeps Biome consistent with it.
+        "useConsistentBooleanProps": { "level": "error", "options": { "mode": "implicit" } },
+        // Conflicts with noUselessUndefined: without a return type, the `return undefined` it asks for is rejected,
+        // and React cleanup callbacks mix an early `return;` with a returned function.
+        "noMixedReturns": "off",
+        // Convex is not a project backend.
+        "noConvexCollectInQuery": "off",
+        "noConvexDuplicateIndexes": "off",
+        "noConvexOldRegisteredFunctionSyntax": "off",
+        "noConvexProcessEnv": "off",
+        "noConvexQueryFilter": "off",
+        "noConvexTimeOrRandomInQueries": "off",
+        "noConvexTopOfHourCrons": "off",
+        "noConvexWrongRuntimeImports": "off",
+        "useConvexAccessControl": "off",
+        "useConvexArgsValidator": "off",
+        "useConvexExplicitTableIds": "off",
+        // Vue is not a project runtime.
+        "noVueComputedPropertyCall": "off",
+        "noVueContentOutsideBlock": "off",
+        "noVueRestrictedComponentOptions": "off",
         "useTailwindSortedClasses": {
           "fix": "safe",
           "level": "error"
@@ -783,7 +856,7 @@
               "mobx": "Use zustand for client state instead.",
               "mobx-react": "Use zustand for client state instead.",
               "mobx-react-lite": "Use zustand for client state instead.",
-              "moment": "Use date-fns instead.",
+              "moment": "Use the native Date API instead.",
               "yup": "Use zod for schema validation instead."
             }
           }
@@ -1571,6 +1644,18 @@
         "rules": {
           "performance": {
             "noAwaitInLoops": "off"
+          }
+        }
+      }
+    },
+    {
+      // Test servers start one at a time and the version matrix installs one consumer at a time.
+      // A reduce() promise chain keeps them sequential without an await inside a loop.
+      "includes": ["scripts/consumer-fixture-smoke.ts", "scripts/test-servers.ts"],
+      "linter": {
+        "rules": {
+          "nursery": {
+            "noArrayReduce": "off"
           }
         }
       }

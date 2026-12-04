@@ -1,4 +1,5 @@
-import { create, type DescField, type DescMessage, type DescOneof, getExtension } from '@bufbuild/protobuf';
+import type { DescField, DescMessage, DescOneof } from '@bufbuild/protobuf';
+import { create, getExtension } from '@bufbuild/protobuf';
 import { FieldOptionsSchema, MessageOptionsSchema, OneofOptionsSchema } from '@bufbuild/protobuf/wkt';
 
 import type {

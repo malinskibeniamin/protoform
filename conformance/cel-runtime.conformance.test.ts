@@ -1,5 +1,5 @@
 import { celError } from '@bufbuild/cel';
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 
 import { compileCelExpression } from '../registry/base-nova/protoform/components/auto-form/cel-runtime.js';
 
@@ -83,7 +83,7 @@ describe('cel guarded runtime conformance', () => {
       maxCost: 2,
     });
     expect(() => overBudget()).not.toThrow();
-    expect(overBudget()).toEqual({
+    expect(overBudget()).toStrictEqual({
       cost: 3,
       kind: 'cost-exceeded',
       limit: 2,

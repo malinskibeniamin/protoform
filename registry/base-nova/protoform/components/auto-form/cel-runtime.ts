@@ -1,4 +1,5 @@
-import { type CelError, CelScalar, celEnv, celError, celFunc, isCelError, parse, plan } from '@bufbuild/cel';
+import type { CelError } from '@bufbuild/cel';
+import { CelScalar, celEnv, celError, celFunc, isCelError, parse, plan } from '@bufbuild/cel';
 
 type CelExpr = NonNullable<ReturnType<typeof parse>['expr']>;
 
@@ -32,8 +33,8 @@ class CelCostLimitError extends Error {
   readonly cost: number;
   readonly limit: number;
 
-  constructor(cost: number, limit: number) {
-    super(`CEL evaluation cost ${cost} exceeds limit ${limit}.`);
+  constructor(cost: number, limit: number, options?: ErrorOptions) {
+    super(`CEL evaluation cost ${cost} exceeds limit ${limit}.`, options);
     this.cost = cost;
     this.limit = limit;
     this.name = 'CelCostLimitError';
@@ -83,10 +84,14 @@ function childExpressions(expr: CelExpr): CelExpr[] {
 }
 
 function maximumExpressionId(expr: CelExpr): bigint {
-  return childExpressions(expr).reduce((maximum, child) => {
+  let maximum = expr.id;
+  for (const child of childExpressions(expr)) {
     const childMaximum = maximumExpressionId(child);
-    return childMaximum > maximum ? childMaximum : maximum;
-  }, expr.id);
+    if (childMaximum > maximum) {
+      maximum = childMaximum;
+    }
+  }
+  return maximum;
 }
 
 function constantPathSegment(expr: CelExpr): string | undefined {

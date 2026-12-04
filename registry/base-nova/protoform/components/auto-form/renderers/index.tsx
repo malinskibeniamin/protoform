@@ -5,8 +5,10 @@ import { useAutoForm } from '../context';
 import type { ParsedField } from '../core-types';
 import { defaultRegistry } from '../fields';
 import { getFieldUiConfig, resolveRenderFieldType } from '../helpers';
-import { buildFieldMatchContext, type FieldTypeRegistry } from '../registry';
-import { AutoFormSlot, type AutoFormSlotProps } from '../slot';
+import type { FieldTypeRegistry } from '../registry';
+import { buildFieldMatchContext } from '../registry';
+import type { AutoFormSlotProps } from '../slot';
+import { AutoFormSlot } from '../slot';
 import { ArrayFieldRenderer } from './array';
 import { ControlledFieldRenderer } from './controlled';
 import { MapFieldRenderer } from './map';
@@ -131,11 +133,12 @@ export function AutoFormFields({ fields, children }: { fields: ParsedField[]; ch
   const beforeSlots = React.useMemo(() => {
     const map = new Map<string, SlotEntry[]>();
     for (const slot of slots) {
-      if (slot.before !== undefined && slot.before !== '') {
-        const existing = map.get(slot.before) ?? [];
-        existing.push(slot);
-        map.set(slot.before, existing);
+      if (!(slot.before !== undefined && slot.before !== '')) {
+        continue;
       }
+      const existing = map.get(slot.before) ?? [];
+      existing.push(slot);
+      map.set(slot.before, existing);
     }
     return map;
   }, [slots]);
@@ -143,11 +146,12 @@ export function AutoFormFields({ fields, children }: { fields: ParsedField[]; ch
   const afterSlots = React.useMemo(() => {
     const map = new Map<string, SlotEntry[]>();
     for (const slot of slots) {
-      if (slot.after !== undefined && slot.after !== '') {
-        const existing = map.get(slot.after) ?? [];
-        existing.push(slot);
-        map.set(slot.after, existing);
+      if (!(slot.after !== undefined && slot.after !== '')) {
+        continue;
       }
+      const existing = map.get(slot.after) ?? [];
+      existing.push(slot);
+      map.set(slot.after, existing);
     }
     return map;
   }, [slots]);

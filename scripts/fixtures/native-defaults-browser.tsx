@@ -1,4 +1,5 @@
-import { create, createFileRegistry, type Message, type MessageShape } from '@bufbuild/protobuf';
+import type { Message, MessageShape } from '@bufbuild/protobuf';
+import { create, createFileRegistry } from '@bufbuild/protobuf';
 import { messageDesc } from '@bufbuild/protobuf/codegenv2';
 import {
   FieldDescriptorProto_Type,
@@ -6,7 +7,8 @@ import {
   TimestampSchema,
   timestampFromDate,
 } from '@bufbuild/protobuf/wkt';
-import { type ComponentProps, StrictMode, useState } from 'react';
+import type { ComponentProps } from 'react';
+import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

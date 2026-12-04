@@ -1,7 +1,7 @@
 import { create } from '@bufbuild/protobuf';
 import { DurationSchema, timestampFromDate } from '@bufbuild/protobuf/wkt';
 import { createValidator } from '@bufbuild/protovalidate';
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 
 import { CelProtoLanguageMatrixSchema, MatrixStatus } from './gen/protoform/conformance/v1/conformance_pb.js';
 
@@ -28,7 +28,7 @@ describe('cel protobuf conformance', () => {
     if (result.kind !== 'invalid') {
       throw new Error('Expected protobuf CEL fixture to fail.');
     }
-    expect(result.violations.map((violation) => violation.ruleId)).toEqual(
+    expect(result.violations.map((violation) => violation.ruleId)).toStrictEqual(
       expect.arrayContaining([
         'cel.proto.messages_enums_presence',
         'cel.proto.collections',

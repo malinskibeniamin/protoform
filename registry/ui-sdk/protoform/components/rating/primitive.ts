@@ -1,11 +1,5 @@
-import {
-  announce,
-  type ChangeDetails,
-  createChange,
-  createRovingFocus,
-  definePrimitive,
-  type PropSchema,
-} from '@ui-sdk/core';
+import type { ChangeDetails, PropSchema } from '@ui-sdk/core';
+import { announce, createChange, createRovingFocus, definePrimitive } from '@ui-sdk/core';
 
 export interface RatingOptions {
   defaultValue?: number;

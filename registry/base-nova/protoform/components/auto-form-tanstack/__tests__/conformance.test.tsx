@@ -1,5 +1,5 @@
 import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
-import { describe, expect, rs } from '@rstest/core';
+import { describe, expect, rs, test } from '@rstest/core';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -10,7 +10,8 @@ import {
 } from '@/registry/base-nova/protoform/lib/protobuf-provider/gen/auto-form-example_pb';
 
 import type { SchemaProvider } from '../../auto-form/core-types';
-import { AutoForm, type AutoFormSubmitContext, type TanStackAutoFormApi } from '..';
+import type { AutoFormSubmitContext, TanStackAutoFormApi } from '..';
+import { AutoForm } from '..';
 
 describe('tanStack AutoForm conformance', () => {
   test('keeps the native form API while rendering and submitting provider output', async () => {
@@ -34,7 +35,7 @@ describe('tanStack AutoForm conformance', () => {
     await user.click(screen.getByRole('button', { name: 'Submit' }));
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
-    expect(onSubmit.mock.calls[0]?.[0]).toEqual({ name: 'ADA' });
+    expect(onSubmit.mock.calls[0]?.[0]).toStrictEqual({ name: 'ADA' });
     expect(onFormInit.mock.calls[0]?.[0].Field).toBeTypeOf('function');
     expect(onFormInit.mock.calls[0]?.[0].Subscribe).toBeTypeOf('function');
   });
@@ -65,7 +66,7 @@ describe('tanStack AutoForm conformance', () => {
     await user.click(screen.getByRole('button', { name: 'Submit' }));
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
-    expect(onSubmit.mock.calls[0]?.[0]).toEqual({ tags: ['first', 'second'] });
+    expect(onSubmit.mock.calls[0]?.[0]).toStrictEqual({ tags: ['first', 'second'] });
 
     cleanup();
     const onSubmitOneof = rs.fn();
@@ -102,7 +103,7 @@ describe('tanStack AutoForm conformance', () => {
     await user.click(screen.getByRole('button', { name: 'Submit' }));
 
     await waitFor(() => expect(onSubmitOneof).toHaveBeenCalledTimes(1));
-    expect(onSubmitOneof.mock.calls[0]?.[0]).toEqual({
+    expect(onSubmitOneof.mock.calls[0]?.[0]).toStrictEqual({
       contact: { case: 'phone', value: '+48123456789' },
     });
   });
@@ -254,7 +255,7 @@ describe('tanStack AutoForm conformance', () => {
     await user.click(screen.getByRole('button', { name: 'Submit' }));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
     expect(nativeOnSubmit).toHaveBeenCalledTimes(1);
-    expect(nativeOnSubmit.mock.calls[0]?.[0].value).toEqual({ name: 'Ada' });
+    expect(nativeOnSubmit.mock.calls[0]?.[0].value).toStrictEqual({ name: 'Ada' });
   });
 
   test('builds update masks from native TanStack dirty metadata and preserves the edit source message', async () => {
@@ -289,9 +290,9 @@ describe('tanStack AutoForm conformance', () => {
     await user.click(screen.getByRole('button', { name: 'Submit' }));
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
-    expect(onSubmit.mock.calls[0]?.[2].updateMask?.paths).toEqual(['city']);
+    expect(onSubmit.mock.calls[0]?.[2].updateMask?.paths).toStrictEqual(['city']);
     expect(onSubmit.mock.calls[0]?.[0].city).toBe('Krakow');
-    expect(onSubmit.mock.calls[0]?.[0].$unknown).toEqual(source.$unknown);
+    expect(onSubmit.mock.calls[0]?.[0].$unknown).toStrictEqual(source.$unknown);
 
     await user.clear(city);
     await user.type(city, 'Gdansk');
@@ -300,7 +301,7 @@ describe('tanStack AutoForm conformance', () => {
     await user.click(screen.getByRole('button', { name: 'Submit' }));
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(2));
-    expect(onSubmit.mock.calls[1]?.[2].updateMask?.paths).toEqual([]);
+    expect(onSubmit.mock.calls[1]?.[2].updateMask?.paths).toStrictEqual([]);
   });
 });
 

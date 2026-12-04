@@ -15,12 +15,8 @@ async function collectTypescriptFiles(dir: string): Promise<string[]> {
 const files = await collectTypescriptFiles(coreSrc);
 const violations: string[] = [];
 
-const contents = await Promise.all(files.map((file) => readFile(file, 'utf8')));
-for (const [index, text] of contents.entries()) {
-  const file = files[index];
-  if (!file) {
-    continue;
-  }
+const contents = await Promise.all(files.map(async (file) => ({ file, text: await readFile(file, 'utf8') })));
+for (const { file, text } of contents) {
   for (const match of text.matchAll(bannedModulePattern)) {
     violations.push(`${relative(process.cwd(), file)}: imports banned module ${match[1]}`);
   }

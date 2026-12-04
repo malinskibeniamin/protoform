@@ -1,6 +1,7 @@
 import type { FormStore, RequiredPath } from '@formisch/react';
 import { getInput, insert, remove, setErrors, setInput, useFieldArray } from '@formisch/react';
-import { array, type GenericSchema, nullish, object, unknown as unknownValue } from 'valibot';
+import type { GenericSchema } from 'valibot';
+import { array, nullish, object, unknown as unknownValue } from 'valibot';
 import type { ParsedField } from '../core-types';
 
 type Values = Record<string, unknown>;

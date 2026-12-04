@@ -1,4 +1,5 @@
-import { type DemoCatalogEntry, type DemoCategory, demoCatalog } from './demo-catalog';
+import type { DemoCatalogEntry, DemoCategory } from './demo-catalog';
+import { demoCatalog } from './demo-catalog';
 
 export const demoHubCategories = ['aip', 'protobuf', 'protovalidate', 'cel', 'production'] as const;
 

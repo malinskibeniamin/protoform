@@ -21,8 +21,8 @@ export interface ProtoOperationRunner {
 export class ProtoOperationError extends Error {
   readonly status: Status;
 
-  constructor(status: Status) {
-    super(status.message || `Operation failed with status ${status.code}.`);
+  constructor(status: Status, options?: ErrorOptions) {
+    super(status.message || `Operation failed with status ${status.code}.`, options);
     this.name = 'ProtoOperationError';
     this.status = status;
   }

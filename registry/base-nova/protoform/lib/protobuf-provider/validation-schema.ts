@@ -1,47 +1,32 @@
-import {
-  createRegistry,
-  type DescMessage,
-  isMessage,
-  type MessageShape,
-  type MessageValidType,
-} from '@bufbuild/protobuf';
+import type { DescMessage, MessageShape, MessageValidType } from '@bufbuild/protobuf';
+import { createRegistry, isMessage } from '@bufbuild/protobuf';
 import { usedTypes } from '@bufbuild/protobuf/reflect';
-import { createValidator, RuntimeError, type ValidatorOptions, type Violation } from '@bufbuild/protovalidate';
+import type { ValidatorOptions, Violation } from '@bufbuild/protovalidate';
+import { createValidator, RuntimeError } from '@bufbuild/protovalidate';
 import type { StandardSchemaV1 } from '../core/index.js';
-import { formatProtoformMessage, type ProtoformMessageFormatter } from '../core/messages.js';
+import type { ProtoformMessageFormatter } from '../core/messages.js';
+import { formatProtoformMessage } from '../core/messages.js';
 import { humanizeValidationError } from './humanize-validation-error.js';
 
-function violationToIssue(violation: Violation, formatter?: ProtoformMessageFormatter): StandardSchemaV1.Issue {
-  const path: PropertyKey[] = [];
-
-  for (const segment of violation.field) {
-    switch (segment.kind) {
-      case 'field':
-        if (segment.oneof) {
-          path.push(segment.oneof.localName, 'value');
-        } else {
-          path.push(segment.localName);
-        }
-        break;
-      case 'oneof':
-        path.push(segment.localName);
-        break;
-      case 'list_sub':
-        path.push(segment.index);
-        break;
-      case 'map_sub':
-        path.push(
-          typeof segment.key === 'string' || typeof segment.key === 'number' ? segment.key : String(segment.key)
-        );
-        break;
-      case 'extension':
-        path.push(`[${segment.typeName}]`);
-        break;
-      default:
-        throw new TypeError(`Unsupported violation path segment: ${String(segment satisfies never)}`);
-    }
+function violationPathKeys(segment: Violation['field'][number]): PropertyKey[] {
+  switch (segment.kind) {
+    case 'field':
+      return segment.oneof ? [segment.oneof.localName, 'value'] : [segment.localName];
+    case 'oneof':
+      return [segment.localName];
+    case 'list_sub':
+      return [segment.index];
+    case 'map_sub':
+      return [typeof segment.key === 'string' || typeof segment.key === 'number' ? segment.key : String(segment.key)];
+    case 'extension':
+      return [`[${segment.typeName}]`];
+    default:
+      throw new TypeError(`Unsupported violation path segment: ${String(segment satisfies never)}`);
   }
+}
 
+function violationToIssue(violation: Violation, formatter?: ProtoformMessageFormatter): StandardSchemaV1.Issue {
+  const path = violation.field.flatMap(violationPathKeys);
   const message = humanizeValidationError(violation.message, formatter);
   return path.length > 0 ? { message, path } : { message };
 }

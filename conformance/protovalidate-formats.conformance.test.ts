@@ -1,7 +1,7 @@
 import { create, createRegistry } from '@bufbuild/protobuf';
 import { base64Encode } from '@bufbuild/protobuf/wire';
 import { createValidator } from '@bufbuild/protovalidate';
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 
 import {
   createProtoFormSchema,

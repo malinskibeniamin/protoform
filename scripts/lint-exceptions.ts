@@ -349,6 +349,16 @@ const APPROVED_BIOME_2_6_EXCEPTIONS = JSON.stringify({
         },
       },
     },
+    {
+      includes: ['scripts/consumer-fixture-smoke.ts', 'scripts/test-servers.ts'],
+      linter: {
+        rules: {
+          nursery: {
+            noArrayReduce: 'off',
+          },
+        },
+      },
+    },
   ],
 });
 

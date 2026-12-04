@@ -6,7 +6,8 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { createRef } from 'react';
 
 import { Input } from '@/components/ui/input';
-import { Carousel, type CarouselApi, CarouselContent, CarouselItem } from '.';
+import type { CarouselApi } from '.';
+import { Carousel, CarouselContent, CarouselItem } from '.';
 
 afterEach(cleanup);
 

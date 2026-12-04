@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
-import { afterEach, expect, rs } from '@rstest/core';
+import { afterEach, expect, rs, test } from '@rstest/core';
 
 import { rsdoctorConfig } from './rsdoctor-config';
 
@@ -9,7 +9,7 @@ afterEach(() => {
 
 test('leaves normal test builds unchanged', async () => {
   rs.stubEnv('PROTOFORM_RSDOCTOR', undefined);
-  expect(await rsdoctorConfig('unit')({})).toEqual({});
+  expect(await rsdoctorConfig('unit')({})).toStrictEqual({});
 });
 
 test('preserves server-disabled report settings inside Rstest', async () => {

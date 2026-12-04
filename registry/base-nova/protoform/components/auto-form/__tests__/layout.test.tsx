@@ -1,4 +1,4 @@
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 import { cleanup, render as renderWithTestingLibrary, screen } from '@testing-library/react';
 import type React from 'react';
 

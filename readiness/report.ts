@@ -1,4 +1,5 @@
-import { getReadinessSummary, type ReadinessCategory, type ReadinessRequirement } from './profile.js';
+import type { ReadinessCategory, ReadinessRequirement } from './profile.js';
+import { getReadinessSummary } from './profile.js';
 
 export function formatReadinessReport(
   requirements: readonly ReadinessRequirement[],

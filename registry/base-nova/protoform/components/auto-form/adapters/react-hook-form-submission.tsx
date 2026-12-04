@@ -1,7 +1,8 @@
 'use client';
 
 import { useRef, useSyncExternalStore } from 'react';
-import { Form, type FormProps, useFormContext } from 'react-hook-form';
+import type { FormProps } from 'react-hook-form';
+import { Form, useFormContext } from 'react-hook-form';
 import type { AutoFormFormRenderProps } from '../auto-form-core';
 
 type FormValues = Record<string, unknown>;

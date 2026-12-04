@@ -1,6 +1,6 @@
 import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
 import { timestampFromDate } from '@bufbuild/protobuf/wkt';
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 import { renderHook, waitFor } from '@testing-library/react';
 import { act } from 'react';
 import { AutoFormExampleSchema } from '../../lib/protobuf-provider/gen/auto-form-example_pb.js';
@@ -52,11 +52,11 @@ describe('protobuf defaults and reset', () => {
     const second = source('second', 22);
     const { result } = renderHook(() => useProtoForm(AutoFormExampleSchema, { defaultValues: first }));
     act(() => result.current.reset(second));
-    expect(toBinary(AutoFormExampleSchema, result.current.createMessage())).toEqual(
+    expect(toBinary(AutoFormExampleSchema, result.current.createMessage())).toStrictEqual(
       toBinary(AutoFormExampleSchema, second)
     );
     act(() => result.current.reset());
-    expect(toBinary(AutoFormExampleSchema, result.current.createMessage())).toEqual(
+    expect(toBinary(AutoFormExampleSchema, result.current.createMessage())).toStrictEqual(
       toBinary(AutoFormExampleSchema, second)
     );
   });

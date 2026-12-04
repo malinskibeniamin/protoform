@@ -1,13 +1,16 @@
 'use client';
 
 import { Button as ButtonPrimitive } from '@base-ui/react/button';
-import { cva, type VariantProps } from 'class-variance-authority';
-import React, { type ElementType } from 'react';
+import type { VariantProps } from 'class-variance-authority';
+import { cva } from 'class-variance-authority';
+import type { ElementType } from 'react';
+import React from 'react';
 
 import { useGroup } from '@/components/ui/group';
 import { Spinner } from '@/components/ui/spinner';
 import { Slot } from '@/registry/base-nova/protoform/lib/base-ui-compat';
-import { cn, type SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import type { SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import { cn } from '@/registry/base-nova/protoform/lib/utils';
 
 const buttonVariants = cva(
   [
@@ -61,13 +64,13 @@ const buttonVariants = cva(
           'disabled:text-muted-foreground',
         ],
         'accent-outline': [
-          'border !border-primary bg-transparent text-primary shadow-xs',
+          'border border-primary! bg-transparent text-primary shadow-xs',
           'hover:border-primary/80 hover:bg-primary/10',
           'active:border-primary/70 active:bg-primary/15',
           'disabled:border-border disabled:text-muted-foreground',
         ],
         dashed: [
-          'border-2 border-dashed !border-primary bg-transparent text-primary',
+          'border-2 border-dashed border-primary! bg-transparent text-primary',
           'hover:border-primary/80 hover:bg-primary/5',
           'active:bg-primary/10',
           'disabled:border-border disabled:text-muted-foreground',
@@ -87,7 +90,7 @@ const buttonVariants = cva(
           'disabled:text-muted-foreground',
         ],
         'destructive-outline': [
-          'border !border-destructive bg-transparent text-destructive shadow-xs',
+          'border border-destructive! bg-transparent text-destructive shadow-xs',
           'hover:border-destructive/80 hover:bg-destructive/10',
           'active:border-destructive/70 active:bg-destructive/15',
           'focus-visible:ring-destructive',
@@ -107,7 +110,7 @@ const buttonVariants = cva(
           'disabled:text-muted-foreground',
         ],
         'inverse-outline': [
-          'border !border-primary-foreground bg-transparent text-primary-foreground shadow-xs',
+          'border border-primary-foreground! bg-transparent text-primary-foreground shadow-xs',
           'hover:border-transparent hover:bg-primary-foreground/10',
           'active:border-transparent active:bg-primary-foreground/15',
           'disabled:border-muted-foreground disabled:text-muted-foreground',
@@ -142,7 +145,7 @@ const buttonVariants = cva(
           'disabled:text-muted-foreground',
         ],
         'secondary-outline': [
-          'border !border-primary-foreground text-secondary-foreground shadow-xs',
+          'border border-primary-foreground! text-secondary-foreground shadow-xs',
           'hover:border-ring hover:bg-secondary/50',
           'active:border-ring active:bg-secondary/80',
           'disabled:border-border disabled:text-muted-foreground',

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect } from '@rstest/core';
+import { beforeEach, describe, expect, test } from '@rstest/core';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { DemoHub } from './demo-hub';
