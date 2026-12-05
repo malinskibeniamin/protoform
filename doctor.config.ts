@@ -23,47 +23,14 @@ export default defineConfig({
         rules: ['react-doctor/context-provider-value-from-unmemoized-local-literal'],
       },
       {
-        files: ['registry/base-nova/protoform/components/**'],
-        rules: ['react-doctor/no-barrel-import'],
-      },
-      {
-        files: ['registry/base-nova/protoform/lib/protobuf-provider/auto-form-example-annotations.ts'],
-        rules: ['react-doctor/no-barrel-import'],
-      },
-      {
-        files: [
-          'registry/base-nova/protoform/components/card/index.tsx',
-          'registry/base-nova/protoform/components/checkbox/index.tsx',
-          'registry/base-nova/protoform/components/choicebox/index.tsx',
-          'registry/base-nova/protoform/components/collapsible/index.tsx',
-          'registry/base-nova/protoform/components/copy-button/index.tsx',
-          'registry/base-nova/protoform/components/popover/index.tsx',
-          'registry/base-nova/protoform/components/radio-group/index.tsx',
-          'registry/base-nova/protoform/components/tabs/index.tsx',
-          'registry/base-nova/protoform/components/toggle-group/index.tsx',
-          'registry/base-nova/protoform/components/tooltip/index.tsx',
-        ],
-        rules: ['react-doctor/use-lazy-motion'],
-      },
-      {
-        files: [
-          'registry/base-nova/protoform/components/collapsible/index.tsx',
-          'registry/base-nova/protoform/components/tabs/index.tsx',
-          'registry/base-nova/protoform/components/toggle-group/index.tsx',
-        ],
-        rules: ['react-doctor/no-layout-property-animation'],
-      },
-      {
         files: [
           'registry/base-nova/protoform/components/auto-form/auto-form-core.tsx',
-          'registry/base-nova/protoform/components/combobox/index.tsx',
           'registry/base-nova/protoform/components/json-field/index.tsx',
         ],
         rules: ['react-doctor/no-giant-component'],
       },
       {
         files: [
-          'registry/base-nova/protoform/components/auto-form/renderers/index.tsx',
           'registry/base-nova/protoform/components/group/index.tsx',
           'registry/base-nova/protoform/components/json-field/index.tsx',
           'registry/base-nova/protoform/components/key-value-field/index.tsx',
@@ -72,34 +39,16 @@ export default defineConfig({
         rules: ['react-doctor/no-array-index-as-key'],
       },
       {
-        files: ['registry/base-nova/protoform/components/card/index.tsx'],
-        rules: ['react-doctor/no-polymorphic-children'],
+        files: ['registry/base-nova/protoform/components/auto-form/adapters/tanstack-v2.tsx'],
+        rules: ['react-doctor/no-adjust-state-on-prop-change'],
       },
       {
-        files: [
-          'registry/base-nova/protoform/components/auto-form/adapters/tanstack-v2.tsx',
-          'registry/base-nova/protoform/components/auto-form/auto-form-core.tsx',
-          'registry/base-nova/protoform/components/auto-form/field-wrapper.tsx',
-          'registry/base-nova/protoform/components/json-field/index.tsx',
-          'registry/base-nova/protoform/components/input/index.tsx',
-        ],
-        rules: [
-          'react-doctor/no-adjust-state-on-prop-change',
-          'react-doctor/no-derived-state',
-          'react-doctor/no-derived-state-effect',
-          'react-doctor/no-effect-chain',
-        ],
+        files: ['registry/base-nova/protoform/components/json-field/index.tsx'],
+        rules: ['react-doctor/no-adjust-state-on-prop-change', 'react-doctor/no-effect-chain'],
       },
       {
-        files: [
-          'registry/base-nova/protoform/components/input-group/index.tsx',
-          'registry/base-nova/protoform/components/multi-select/index.tsx',
-        ],
-        rules: ['react-doctor/no-static-element-interactions', 'react-doctor/prefer-tag-over-role'],
-      },
-      {
-        files: ['registry/base-nova/protoform/components/combobox/index.tsx'],
-        rules: ['react-doctor/no-pass-data-to-parent'],
+        files: ['registry/base-nova/protoform/components/input-group/index.tsx'],
+        rules: ['react-doctor/no-static-element-interactions'],
       },
       {
         files: [
@@ -107,10 +56,6 @@ export default defineConfig({
           'registry/base-nova/protoform/components/auto-form/adapters/tanstack.tsx',
         ],
         rules: ['react-doctor/prefer-module-scope-static-value'],
-      },
-      {
-        files: ['registry/base-nova/protoform/components/**'],
-        rules: ['react-doctor/no-multi-comp'],
       },
       {
         files: ['registry/base-nova/protoform/components/**'],
@@ -140,34 +85,24 @@ export default defineConfig({
       },
       {
         files: [
-          'registry/base-nova/protoform/components/checkbox/index.tsx',
-          'registry/base-nova/protoform/components/choicebox/index.tsx',
-          'registry/base-nova/protoform/components/copy-button/index.tsx',
-          'registry/base-nova/protoform/components/popover/index.tsx',
-          'registry/base-nova/protoform/components/radio-group/index.tsx',
-          'registry/base-nova/protoform/components/tooltip/index.tsx',
+          'registry/base-nova/protoform/components/auto-form/renderers/index.tsx',
+          'registry/base-nova/protoform/components/group/index.tsx',
+          'registry/base-nova/protoform/components/toggle-group/index.tsx',
         ],
-        rules: ['react-doctor/prefer-motion-transform-property'],
+        rules: ['react-doctor/no-react-children'],
       },
       {
         files: [
-          'registry/base-nova/protoform/components/auto-form/renderers/index.tsx',
-          'registry/base-nova/protoform/components/group/index.tsx',
           'registry/base-nova/protoform/components/popover/index.tsx',
           'registry/base-nova/protoform/components/tabs/index.tsx',
-          'registry/base-nova/protoform/components/toggle-group/index.tsx',
         ],
-        rules: ['react-doctor/no-clone-element', 'react-doctor/no-react-children'],
+        rules: ['react-doctor/no-clone-element'],
       },
       {
         files: ['registry/base-nova/protoform/lib/base-ui-compat/index.tsx'],
         rules: [
           'react-doctor/jsx-props-no-spreading',
-          'react-doctor/no-adjust-state-on-prop-change',
           'react-doctor/no-clone-element',
-          'react-doctor/no-derived-state',
-          'react-doctor/no-derived-state-effect',
-          'react-doctor/no-effect-chain',
           'react-doctor/no-react-children',
         ],
       },

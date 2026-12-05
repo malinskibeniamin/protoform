@@ -1,4 +1,5 @@
-import { cva, type VariantProps } from 'class-variance-authority';
+import type { VariantProps } from 'class-variance-authority';
+import { cva } from 'class-variance-authority';
 import { Command as CommandPrimitive } from 'cmdk';
 import { ChevronRight, SearchIcon } from 'lucide-react';
 import React from 'react';
@@ -6,7 +7,8 @@ import React from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { Text } from '@/components/ui/typography';
-import { cn, type FixedPositionContentProps, type SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import type { FixedPositionContentProps, SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import { cn } from '@/registry/base-nova/protoform/lib/utils';
 
 const commandVariants = cva('flex size-full flex-col overflow-hidden rounded-md bg-popover text-popover-foreground', {
   defaultVariants: {
@@ -23,8 +25,8 @@ const commandVariants = cva('flex size-full flex-col overflow-hidden rounded-md 
     variant: {
       dialog:
         '**:data-[slot=command-input-wrapper]:h-12 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group]]:px-2 [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:size-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:size-5',
-      'multi-select': 'border !border-input px-1 shadow-md',
-      elevated: 'border !border-input shadow-md',
+      'multi-select': 'border border-input! px-1 shadow-md',
+      elevated: 'border border-input! shadow-md',
       minimal: '',
     },
   },
@@ -93,7 +95,7 @@ function CommandInput({
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Input> & SharedProps) {
   return (
-    <div className="flex h-9 items-center gap-2 border-b !border-input px-3" data-slot="command-input-wrapper">
+    <div className="flex h-9 items-center gap-2 border-b border-input! px-3" data-slot="command-input-wrapper">
       <SearchIcon className="size-4 shrink-0 opacity-50" />
       <CommandPrimitive.Input
         className={cn(

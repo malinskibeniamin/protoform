@@ -1,6 +1,6 @@
 import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
 import { timestampFromDate } from '@bufbuild/protobuf/wkt';
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 import { renderHook, waitFor } from '@testing-library/react';
 import { act } from 'react';
 import { AutoFormExampleSchema } from '../../lib/protobuf-provider/gen/auto-form-example_pb.js';

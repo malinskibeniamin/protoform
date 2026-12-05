@@ -1,10 +1,7 @@
-import { evaluateQuickJsInWorker, type QuickJsOptions } from './client';
-import {
-  parseQuickJsPresentation,
-  parseQuickJsRequest,
-  type QuickJsPresentation,
-  type QuickJsRequest,
-} from './contract';
+import type { QuickJsOptions } from './client';
+import { evaluateQuickJsInWorker } from './client';
+import type { QuickJsPresentation, QuickJsRequest } from './contract';
+import { parseQuickJsPresentation, parseQuickJsRequest } from './contract';
 
 export interface ReviewedQuickJsRequest {
   fieldInfo?: QuickJsRequest['fieldInfo'];

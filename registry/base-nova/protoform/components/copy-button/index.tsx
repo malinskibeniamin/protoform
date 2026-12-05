@@ -1,8 +1,9 @@
 'use client';
 
-import { cva, type VariantProps } from 'class-variance-authority';
+import { Button as ButtonPrimitive } from '@base-ui/react/button';
+import type { VariantProps } from 'class-variance-authority';
+import { cva } from 'class-variance-authority';
 import { CheckIcon, CopyIcon } from 'lucide-react';
-import { AnimatePresence, type HTMLMotionProps, motion } from 'motion/react';
 import React from 'react';
 
 import { cn } from '@/registry/base-nova/protoform/lib/utils';
@@ -26,7 +27,7 @@ const buttonVariants = cva(
           'bg-destructive text-white shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40',
         ghost: 'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
         outline:
-          'border !border-border bg-background text-foreground shadow-xs hover:border-ring hover:bg-primary/10 active:border-ring active:bg-primary/15 disabled:border-border disabled:text-muted-foreground',
+          'border border-border! bg-background text-foreground shadow-xs hover:border-ring hover:bg-primary/10 active:border-ring active:bg-primary/15 disabled:border-border disabled:text-muted-foreground',
         primary: 'bg-secondary text-primary-foreground shadow-xs hover:bg-secondary/80',
         secondary: 'bg-primary text-primary-foreground shadow-xs hover:bg-primary/90',
       },
@@ -34,7 +35,7 @@ const buttonVariants = cva(
   }
 );
 
-type CopyButtonProps = Omit<HTMLMotionProps<'button'>, 'onCopy' | 'children'> &
+type CopyButtonProps = Omit<React.ComponentProps<'button'>, 'onCopy' | 'children'> &
   VariantProps<typeof buttonVariants> & {
     content?: string;
     delay?: number;
@@ -94,7 +95,7 @@ function CopyButton({
 
   return (
     <>
-      <motion.button
+      <ButtonPrimitive
         className={cn(buttonVariants({ size, variant }), className)}
         data-slot="copy-button"
         data-testid={testId}
@@ -102,20 +103,15 @@ function CopyButton({
         type="button"
         {...props}
       >
-        <AnimatePresence mode="wait">
-          <motion.span
-            animate={{ opacity: 1, scale: 1 }}
-            data-slot="copy-button-icon"
-            exit={{ opacity: 0, scale: 0.95 }}
-            initial={{ opacity: 0, scale: 0.95 }}
-            key={copied === true ? 'check' : 'copy'}
-            transition={{ duration: 0.15 }}
-          >
-            <Icon />
-          </motion.span>
-        </AnimatePresence>
+        <span
+          className="inline-flex animate-in duration-150 fade-in-0 zoom-in-95 motion-reduce:animate-none"
+          data-slot="copy-button-icon"
+          key={copied === true ? 'check' : 'copy'}
+        >
+          <Icon />
+        </span>
         {children}
-      </motion.button>
+      </ButtonPrimitive>
       {copyError ? (
         <span aria-live="assertive" className="sr-only" role="alert">
           {copyError}

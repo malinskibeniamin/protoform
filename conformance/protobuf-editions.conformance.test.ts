@@ -5,7 +5,7 @@ import {
   FeatureSet_VisibilityFeature_DefaultSymbolVisibility,
   SymbolVisibility,
 } from '@bufbuild/protobuf/wkt';
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 
 import {
   createProtoFormSchema,

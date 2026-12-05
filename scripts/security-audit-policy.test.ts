@@ -1,4 +1,5 @@
-import { type AuditException, classifyAudit } from './security-audit-policy';
+import type { AuditException } from './security-audit-policy';
+import { classifyAudit } from './security-audit-policy';
 
 declare const { expect, test }: typeof import('bun:test');
 

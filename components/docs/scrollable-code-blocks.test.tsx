@@ -1,4 +1,4 @@
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 
 import { syncScrollableCodeBlocks } from './scrollable-code-blocks';
 

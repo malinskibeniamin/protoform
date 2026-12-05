@@ -5,14 +5,15 @@ import { createClient } from '@connectrpc/connect';
 import React from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 import { Alert, AlertDescription, AlertTitle } from '@/registry/base-nova/protoform/components/alert';
-import { AutoForm, type AutoFormStep } from '@/registry/base-nova/protoform/components/auto-form';
+import type { AutoFormStep } from '@/registry/base-nova/protoform/components/auto-form';
+import { AutoForm } from '@/registry/base-nova/protoform/components/auto-form';
 import { applyServerFieldErrors } from '../apply-server-errors.js';
 import { createFormExamplesTransport } from '../browser-transport.js';
+import type { SubmitComplexFormRequest } from '../gen/protoform/examples/v1/forms_pb.js';
 import {
   ApiKeyCredentialsSchema,
   CloudProvider,
   FormExamplesService,
-  type SubmitComplexFormRequest,
   SubmitComplexFormRequestSchema,
 } from '../gen/protoform/examples/v1/forms_pb.js';
 import { ComplexReviewSummary } from './complex-review-summary.js';

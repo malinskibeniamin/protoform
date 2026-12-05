@@ -1,4 +1,4 @@
-import { afterEach, describe, expect } from '@rstest/core';
+import { afterEach, describe, expect, test } from '@rstest/core';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -14,8 +14,9 @@ const approvalTicketPattern = /approval ticket/iu;
 let closeServer: (() => Promise<void>) | undefined;
 
 afterEach(async () => {
-  await closeServer?.();
+  const close = closeServer;
   closeServer = undefined;
+  await close?.();
 });
 
 describe('complex form example', () => {

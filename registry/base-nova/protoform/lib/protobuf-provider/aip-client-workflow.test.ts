@@ -1,10 +1,9 @@
-import {
-  type Operation,
-  OperationSchema,
-} from '@buf/googleapis_googleapis.bufbuild_es/google/longrunning/operations_pb.js';
+import type { Operation } from '@buf/googleapis_googleapis.bufbuild_es/google/longrunning/operations_pb.js';
+import { OperationSchema } from '@buf/googleapis_googleapis.bufbuild_es/google/longrunning/operations_pb.js';
 import { RetryInfoSchema } from '@buf/googleapis_googleapis.bufbuild_es/google/rpc/error_details_pb.js';
 import { StatusSchema } from '@buf/googleapis_googleapis.bufbuild_es/google/rpc/status_pb.js';
-import { create, type DescMethod } from '@bufbuild/protobuf';
+import type { DescMethod } from '@bufbuild/protobuf';
+import { create } from '@bufbuild/protobuf';
 import { AnySchema, MethodOptions_IdempotencyLevel } from '@bufbuild/protobuf/wkt';
 import { Code, ConnectError } from '@connectrpc/connect';
 

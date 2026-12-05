@@ -1,5 +1,6 @@
 import { cva } from 'class-variance-authority';
-import { type ClassValue, clsx } from 'clsx';
+import type { ClassValue } from 'clsx';
+import { clsx } from 'clsx';
 import type React from 'react';
 import { twMerge } from 'tailwind-merge';
 
@@ -69,7 +70,7 @@ export const dotColorVariants = cva('', {
   },
 });
 
-export const dotStackedVariants = cva('!border-background', {
+export const dotStackedVariants = cva('border-background!', {
   defaultVariants: {
     size: 'md',
   },

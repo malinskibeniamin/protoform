@@ -1,4 +1,5 @@
-import { type CompiledCelExpression, compileCelExpression } from './cel-runtime';
+import type { CompiledCelExpression } from './cel-runtime';
+import { compileCelExpression } from './cel-runtime';
 import type { AutoFormUiRule } from './types';
 
 const CEL_CACHE_MAX_SIZE = 256;

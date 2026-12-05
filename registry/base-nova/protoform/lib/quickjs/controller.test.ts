@@ -1,6 +1,8 @@
 import type { QuickJsOptions } from './client';
-import { isRecord, type QuickJsPresentation } from './contract';
-import { createQuickJsController, type ReviewedQuickJsRequest } from './controller';
+import type { QuickJsPresentation } from './contract';
+import { isRecord } from './contract';
+import type { ReviewedQuickJsRequest } from './controller';
+import { createQuickJsController } from './controller';
 
 declare const { expect, test }: typeof import('bun:test');
 

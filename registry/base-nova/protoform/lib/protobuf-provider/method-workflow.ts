@@ -4,7 +4,8 @@ import {
   OperationSchema,
   operation_info,
 } from '@buf/googleapis_googleapis.bufbuild_es/google/longrunning/operations_pb.js';
-import { create, type DescMethod, getExtension, hasExtension } from '@bufbuild/protobuf';
+import type { DescMethod } from '@bufbuild/protobuf';
+import { create, getExtension, hasExtension } from '@bufbuild/protobuf';
 import { MethodOptionsSchema } from '@bufbuild/protobuf/wkt';
 
 export type ProtoMethodCategory = 'batch' | 'custom' | 'standard';

@@ -4,21 +4,19 @@ import React from 'react';
 import { formatProtoformMessage } from '@/registry/base-nova/protoform/lib/core/messages';
 import { useAutoForm } from '../context';
 import type { AutoFormFieldProps } from '../core-types';
-import {
-  type DataProviderOption,
-  type DataProviderRequest,
-  type DataProviderResult,
-  type ResolvedDataProvider,
-  resolveDataProvider,
-  useDataProviderSignal,
-  useProviderOptions,
+import type {
+  DataProviderOption,
+  DataProviderRequest,
+  DataProviderResult,
+  ResolvedDataProvider,
 } from '../data-providers';
+import { resolveDataProvider, useDataProviderSignal, useProviderOptions } from '../data-providers';
 import { getPathInObject } from '../field-utils';
 import type { FieldTypeDefinition } from '../registry';
+import type { ComboboxOption } from '../ui-components';
 import {
   Button,
   Combobox,
-  type ComboboxOption,
   Select,
   SelectContent,
   SelectGroup,
@@ -28,6 +26,7 @@ import {
   SelectValue,
 } from '../ui-components';
 import { safeStringify } from '../utils/serialization';
+import { builtInFieldMetadata } from './metadata';
 import {
   getControlLabel,
   getFlatOptions,
@@ -114,13 +113,13 @@ function SelectFieldComponent({ error, field, id, inputProps, label, path }: Aut
         )}
         {optionGroups && optionGroups.length > 0
           ? optionGroups.map((group) => {
-              const hasLabel = Boolean(group.label);
+              const hasGroupLabel = Boolean(group.label);
               return (
                 <SelectGroup
                   key={`${field.key}-group-${String(group.label ?? group.options.map((option) => option.value).join('-'))}`}
                   testId={testIds.group(String(group.label ?? group.options.map((option) => option.value).join('-')))}
                 >
-                  {hasLabel ? <SelectLabel>{group.label}</SelectLabel> : null}
+                  {hasGroupLabel ? <SelectLabel>{group.label}</SelectLabel> : null}
                   {group.options.map((option) => (
                     <SelectItem key={option.value} testId={testIds.option(option.value)} value={option.value}>
                       {renderOptionLabel(option)}
@@ -358,26 +357,11 @@ function ProviderOptionLabel({ option }: { option: DataProviderOption }) {
 export { SelectFieldComponent };
 
 export const selectFieldDefinition: FieldTypeDefinition = {
+  ...builtInFieldMetadata.select,
   component: SelectFieldComponent,
-  match: (field) => {
-    if (field.type !== 'select') {
-      return false;
-    }
-    const optionCount = field.options?.length ?? 0;
-    return optionCount > 3 && optionCount <= 8;
-  },
-  name: 'select',
-  priority: 12,
 };
 
 export const dataProviderSelectFieldDefinition: FieldTypeDefinition = {
+  ...builtInFieldMetadata.dataProviderSelect,
   component: SelectFieldComponent,
-  match: (field) => {
-    if (field.type !== 'string' && field.type !== 'number') {
-      return false;
-    }
-    return readDataProviderId(field) !== undefined;
-  },
-  name: 'dataProviderSelect',
-  priority: 120,
 };

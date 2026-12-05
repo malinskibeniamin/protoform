@@ -1,12 +1,14 @@
 'use client';
 
-import { cva, type VariantProps } from 'class-variance-authority';
+import type { VariantProps } from 'class-variance-authority';
+import { cva } from 'class-variance-authority';
 import React from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { cn, type SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import type { SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import { cn } from '@/registry/base-nova/protoform/lib/utils';
 
 function InputGroup({ className, testId, ...props }: React.ComponentProps<'div'> & SharedProps) {
   const ref = React.useRef<HTMLDivElement>(null);
@@ -22,7 +24,7 @@ function InputGroup({ className, testId, ...props }: React.ComponentProps<'div'>
   return (
     <div
       className={cn(
-        'group/input-group relative flex w-full rounded-md border !border-input shadow-xs transition outline-none dark:bg-input/30',
+        'group/input-group relative flex w-full rounded-md border border-input! shadow-xs transition outline-none dark:bg-input/30',
         'h-9 min-w-0 has-[>textarea]:h-auto',
 
         hasBlockAlign === true ? 'h-auto flex-col items-stretch' : 'items-center',

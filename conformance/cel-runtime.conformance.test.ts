@@ -1,5 +1,5 @@
 import { celError } from '@bufbuild/cel';
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 
 import { compileCelExpression } from '../registry/base-nova/protoform/components/auto-form/cel-runtime.js';
 

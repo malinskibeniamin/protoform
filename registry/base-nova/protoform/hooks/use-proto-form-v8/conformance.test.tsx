@@ -1,7 +1,7 @@
 import { BadRequestSchema } from '@buf/googleapis_googleapis.bufbuild_es/google/rpc/error_details_pb.js';
 import { create, isMessage } from '@bufbuild/protobuf';
 import { Code, ConnectError } from '@connectrpc/connect';
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 import { renderHook, waitFor } from '@testing-library/react';
 import { act } from 'react';
 

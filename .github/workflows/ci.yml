@@ -114,7 +114,7 @@ jobs:
           - name: Install Chromium
             run: bunx playwright install --with-deps chromium
           - name: Validate docs
-            run: bun run docs:blume:validate
+            run: bun run docs:blume:validate:gate
           - name: Check translations
             run: bun run docs:blume:translate:check
       - run: bun run test:quickjs

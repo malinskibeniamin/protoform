@@ -1,4 +1,4 @@
-import { describe, expect, rs } from '@rstest/core';
+import { describe, expect, rs, test } from '@rstest/core';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -6,7 +6,8 @@ import '@/registry/base-nova/protoform/lib/protobuf-provider/auto-form-example-a
 import { AddressSchema } from '@/registry/base-nova/protoform/lib/protobuf-provider/gen/auto-form-example_pb';
 
 import type { SchemaProvider } from '../../auto-form/core-types';
-import { AutoForm, type AutoFormSubmitContext, type TanStackV2AutoFormApi } from '..';
+import type { AutoFormSubmitContext, TanStackV2AutoFormApi } from '..';
+import { AutoForm } from '..';
 
 describe('experimental TanStack Form v2 AutoForm conformance', () => {
   test('keeps the v2-native API and submits transformed provider output', async () => {

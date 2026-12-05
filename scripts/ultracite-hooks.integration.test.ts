@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { afterEach, beforeEach, describe, expect } from '@rstest/core';
+import { afterEach, beforeEach, describe, expect, test } from '@rstest/core';
 
 const cli = resolve('node_modules/ultracite/dist/index.js');
 const unformatted = 'export const value={name:"untouched"};\n';

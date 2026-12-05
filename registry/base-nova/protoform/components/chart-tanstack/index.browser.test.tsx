@@ -1,5 +1,6 @@
 import { afterEach, expect, rs, test } from '@rstest/core';
-import { barY, type ChartRenderContext, defineChart } from '@tanstack/charts';
+import type { ChartRenderContext } from '@tanstack/charts';
+import { barY, defineChart } from '@tanstack/charts';
 import { scaleBand } from '@tanstack/charts/scales/band';
 import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { tooltip } from '@tanstack/charts/tooltip';

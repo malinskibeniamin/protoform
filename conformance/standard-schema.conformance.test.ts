@@ -1,4 +1,4 @@
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 import { object as zodObject, string as zodString } from 'zod';
 import { minLength, object as zodMiniObject, string as zodMiniString } from 'zod/mini';

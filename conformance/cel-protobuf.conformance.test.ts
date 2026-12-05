@@ -1,7 +1,7 @@
 import { create } from '@bufbuild/protobuf';
 import { DurationSchema, timestampFromDate } from '@bufbuild/protobuf/wkt';
 import { createValidator } from '@bufbuild/protovalidate';
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 
 import { CelProtoLanguageMatrixSchema, MatrixStatus } from './gen/protoform/conformance/v1/conformance_pb.js';
 

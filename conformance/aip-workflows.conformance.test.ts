@@ -1,6 +1,7 @@
 import { FieldBehavior } from '@buf/googleapis_googleapis.bufbuild_es/google/api/field_behavior_pb.js';
-import { create, type DescMessage } from '@bufbuild/protobuf';
-import { describe, expect } from '@rstest/core';
+import type { DescMessage } from '@bufbuild/protobuf';
+import { create } from '@bufbuild/protobuf';
+import { describe, expect, test } from '@rstest/core';
 import {
   getProtoPartialResult,
   getProtoPolicyPreviewPlan,

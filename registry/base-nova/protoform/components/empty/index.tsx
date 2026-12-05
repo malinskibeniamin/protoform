@@ -1,6 +1,7 @@
 'use client';
 
-import { cva, type VariantProps } from 'class-variance-authority';
+import type { VariantProps } from 'class-variance-authority';
+import { cva } from 'class-variance-authority';
 import { cn } from '@/registry/base-nova/protoform/lib/utils';
 
 function Empty({ className, ...props }: React.ComponentProps<'div'>) {

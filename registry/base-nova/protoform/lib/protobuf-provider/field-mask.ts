@@ -2,8 +2,10 @@ import {
   FieldBehavior,
   field_behavior as fieldBehaviorExtension,
 } from '@buf/googleapis_googleapis.bufbuild_es/google/api/field_behavior_pb.js';
-import { create, type DescField, type DescMessage, type DescOneof, getExtension } from '@bufbuild/protobuf';
-import { type FieldMask, FieldMaskSchema, FieldOptionsSchema } from '@bufbuild/protobuf/wkt';
+import type { DescField, DescMessage, DescOneof } from '@bufbuild/protobuf';
+import { create, getExtension } from '@bufbuild/protobuf';
+import type { FieldMask } from '@bufbuild/protobuf/wkt';
+import { FieldMaskSchema, FieldOptionsSchema } from '@bufbuild/protobuf/wkt';
 
 type FormRecord = Record<string, unknown>;
 

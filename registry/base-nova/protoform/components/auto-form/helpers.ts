@@ -14,6 +14,21 @@ export const EMAIL_FIELD_PATTERN = /(email|e-mail)/iu;
 export const CURRENCY_FIELD_PATTERN = /(amount|price|cost|balance|budget|revenue|salary|subtotal|total)/iu;
 export const LONG_TEXT_FIELD_PATTERN = /(bio|description|details|notes?|summary|message|comment)/iu;
 
+export function readDataProviderId(field: ParsedField | undefined): string | undefined {
+  const customData = field?.fieldConfig?.customData;
+  if (!(customData && typeof customData === 'object')) {
+    return;
+  }
+  if (typeof customData['dataProvider'] === 'string') {
+    return customData['dataProvider'];
+  }
+  const { ui } = customData;
+  if (isRecord(ui) && typeof ui['dataProvider'] === 'string') {
+    return ui['dataProvider'];
+  }
+  return undefined;
+}
+
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
@@ -377,18 +392,14 @@ export function resolveRenderFieldType<TFieldType extends string = string>(
     if (inputType === 'textarea' || maxLength > 120 || LONG_TEXT_FIELD_PATTERN.test(identity)) {
       return 'textarea';
     }
-  }
-
-  if (field.type === 'number') {
+  } else if (field.type === 'number') {
     const min = Number(field.fieldConfig?.inputProps?.['min']);
     const max = Number(field.fieldConfig?.inputProps?.['max']);
 
     if (Number.isFinite(min) && Number.isFinite(max)) {
       return 'slider';
     }
-  }
-
-  if (field.type === 'array') {
+  } else if (field.type === 'array') {
     const itemField = field.schema?.[0];
     if (itemField?.type === 'select' && itemField.options && itemField.options.length > 0) {
       return 'multiselect';
@@ -396,9 +407,7 @@ export function resolveRenderFieldType<TFieldType extends string = string>(
     if (isSimpleKeyValueLikeObject(itemField)) {
       return 'keyValue';
     }
-  }
-
-  if (field.type === 'map') {
+  } else if (field.type === 'map') {
     const keyField = field.schema?.[0];
     const valueField = field.schema?.[1];
     if (isKeyValueScalarField(keyField) && isKeyValueScalarField(valueField)) {

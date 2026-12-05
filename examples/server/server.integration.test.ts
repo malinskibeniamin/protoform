@@ -2,7 +2,7 @@ import { Code, ConnectError, createClient, createRouterTransport } from '@connec
 import { createConnectTransport } from '@connectrpc/connect-node';
 import { callUnaryMethod } from '@connectrpc/connect-query';
 import { createValidateInterceptor } from '@connectrpc/validate';
-import { afterEach, describe, expect } from '@rstest/core';
+import { afterEach, describe, expect, test } from '@rstest/core';
 
 import { LibraryService } from '../../conformance/gen/protoform/conformance/v1/aip_pb.js';
 import { FormExamplesService } from '../gen/protoform/examples/v1/forms_pb.js';
@@ -12,8 +12,9 @@ import { formExamplesService } from './service.js';
 let closeServer: (() => Promise<void>) | undefined;
 
 afterEach(async () => {
-  await closeServer?.();
+  const close = closeServer;
   closeServer = undefined;
+  await close?.();
 });
 
 describe('form example Connect server', () => {

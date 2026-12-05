@@ -1,14 +1,6 @@
 import { FieldBehavior } from '@buf/googleapis_googleapis.bufbuild_es/google/api/field_behavior_pb.js';
-import {
-  create,
-  type DescField,
-  type DescMessage,
-  type DescOneof,
-  getExtension,
-  type MessageShape,
-  type MessageValidType,
-  ScalarType,
-} from '@bufbuild/protobuf';
+import type { DescField, DescMessage, DescOneof, MessageShape, MessageValidType } from '@bufbuild/protobuf';
+import { create, getExtension, ScalarType } from '@bufbuild/protobuf';
 import { FieldOptionsSchema, isWrapperDesc, MessageOptionsSchema, OneofOptionsSchema } from '@bufbuild/protobuf/wkt';
 import type {
   FieldRenderHints,
@@ -19,26 +11,18 @@ import type {
   SchemaValidation,
   StandardSchemaV1,
 } from '../core/index.js';
-import {
-  getProtoFieldBehaviors,
-  getProtoResourceMetadata,
-  getProtoResourceReference,
-  type ProtoResourceMetadata,
-  type ProtoResourceReference,
-} from './aip.js';
+import type { ProtoResourceMetadata, ProtoResourceReference } from './aip.js';
+import { getProtoFieldBehaviors, getProtoResourceMetadata, getProtoResourceReference } from './aip.js';
 import type { ProtoAnnotations } from './annotations.js';
 import { getRegisteredProtoAnnotations } from './annotations.js';
+import type { EnumField, ListField, MapField, MessageField } from './descriptor-utils.js';
 import {
   ANY_TYPE,
   cloneField,
   DURATION_TYPE,
-  type EnumField,
   FIELD_MASK_TYPE,
   is64BitScalar,
   LIST_VALUE_TYPE,
-  type ListField,
-  type MapField,
-  type MessageField,
   STRUCT_TYPE,
   TIMESTAMP_TYPE,
   tracksPresence,
@@ -50,15 +34,17 @@ import {
   message as messageExtension,
   oneof as oneofExtension,
 } from './gen/buf/validate/validate_pb.js';
+import type {
+  NormalizedProtoIssue as RuntimeNormalizedProtoIssue,
+  NormalizedProtoValidationResult as RuntimeNormalizedProtoValidationResult,
+  ProtoAnyFormValue as RuntimeProtoAnyFormValue,
+  ProtoConversionOptions as RuntimeProtoConversionOptions,
+  ProtoFormOptions as RuntimeProtoFormOptions,
+  ProtoMapFormEntry as RuntimeProtoMapFormEntry,
+  ProtoValidationContext as RuntimeProtoValidationContext,
+} from './hook-runtime.js';
 import {
   PROTO_FORM_ROOT_ERROR_KEY as RUNTIME_PROTO_FORM_ROOT_ERROR_KEY,
-  type NormalizedProtoIssue as RuntimeNormalizedProtoIssue,
-  type NormalizedProtoValidationResult as RuntimeNormalizedProtoValidationResult,
-  type ProtoAnyFormValue as RuntimeProtoAnyFormValue,
-  type ProtoConversionOptions as RuntimeProtoConversionOptions,
-  type ProtoFormOptions as RuntimeProtoFormOptions,
-  type ProtoMapFormEntry as RuntimeProtoMapFormEntry,
-  type ProtoValidationContext as RuntimeProtoValidationContext,
   formValuesToProto as runtimeFormValuesToProto,
   formValuesToProtoInit as runtimeFormValuesToProtoInit,
   preserveProtoMessageSource as runtimePreserveProtoMessageSource,

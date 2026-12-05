@@ -181,7 +181,7 @@
         "useSimpleNumberKeys": "error",
         "useSimplifiedLogicExpression": "error",
         "useWhile": "error",
-        "noExcessiveNestedCallbacks": "error",
+        "noExcessiveNestedCallbacks": { "level": "error", "options": { "max": 5 } },
         "noExcessiveSelectorClasses": "error",
         "noPlaywrightUselessAwait": "error",
         "noUnnecessaryTemplateExpression": "error",
@@ -320,6 +320,7 @@
         "noArrayDelete": "error",
         "noArrayForEach": "error",
         "noArrayMethodsOnArguments": "error",
+        "noAstroComponentDefaultExport": "error",
         "noAwaitInPromiseMethods": "error",
         "noCanvasToImage": "error",
         "noChainedComparison": "error",
@@ -327,7 +328,10 @@
         "noDynamicDelete": "error",
         "noErasingOperation": "error",
         "noExcessiveNestedBlocks": "error",
+        "noExpectToHaveBeenCalledOnce": "error",
+        "noImmediateMutation": "error",
         "noInvalidRemoveEventListener": "error",
+        "noJasmineGlobals": "error",
         "noLateEventControl": "error",
         // Immutable map results must not mutate the original objects through Object.assign.
         "noMapSpread": "off",
@@ -339,6 +343,7 @@
         "noObjectLiteralComparison": "error",
         "noPlaywrightUnsafeReferences": "error",
         "noPseudoElementInFunctionalPseudoClass": "error",
+        "noReturnInTest": "error",
         "noSharedBranchCode": "error",
         "noSinglePromiseInPromiseMethods": "error",
         "noSubtractionComparison": "error",
@@ -346,11 +351,20 @@
         "noSvelteIgnoredUnsubscribe": "off",
         // Synchronous CLI and test-fixture setup is intentional; browser code has no Node APIs.
         "noSyncMethods": "off",
+        "noTailwindConflictingClasses": "error",
         "noTanstackQueryVoidQueryFn": "error",
+        "noTestGlobals": "error",
+        // Shared Playwright navigation and page-error collection stay in hooks; the rule only sees member hooks such as test.beforeEach.
+        "noTestHooks": "off",
         "noUninvokedArrayCallback": "error",
         "noUnnecessaryStringTrim": "error",
+        "noUnsafeSqliteInterpolation": "error",
         "noUselessAwait": "error",
+        "noUselessBind": "error",
+        "noUselessDefaultAssignment": "error",
         "noUselessLengthCheck": "error",
+        "noUselessNestedTernary": "error",
+        "noUselessSetConstruction": "error",
         "noUselessTypeAssertion": "error",
         // New Vue/Svelte checks stay off: neither framework is a project runtime.
         "noVueChildContent": "off",
@@ -387,6 +401,14 @@
         "noVueUselessVBind": "off",
         "noVueVForTemplateKeyOnChild": "off",
         "useAccessorPairs": "error",
+        "useBiomeKindSets": "off",
+        "useBiomeTopLevelTypes": "off",
+        "useConsistentIndexedObjectStyle": { "level": "error", "options": { "style": "record" } },
+        "useDescribeFunctionTitle": "error",
+        "useEarlyContinue": "error",
+        "useExpectEqualityMatcher": "error",
+        "useExpectToHaveLength": "error",
+        "useExpectToStrictEqual": "error",
         // Next.js is not used; documentation is built with Astro/Blume.
         "useNextScriptForGoogleAnalytics": "off",
         "useObjectFromEntries": "error",
@@ -400,6 +422,8 @@
         "useTanstackQueryInfiniteQueryPropertyOrder": "error",
         "useTanstackQueryMutationPropertyOrder": "error",
         "useTanstackQueryStableQueryClient": "error",
+        // Top-level tests are valid; forcing describe blocks adds nesting without isolation.
+        "useTopLevelDescribe": "off",
         "useVueBlockOrder": "off",
         "useVueBooleanPropTypeFirst": "off",
         "useVueComputedPropertyReturn": "off",
@@ -479,7 +503,6 @@
         // Name nontrivial iterable expressions before entering a loop.
         "noUnreadableForOfExpression": "error",
         "noUnsafeReturn": "error",
-        "noUselessSetConstruction": "error",
         "noUselessSplice": "error",
         // Vue is not used.
         "noVueUnusedEmitDeclarations": "off",
@@ -488,13 +511,9 @@
         // Vue is not used.
         "noVueWatchAfterAwait": "off",
         "noZeroLengthUnit": "error",
-        // These rules optimize authored Biome plugins; this project has no plugin sources.
-        "useBiomeKindSets": "off",
-        "useBiomeTopLevelTypes": "off",
         "useBlockStatementOverIife": "error",
         "useConsistentLightnessNotation": { "level": "error", "options": { "notation": "number" } },
         "useConsistentUnicodeBom": "error",
-        "useExpectEqualityMatcher": "error",
         "useExpectToContain": "error",
         // Do not require an experimental runtime API in source-copy browser consumers.
         "useIteratorZip": "off",
@@ -531,13 +550,11 @@
         "noSvelteInspect": "error",
         "noSvelteObjectInTextMustaches": "error",
         "noSvelteUselessDerivedBy": "error",
-        "noTailwindConflictingClasses": "error",
         "noTailwindLegacyUtilities": "error",
         // Registry components intentionally expose className for host-owned styling and variants.
         "noTailwindRestyledComponents": "off",
         "noUnsafeUnaryMinus": "error",
         "noUselessAssignment": "error",
-        "noUselessBind": "error",
         "noUselessCall": "error",
         "noUselessDateGetTime": "error",
         "noVueBooleanDefault": "error",
@@ -553,7 +570,6 @@
         // There are no Vue or Svelte block-language contracts to configure in this React/Astro project.
         "useConsistentBlockLang": "off",
         "useConsistentHeadingLevel": "error",
-        "useConsistentIndexedObjectStyle": { "level": "error", "options": { "style": "record" } },
         "useConsistentJsonFileRead": "error",
         "useFencedCodeLanguage": "error",
         "useLowercaseTestTitle": "error",
@@ -565,21 +581,15 @@
         "useSvelteReactiveClasses": "error",
         "useSvelteShorthandDirective": "error",
         "useTailwindStaticClassStrings": "error",
-        // Flat test files are supported; wrapping every test adds no safety.
-        "useTopLevelDescribe": "off",
         "useTopLevelHeading": "error",
         "useUnaryMinus": "error",
         "useVueConsistentEventHyphenation": "error",
         "useVueMatchingComponentFileName": "error",
-        "noAstroComponentDefaultExport": "error",
         "noAstroConflictingSetDirectives": "error",
         "noAstroSetHtmlDirective": "error",
         "noBunModules": "error",
         "noInvalidFileInputAccept": "error",
         "noSvelteAtHtmlTags": "error",
-        // Bun/Rstest globals and real setup/cleanup hooks are intentional test-runner contracts.
-        "noTestGlobals": "off",
-        "noTestHooks": "off",
         "noThisOutsideOfClass": "error",
         // Blume injects theme variables from its external stylesheets.
         "noUndeclaredCustomProperties": "off",
@@ -596,14 +606,10 @@
         "useReactNamingConvention": "error",
         "useVueBaseImport": "error",
         "noBaseToString": "error",
-        "noExpectToHaveBeenCalledOnce": "error",
         "noExtendNative": "error",
         "noFloatingPromises": "error",
-        "noImmediateMutation": "error",
         "noImpliedEval": "error",
         "noInvalidPropertyInitValue": "error",
-        // This project has no Jest/Jasmine runtime.
-        "noJasmineGlobals": "off",
         "noJsRestrictedProperties": "error",
         "noJsonUnsafeValues": "error",
         "noMeaninglessVoidOperator": "error",
@@ -625,7 +631,6 @@
         "noTailwindRawColors": "error",
         "noUndeclaredClasses": "off",
         "noUnsafePlusOperands": "error",
-        "noUnsafeSqliteInterpolation": "error",
         // Type assertions are audited by strict TypeScript checks; this experimental rule
         // reports hundreds of verified boundary narrowings and generated-data adapters.
         "noUnsafeTypeAssertion": "off",
@@ -643,13 +648,8 @@
         },
         "useConsistentObjectKeys": "error",
         "useControlLabel": "error",
-        // The rule targets Jest/Vitest function-title APIs, not Bun/Rstest/Playwright.
-        "useDescribeFunctionTitle": "off",
         "useDisposables": "error",
-        "useEarlyContinue": "error",
         "useExhaustiveSwitchCases": "error",
-        "useExpectToHaveLength": "error",
-        "useExpectToStrictEqual": "error",
         // Inference remains part of the public TypeScript contract; requiring annotations on
         // every local and callback would add thousands of redundant declarations.
         "useExplicitReturnType": "off",
@@ -682,26 +682,20 @@
         "noDynamicRequire": "error",
         "noInvalidFetchOptions": "error",
         "noLateCurrentTargetAccess": "error",
-        // Misidentifies a narrowed Array.isArray result reassigned before React callbacks as a string.
         "noMisusedSpread": "error",
         "noNewArray": "error",
         "noReactDirectStateMutation": "error",
         "noRedundantTypeConstituents": "error",
-        "noReturnInTest": "error",
         "noScssNullComparison": "error",
         "noTripleSlashReference": "error",
         "noUnresolvedDefaultImport": "error",
-        "noUselessDefaultAssignment": "error",
         "noUselessFallbackInSpread": "error",
-        "noUselessNestedTernary": "error",
         "noUselessParameterPropertyAssignment": "error",
         "noUselessQualifier": "error",
         "noUselessSpread": "error",
         "noYamlEmptyMapKeys": "error",
-        // Empty YAML values deliberately encode null, including GitHub Actions event declarations.
         "noYamlEmptyMapValues": "error",
         "noYamlEmptySequenceEntries": "error",
-        // Cannot recognize revision-guarded updates, submission locks or sequential screenshot polling.
         "useAtomicUpdates": "error",
         "useCatchErrorName": "error",
         "useConsistentFontWeightNotation": "error",
@@ -735,6 +729,49 @@
         "noVueExposeAfterAwait": "off",
         "useVueConsistentVOnHandlerStyle": "off",
         "useVueRegisteredComponentNameCasing": "off",
+        // Biome 2.6.10 additions.
+        "noAmd": "error",
+        "noArrayReduce": "error",
+        "noBreakInNestedLoop": "error",
+        "noCollectionBracketAccess": "error",
+        "noDuplicateExports": "error",
+        "noDuplicateIfBranches": "error",
+        "noMutableExports": "error",
+        "noNegatedComparison": "error",
+        "noOuterScopeInIsolatedFunctions": "error",
+        "noScssDeprecatedColorFunctions": "error",
+        "noTailwindLegacyImportant": "error",
+        "noTanstackQueryUnstableDeps": "error",
+        "noUselessReExportAll": "error",
+        "useConsistentDefaultExportStyle": "error",
+        "useConsistentExistenceIndexCheck": "error",
+        "useCustomErrorDefinition": "error",
+        // Biome 2.6.10 can duplicate or drop adjacent branches when applying its unsafe fix.
+        "useElseIf": { "level": "error", "fix": "none" },
+        "useNegativeIndex": "error",
+        "useSetMethods": "error",
+        "useTanstackQueryQueryOptions": "error",
+        // React Doctor requires shorthand true props; the matching implicit mode keeps Biome consistent with it.
+        "useConsistentBooleanProps": { "level": "error", "options": { "mode": "implicit" } },
+        // Conflicts with noUselessUndefined: without a return type, the `return undefined` it asks for is rejected,
+        // and React cleanup callbacks mix an early `return;` with a returned function.
+        "noMixedReturns": "off",
+        // Convex is not a project backend.
+        "noConvexCollectInQuery": "off",
+        "noConvexDuplicateIndexes": "off",
+        "noConvexOldRegisteredFunctionSyntax": "off",
+        "noConvexProcessEnv": "off",
+        "noConvexQueryFilter": "off",
+        "noConvexTimeOrRandomInQueries": "off",
+        "noConvexTopOfHourCrons": "off",
+        "noConvexWrongRuntimeImports": "off",
+        "useConvexAccessControl": "off",
+        "useConvexArgsValidator": "off",
+        "useConvexExplicitTableIds": "off",
+        // Vue is not a project runtime.
+        "noVueComputedPropertyCall": "off",
+        "noVueContentOutsideBlock": "off",
+        "noVueRestrictedComponentOptions": "off",
         "useTailwindSortedClasses": {
           "fix": "safe",
           "level": "error"
@@ -768,7 +805,7 @@
         "noSecrets": {
           "level": "error",
           "options": {
-            "entropyThreshold": 80
+            "entropyThreshold": 65
           }
         },
         "useIframeSandbox": "error"
@@ -816,7 +853,7 @@
               "mobx": "Use zustand for client state instead.",
               "mobx-react": "Use zustand for client state instead.",
               "mobx-react-lite": "Use zustand for client state instead.",
-              "moment": "Use date-fns instead.",
+              "moment": "Use the native Date API instead.",
               "yup": "Use zod for schema validation instead."
             }
           }
@@ -879,10 +916,7 @@
         "useGlobalThis": "error",
         "useGraphqlNamingConvention": "error",
         "useGroupedAccessorPairs": "error",
-        "useImportType": {
-          "level": "error",
-          "options": { "style": "auto" }
-        },
+        "useImportType": "error",
         "useInputName": "error",
         "useLiteralEnumMembers": "error",
         "useLoneExecutableDefinition": "error",
@@ -1076,8 +1110,6 @@
         "noReactNativeDeepImports": "off",
         "noReactStringRefs": "error",
         "noUntrustedLicenses": "error",
-        // Protoform intentionally supports fullscreen and user-select behavior beyond the
-        // rule's configured Baseline target.
         "useBaseline": "error",
         "useExpect": "error",
         "useScopedStyles": "error"
@@ -1085,62 +1117,13 @@
     }
   },
   "overrides": [
-    // Preserve runtime guards for refs and supported third-party versions whose installed declarations imply they are present.
     {
-      "includes": [
-        "registry/base-nova/protoform/components/auto-form/adapters/tanstack-v2.tsx",
-        "registry/base-nova/protoform/components/auto-form/auto-form-core.tsx",
-        "registry/base-nova/protoform/components/auto-form/fields/slider.tsx",
-        "registry/base-nova/protoform/components/auto-form/renderers/array.tsx",
-        "registry/base-nova/protoform/components/json-field/index.tsx",
-        "registry/base-nova/protoform/hooks/use-controllable-state/index.ts"
-      ],
-      "linter": {
-        "rules": {
-          "suspicious": {
-            "noUnnecessaryConditions": "off"
-          }
-        }
-      }
-    },
-    // React act returns a thenable at runtime even when its void overload hides that contract from Biome.
-    {
-      "includes": [
-        "registry/base-nova/protoform/hooks/use-proto-form-tanstack-v2/index.test.tsx",
-        "registry/base-nova/protoform/hooks/use-proto-form-tanstack/index.test.tsx",
-        "registry/base-nova/protoform/hooks/use-proto-form-v8/conformance.test.tsx",
-        "registry/base-nova/protoform/hooks/use-proto-form/partial-edit-validation.test.tsx",
-        "registry/base-nova/protoform/hooks/use-proto-form/use-proto-form.test.ts"
-      ],
-      "linter": {
-        "rules": {
-          "nursery": {
-            "useAwaitThenable": "off"
-          }
-        }
-      }
-    },
-    // Revision guards, submission locks and sequential cleanup protect these async updates; the rule does not model them.
-    {
-      "includes": [
-        "examples/basic/basic-form.test.tsx",
-        "examples/complex/complex-form.test.tsx",
-        "examples/form-libraries/form-libraries.test.tsx",
-        "examples/server/server.integration.test.ts",
-        "examples/tanstack/tanstack-form.test.tsx",
-        "registry/base-nova/protoform/lib/quickjs/controller.ts",
-        "scripts/e2e-screenshots.ts"
-      ],
-      "linter": {
-        "rules": {
-          "nursery": {
-            "useAtomicUpdates": "off"
-          }
-        }
-      }
+      // Revisions and the submission lock protect QuickJS writes; screenshot polling is sequential.
+      "includes": ["registry/base-nova/protoform/lib/quickjs/controller.ts", "scripts/e2e-screenshots.ts"],
+      "linter": { "rules": { "nursery": { "useAtomicUpdates": "off" } } }
     },
     {
-      // Fullscreen and selection styles progressively enhance the docs without blocking supported browsers.
+      // Fullscreen and non-selectable line numbers are progressively enhanced on supported browsers.
       "includes": ["theme.css"],
       "linter": {
         "rules": {
@@ -1231,17 +1214,6 @@
         }
       }
     },
-    // Biome 2.6 loses Base UI's imported Side union and incorrectly marks supported positioning cases unreachable.
-    {
-      "includes": ["registry/base-nova/protoform/components/popover/index.tsx"],
-      "linter": {
-        "rules": {
-          "suspicious": {
-            "noUnnecessaryConditions": "off"
-          }
-        }
-      }
-    },
     {
       // The highlighter escapes checked-in source files and returns trusted build-time markup,
       // never user-supplied HTML. The directive is required to render syntax-highlighted code.
@@ -1250,6 +1222,24 @@
         "rules": {
           "nursery": {
             "noAstroSetHtmlDirective": "off"
+          }
+        }
+      }
+    },
+    {
+      // React 19's `act` always returns a thenable at runtime, but its void overload hides that
+      // contract from Biome's type-aware rule for async callbacks.
+      "includes": [
+        "registry/base-nova/protoform/hooks/use-proto-form-tanstack-v2/index.test.tsx",
+        "registry/base-nova/protoform/hooks/use-proto-form-tanstack/index.test.tsx",
+        "registry/base-nova/protoform/hooks/use-proto-form-v8/conformance.test.tsx",
+        "registry/base-nova/protoform/hooks/use-proto-form/partial-edit-validation.test.tsx",
+        "registry/base-nova/protoform/hooks/use-proto-form/use-proto-form.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "nursery": {
+            "useAwaitThenable": "off"
           }
         }
       }
@@ -1274,18 +1264,6 @@
         "rules": {
           "nursery": {
             "noBaseToString": "off"
-          }
-        }
-      }
-    },
-    {
-      // CEL expression identifiers are bigint values, which Math.min/Math.max cannot accept.
-      "includes": ["registry/base-nova/protoform/components/auto-form/cel-runtime.ts"],
-      "linter": {
-        "rules": {
-          "nursery": {},
-          "complexity": {
-            "useMathMinMax": "off"
           }
         }
       }
@@ -1353,6 +1331,25 @@
         "rules": {
           "style": {
             "useConsistentMethodSignatures": "off"
+          }
+        }
+      }
+    },
+    {
+      // Keep runtime guards around React refs, browser APIs, and supported third-party package
+      // versions even when the currently installed declarations model them as always present.
+      "includes": [
+        "registry/base-nova/protoform/components/auto-form/adapters/tanstack-v2.tsx",
+        "registry/base-nova/protoform/components/auto-form/auto-form-core.tsx",
+        "registry/base-nova/protoform/components/auto-form/fields/slider.tsx",
+        "registry/base-nova/protoform/components/auto-form/renderers/array.tsx",
+        "registry/base-nova/protoform/components/json-field/index.tsx",
+        "registry/base-nova/protoform/hooks/use-controllable-state/index.ts"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noUnnecessaryConditions": "off"
           }
         }
       }
@@ -1615,12 +1612,13 @@
       }
     },
     {
-      // React error boundaries still require a class component.
-      "includes": ["registry/**/components/auto-form/auto-form-core.tsx"],
+      // Test servers start one at a time and the version matrix installs one consumer at a time.
+      // A reduce() promise chain keeps them sequential without an await inside a loop.
+      "includes": ["scripts/consumer-fixture-smoke.ts", "scripts/test-servers.ts"],
       "linter": {
         "rules": {
-          "style": {
-            "useReactFunctionComponents": "off"
+          "nursery": {
+            "noArrayReduce": "off"
           }
         }
       }
@@ -1637,7 +1635,7 @@
       }
     },
     {
-      // Biome 2.6.9 tracks template imports; Fragment is supplied by the Astro compiler.
+      // Biome tracks template imports; Astro provides Fragment at compile time.
       "includes": ["**/*.astro"],
       "javascript": { "globals": ["Fragment"] },
       "linter": {
@@ -1648,13 +1646,15 @@
             "useJsxKeyInIterable": "error"
           },
           "style": {
-            "useImportType": { "level": "error", "options": { "style": "auto" } }
-          },
-          "suspicious": {
-            "noUnknownAttribute": "off"
+            "useImportType": "error"
           }
         }
       }
+    },
+    {
+      // Biome analyzes Astro template expressions as JSX and rejects valid HTML class attributes.
+      "includes": ["components/docs/bookstore-workspace.astro"],
+      "linter": { "rules": { "suspicious": { "noUnknownAttribute": "off" } } }
     },
     {
       // These controlled positional editors and composition slots intentionally preserve
@@ -1695,18 +1695,6 @@
           "a11y": {
             "noNoninteractiveElementInteractions": "off",
             "noStaticElementInteractions": "off"
-          }
-        }
-      }
-    },
-    {
-      // This composite trigger contains removable tag buttons, so using a native button would
-      // create invalid nested interactive controls; Base UI supplies keyboard behavior.
-      "includes": ["registry/**/components/multi-select/index.tsx"],
-      "linter": {
-        "rules": {
-          "a11y": {
-            "useSemanticElements": "off"
           }
         }
       }

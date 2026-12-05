@@ -5,11 +5,8 @@ import { useState } from 'react';
 
 import { AutoForm } from '@/registry/base-nova/protoform/components/auto-form';
 import '@/registry/base-nova/protoform/lib/protobuf-provider/auto-form-example-annotations';
-
-import {
-  type AutoFormUiMetadataExample,
-  AutoFormUiMetadataExampleSchema,
-} from '@/registry/base-nova/protoform/lib/protobuf-provider/gen/auto-form-example_pb';
+import type { AutoFormUiMetadataExample } from '@/registry/base-nova/protoform/lib/protobuf-provider/gen/auto-form-example_pb';
+import { AutoFormUiMetadataExampleSchema } from '@/registry/base-nova/protoform/lib/protobuf-provider/gen/auto-form-example_pb';
 
 const defaultValues = {
   approvalTicket: 'OPS-142',

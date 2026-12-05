@@ -1,5 +1,6 @@
 import { CheckIcon, FileTextIcon } from 'lucide-react';
-import { type SubmitEvent, useState } from 'react';
+import type { SubmitEvent } from 'react';
+import { useState } from 'react';
 import {
   Attachment,
   AttachmentAction,

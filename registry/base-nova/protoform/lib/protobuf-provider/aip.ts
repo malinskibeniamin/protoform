@@ -1,6 +1,7 @@
 import { FieldBehavior, field_behavior } from '@buf/googleapis_googleapis.bufbuild_es/google/api/field_behavior_pb.js';
 import { resource, resource_reference } from '@buf/googleapis_googleapis.bufbuild_es/google/api/resource_pb.js';
-import { create, type DescField, type DescMessage, getExtension } from '@bufbuild/protobuf';
+import type { DescField, DescMessage } from '@bufbuild/protobuf';
+import { create, getExtension } from '@bufbuild/protobuf';
 import { FieldOptionsSchema, MessageOptionsSchema } from '@bufbuild/protobuf/wkt';
 
 export interface ProtoResourceMetadata {

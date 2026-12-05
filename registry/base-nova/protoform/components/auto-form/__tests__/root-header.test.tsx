@@ -1,6 +1,6 @@
 import { create, setExtension } from '@bufbuild/protobuf';
 import { MessageOptionsSchema } from '@bufbuild/protobuf/wkt';
-import { afterEach, beforeEach, describe, expect, rs } from '@rstest/core';
+import { afterEach, beforeEach, describe, expect, rs, test } from '@rstest/core';
 import { render, screen } from '@testing-library/react';
 
 import { AutoFormExampleSchema } from '../../../lib/protobuf-provider/gen/auto-form-example_pb';

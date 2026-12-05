@@ -1,11 +1,14 @@
 'use client';
 
 import { Plus, X } from 'lucide-react';
-import { type ReactNode, useId, useRef } from 'react';
+import type { ReactNode } from 'react';
+import { useId, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Combobox, type ComboboxProps } from '@/components/ui/combobox';
-import { Input, type InputProps } from '@/components/ui/input';
+import type { ComboboxProps } from '@/components/ui/combobox';
+import { Combobox } from '@/components/ui/combobox';
+import type { InputProps } from '@/components/ui/input';
+import { Input } from '@/components/ui/input';
 import { findDuplicateIndices, useInputListFocus } from '@/registry/base-nova/protoform/lib/input-utils';
 import type { SharedProps } from '@/registry/base-nova/protoform/lib/utils';
 
@@ -190,8 +193,6 @@ export function KeyValueField({
 }: KeyValueFieldProps) {
   const labelId = useId();
   const descriptionId = `${labelId}-description`;
-  const hasLabel = Boolean(label);
-  const hasDescription = Boolean(description);
   const containerRef = useRef<HTMLFieldSetElement>(null);
   const { onAdd, onRemove } = useInputListFocus(containerRef);
 
@@ -230,6 +231,9 @@ export function KeyValueField({
     onChange?.(updated);
     onRemove(index);
   };
+
+  const hasLabel = Boolean(label);
+  const hasDescription = Boolean(description);
 
   return (
     <fieldset

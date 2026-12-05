@@ -1,4 +1,4 @@
-import { afterEach, describe, expect } from '@rstest/core';
+import { afterEach, describe, expect, test } from '@rstest/core';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 

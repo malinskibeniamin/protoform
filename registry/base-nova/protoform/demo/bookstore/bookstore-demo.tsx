@@ -1,6 +1,7 @@
 'use client';
 
-import { createRouterTransport, type Transport } from '@connectrpc/connect';
+import type { Transport } from '@connectrpc/connect';
+import { createRouterTransport } from '@connectrpc/connect';
 import { TransportProvider } from '@connectrpc/connect-query';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';

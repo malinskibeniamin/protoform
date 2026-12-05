@@ -1,11 +1,11 @@
 import { create } from '@bufbuild/protobuf';
-import { describe, expect, rs } from '@rstest/core';
+import { describe, expect, rs, test } from '@rstest/core';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { MaskableProfileSchema } from '@/examples/gen/protoform/examples/v1/forms_pb.js';
-
-import { AutoForm, type AutoFormSubmitContext } from '..';
+import type { AutoFormSubmitContext } from '..';
+import { AutoForm } from '..';
 
 describe('autoForm update masks', () => {
   test('passes only touched protobuf fields to onSubmit', async () => {

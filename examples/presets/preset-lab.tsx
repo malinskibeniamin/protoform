@@ -11,15 +11,12 @@ import type {
 } from '@/registry/base-nova/protoform/components/auto-form/core-types';
 import { Button } from '@/registry/base-nova/protoform/components/button';
 import { cn } from '@/registry/base-nova/protoform/lib/utils';
-
+import type { PresetDefinition, PresetMode, PresetRadius } from './preset-lab-presets';
 import {
   buildPresetCode,
   defaultPreset,
   defaultRadius,
   findSupportedPreset,
-  type PresetDefinition,
-  type PresetMode,
-  type PresetRadius,
   presetDefinitions,
   presetRadii,
 } from './preset-lab-presets';

@@ -2,10 +2,11 @@
 
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-
+import type {
+  AutoFormAuditFormat,
+  AutoFormAuditTarget,
+} from '../registry/base-nova/protoform/components/auto-form/audit';
 import {
-  type AutoFormAuditFormat,
-  type AutoFormAuditTarget,
   auditAutoFormConfigurations,
   formatAutoFormAuditReport,
 } from '../registry/base-nova/protoform/components/auto-form/audit';

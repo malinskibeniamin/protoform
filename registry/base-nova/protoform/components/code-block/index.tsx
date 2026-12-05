@@ -2,7 +2,8 @@
 
 import { ScrollArea } from '@base-ui/react/scroll-area';
 import { useRender } from '@base-ui/react/use-render';
-import { cva, type VariantProps } from 'class-variance-authority';
+import type { VariantProps } from 'class-variance-authority';
+import { cva } from 'class-variance-authority';
 import { CheckIcon, CopyIcon } from 'lucide-react';
 import React from 'react';
 

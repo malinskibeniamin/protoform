@@ -1,8 +1,8 @@
-import { describe, expect, rs } from '@rstest/core';
+import { describe, expect, rs, test } from '@rstest/core';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-
-import { AutoForm, type OneofWrapperProps } from '..';
+import type { OneofWrapperProps } from '..';
+import { AutoForm } from '..';
 import { createMockProvider } from './test-utils';
 
 function VariantButtons({ disabled, label, onSelect, renderVariant, selected, variants }: OneofWrapperProps) {

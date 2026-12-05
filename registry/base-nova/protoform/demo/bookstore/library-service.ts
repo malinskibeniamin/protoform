@@ -1,14 +1,13 @@
 import { BadRequestSchema } from '@buf/googleapis_googleapis.bufbuild_es/google/rpc/error_details_pb.js';
 import { clone, create } from '@bufbuild/protobuf';
 import { EmptySchema, timestampFromDate, timestampMs } from '@bufbuild/protobuf/wkt';
-import { Code, ConnectError, type ServiceImpl } from '@connectrpc/connect';
-
-import {
-  type Book,
-  BookSchema,
-  BookState,
-  type LibraryService,
+import type { ServiceImpl } from '@connectrpc/connect';
+import { Code, ConnectError } from '@connectrpc/connect';
+import type {
+  Book,
+  LibraryService,
 } from '@/registry/base-nova/protoform/demo/runtime/gen/protoform/conformance/v1/aip_pb';
+import { BookSchema, BookState } from '@/registry/base-nova/protoform/demo/runtime/gen/protoform/conformance/v1/aip_pb';
 
 const PARENT_PATTERN = /^publishers\/[a-z0-9][a-z0-9-]{2,63}$/u;
 const BOOK_ID_PATTERN = /^[a-z][a-z0-9-]{2,62}[a-z0-9]$/u;
@@ -79,6 +78,22 @@ function populatedUpdatableBookPaths(book: Book): UpdatableBookPath[] {
     paths.push('note');
   }
   return paths;
+}
+
+function applyBookUpdatePath(next: Book, update: Book, path: UpdatableBookPath): void {
+  switch (path) {
+    case 'display_name':
+      if (!update.displayName.trim()) {
+        throw fieldError('book.display_name', 'Enter a book title.');
+      }
+      next.displayName = update.displayName;
+      return;
+    case 'note':
+      next.note = update.note;
+      return;
+    default:
+      throw new TypeError(`Unsupported update path: ${path satisfies never}`);
+  }
 }
 
 export function createLibraryService({
@@ -300,19 +315,7 @@ export function createLibraryService({
       }
       const next = clone(BookSchema, current);
       for (const path of updatablePaths) {
-        switch (path) {
-          case 'display_name':
-            if (!request.book.displayName.trim()) {
-              throw fieldError('book.display_name', 'Enter a book title.');
-            }
-            next.displayName = request.book.displayName;
-            break;
-          case 'note':
-            next.note = request.book.note;
-            break;
-          default:
-            throw new TypeError(`Unsupported update path: ${path satisfies never}`);
-        }
+        applyBookUpdatePath(next, request.book, path);
       }
       next.etag = nextEtag();
       next.updateTime = timestampFromDate(new Date(now()));

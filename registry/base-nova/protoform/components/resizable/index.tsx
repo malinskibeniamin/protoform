@@ -1,12 +1,14 @@
 'use client';
 
+import type {
+  SeparatorProps as PanelResizeHandlePrimitiveProps,
+  GroupProps as ResizablePrimitiveGroupProps,
+  PanelProps as ResizablePrimitivePanelProps,
+} from 'react-resizable-panels';
 import {
   Separator as PanelResizeHandlePrimitive,
-  type SeparatorProps as PanelResizeHandlePrimitiveProps,
   Group as ResizablePrimitiveGroup,
-  type GroupProps as ResizablePrimitiveGroupProps,
   Panel as ResizablePrimitivePanel,
-  type PanelProps as ResizablePrimitivePanelProps,
 } from 'react-resizable-panels';
 import { cn } from '@/registry/base-nova/protoform/lib/utils';
 

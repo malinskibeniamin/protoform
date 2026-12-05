@@ -5,14 +5,15 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Combobox, type ComboboxOption } from '@/components/ui/combobox';
+import type { ComboboxOption } from '@/components/ui/combobox';
+import { Combobox } from '@/components/ui/combobox';
 import { CopyButton } from '@/components/ui/copy-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { toast } from '@/components/ui/toast';
 import { Heading, Text } from '@/components/ui/typography';
-import { cn, type SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import type { SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import { cn } from '@/registry/base-nova/protoform/lib/utils';
 
 const JSONCodeEditor = React.lazy(() =>
   import('./json-code-editor').then((module) => ({ default: module.JSONCodeEditor }))
@@ -810,13 +811,17 @@ const JSONField = ({
           <>
             <CopyButton
               content={JSON.stringify(value, null, 2)}
-              onCopy={() =>
-                toast.add({
-                  description: 'The JSON data was copied to your clipboard.',
-                  title: 'JSON copied',
-                  type: 'success',
-                })
-              }
+              onCopy={() => {
+                import('@/components/ui/toast')
+                  .then(({ toast }) => {
+                    toast.add({
+                      description: 'The JSON data was copied to your clipboard.',
+                      title: 'JSON copied',
+                      type: 'success',
+                    });
+                  })
+                  .catch(() => undefined);
+              }}
               size="sm"
               type="button"
               variant="outline"
@@ -866,6 +871,8 @@ const JSONField = ({
   );
 };
 
+const EDITED_TEXT_HISTORY_LIMIT = 32;
+
 interface JSONEditorProps {
   error?: string | undefined;
   id?: string | undefined;
@@ -883,8 +890,16 @@ const JSONEditor = ({ value, onChange, error: externalError, label, onDraftChang
   const generatedId = React.useId();
   const editorId = id ?? generatedId;
   const containerRef = useRef<HTMLDivElement>(null);
-  const lastPublishedTextRef = useRef<string | undefined>(undefined);
+  const editedTextsRef = useRef<string[]>([]);
   const previousValueRef = useRef(value);
+
+  const rememberEditedText = (text: string) => {
+    const editedTexts = editedTextsRef.current;
+    editedTexts.push(text);
+    if (editedTexts.length > EDITED_TEXT_HISTORY_LIMIT) {
+      editedTexts.shift();
+    }
+  };
 
   useEffect(
     function synchronizeEditor() {
@@ -892,17 +907,21 @@ const JSONEditor = ({ value, onChange, error: externalError, label, onDraftChang
         return;
       }
       previousValueRef.current = value;
-      if (value !== lastPublishedTextRef.current && value !== editorContent) {
+      if (editedTextsRef.current.includes(value)) {
+        return;
+      }
+      editedTextsRef.current = [];
+      if (value !== editorContent) {
         setEditorContent(value);
         setInternalError(undefined);
       }
-      lastPublishedTextRef.current = undefined;
     },
     [value, editorContent]
   );
 
   const handleEditorChange = (newContent: string) => {
     setEditorContent(newContent);
+    rememberEditedText(newContent);
     onDraftChange?.(newContent);
     let parsed: JSONValue;
     try {
@@ -911,7 +930,7 @@ const JSONEditor = ({ value, onChange, error: externalError, label, onDraftChang
       setInternalError(`Invalid JSON. ${error instanceof Error ? error.message : 'Check the syntax.'}`);
       return;
     }
-    lastPublishedTextRef.current = JSON.stringify(parsed, null, 2);
+    rememberEditedText(JSON.stringify(parsed, null, 2));
     setInternalError(undefined);
     onChange(parsed);
   };

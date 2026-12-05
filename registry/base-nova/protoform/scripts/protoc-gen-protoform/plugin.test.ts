@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { create, fromBinary } from '@bufbuild/protobuf';
+import type { CodeGeneratorResponse } from '@bufbuild/protobuf/wkt';
 import {
   CodeGeneratorRequestSchema,
-  type CodeGeneratorResponse,
   CodeGeneratorResponse_Feature,
   FileDescriptorSetSchema,
 } from '@bufbuild/protobuf/wkt';

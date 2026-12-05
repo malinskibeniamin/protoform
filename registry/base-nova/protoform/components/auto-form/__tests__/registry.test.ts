@@ -1,7 +1,8 @@
 import { expectTypeOf } from 'expect-type';
 
 import type { AutoFormFieldProps, ParsedField } from '../core-types';
-import { type FieldMatchContext, type FieldTypeDefinition, FieldTypeRegistry } from '../registry';
+import type { FieldMatchContext, FieldTypeDefinition } from '../registry';
+import { FieldTypeRegistry } from '../registry';
 
 declare const { describe, expect, test }: typeof import('bun:test');
 

@@ -7,13 +7,8 @@ import { useAutoFormRuntimeContext } from './context';
 import type { ArrayElementWrapperProps, ArrayWrapperProps, FieldWrapperProps, ObjectWrapperProps } from './core-types';
 import { formSpacing } from './form-spacing';
 import { getFieldDescriptionText, getFieldDocsUrl, getFieldHelpText, getFieldUiConfig } from './helpers';
-import {
-  FormDepthProvider,
-  headingLevelForDepth,
-  type ResolvedAutoFormAppearance,
-  useAutoFormAppearance,
-  useFormDepth,
-} from './layout-context';
+import type { ResolvedAutoFormAppearance } from './layout-context';
+import { FormDepthProvider, headingLevelForDepth, useAutoFormAppearance, useFormDepth } from './layout-context';
 import { getAutoFormFieldTestId } from './test-ids';
 import {
   Alert,

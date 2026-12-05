@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 import { z } from 'zod';
 
 const reportSchema = z.object({ diagnostics: z.array(z.object({ code: z.string().optional() })) });
@@ -50,21 +50,5 @@ describe('strict quality gates at the CLI', () => {
     expect(result.codes).toStrictEqual(
       expect.arrayContaining(['typescript(no-unsafe-assignment)', 'typescript(no-unsafe-call)'])
     );
-  });
-
-  test('keeps mixed type and value imports together when fixing type-only imports', () => {
-    const result = spawnSync(
-      resolve('node_modules/.bin/biome'),
-      ['lint', '--only=style/useImportType', '--stdin-file-path=scripts/import-fix-probe.ts', '--write'],
-      {
-        encoding: 'utf8',
-        input:
-          "import { FileHandle, open } from 'node:fs/promises';\nexport const file = (): Promise<FileHandle> => open('example.txt');\n",
-        timeout: 10_000,
-      }
-    );
-    expect(result.error).toBeUndefined();
-    expect(result.status).toBe(0);
-    expect(result.stdout).toContain("import { type FileHandle, open } from 'node:fs/promises';");
   });
 });

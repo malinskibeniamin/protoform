@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 import { z } from 'zod';
 
 function runBufLint(input = '.') {

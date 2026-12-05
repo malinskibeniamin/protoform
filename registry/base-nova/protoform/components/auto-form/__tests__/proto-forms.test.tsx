@@ -1,5 +1,6 @@
-import { create, fromBinary, type MessageShape, toBinary } from '@bufbuild/protobuf';
-import { describe, expect, rs } from '@rstest/core';
+import type { MessageShape } from '@bufbuild/protobuf';
+import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
+import { describe, expect, rs, test } from '@rstest/core';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 

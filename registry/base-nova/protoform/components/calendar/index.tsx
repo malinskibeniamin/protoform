@@ -2,10 +2,12 @@
 
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import React from 'react';
-import { type DayButton, DayPicker, getDefaultClassNames, type Locale } from 'react-day-picker';
+import type { DayButton, Locale } from 'react-day-picker';
+import { DayPicker, getDefaultClassNames } from 'react-day-picker';
 
 import { Button, buttonVariants } from '@/components/ui/button';
-import { cn, type SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import type { SharedProps } from '@/registry/base-nova/protoform/lib/utils';
+import { cn } from '@/registry/base-nova/protoform/lib/utils';
 
 const CalendarLocaleContext = React.createContext<Partial<Locale> | undefined>(undefined);
 
@@ -87,7 +89,7 @@ function Calendar({
       <DayPicker
         captionLayout={captionLayout}
         className={cn(
-          'group/calendar [--cell-size:--spacing(8)] bg-background p-3 [&:is([data-slot=card-content]_*)]:bg-transparent [&:is([data-slot=popover-content]_*)]:bg-transparent',
+          'group/calendar bg-background p-3 [--cell-size:--spacing(8)] [&:is([data-slot=card-content]_*)]:bg-transparent [&:is([data-slot=popover-content]_*)]:bg-transparent',
           String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
           String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
           className
@@ -117,7 +119,7 @@ function Calendar({
           disabled: cn('text-muted-foreground opacity-50', defaultClassNames.disabled),
           dropdown: cn('absolute inset-0 opacity-0', defaultClassNames.dropdown),
           dropdown_root: cn(
-            'relative rounded-md border !border-input shadow-xs has-focus:border-ring has-focus:ring-3 has-focus:ring-ring/50',
+            'relative rounded-md border border-input! shadow-xs has-focus:border-ring has-focus:ring-3 has-focus:ring-ring/50',
             defaultClassNames.dropdown_root
           ),
           dropdowns: cn(

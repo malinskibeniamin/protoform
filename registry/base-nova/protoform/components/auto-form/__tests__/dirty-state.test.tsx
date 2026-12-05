@@ -1,9 +1,10 @@
-import { describe, expect, rs } from '@rstest/core';
+import { describe, expect, rs, test } from '@rstest/core';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { AutoForm as TanStackAutoForm } from '../../auto-form-tanstack';
-import { type AutoFormSubmitContext, AutoForm as ReactHookAutoForm } from '..';
+import type { AutoFormSubmitContext } from '..';
+import { AutoForm as ReactHookAutoForm } from '..';
 import { createMockProvider } from './test-utils';
 
 if (!HTMLElement.prototype.hasPointerCapture) {

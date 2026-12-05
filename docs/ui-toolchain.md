@@ -3,26 +3,34 @@
 Run `bun run lint:fix` and `bun run type:check` before submitting changes. CI also runs component,
 conformance, browser, registry-consumer and documentation tests.
 
-## Reviewed versions (updated 2026-11-25)
+## Reviewed versions (updated 2026-12-06)
 
-| Tool            | Version             | Responsibility                                     |
-| --------------- | ------------------- | -------------------------------------------------- |
-| Bun             | 1.4.4               | Package manager; pinned across workflows           |
-| Blume           | 2.2.7               | Astro/MDX checking, builds and audits              |
-| Ultracite       | 8.3.1               | Shared conventions and safe edit hooks             |
-| Biome           | 2.6.9               | General linting and source formatting              |
-| Oxlint          | 1.94.0              | Additional syntax, import, promise and test checks |
-| oxlint-tsgolint | 7.0.2007            | Type-aware linting and compiler diagnostics        |
-| tsrs            | 0.25.0-ts7.1.0-beta | Rust-based strict source and test checking         |
-| Oxfmt           | 0.79.0              | Astro/Markdown/YAML formatting                     |
-| React Doctor    | 0.9.23              | Full warning-blocking component/design audit       |
-| React Scan      | 0.5.7               | Interactive profiling: `bun run scan:react`        |
+| Tool         | Version          | Responsibility                                      |
+| ------------ | ---------------- | --------------------------------------------------- |
+| Bun          | 1.4.4            | Package manager; pinned across workflows            |
+| Blume        | 2.2.7            | Astro/MDX checking, builds and audits               |
+| Ultracite    | 8.3.2            | Shared conventions and safe edit hooks              |
+| Biome        | 2.6.10           | General linting and source formatting               |
+| Oxlint       | 1.96.0           | Additional syntax, import, promise and test checks  |
+| tsrs         | 7.1.0-beta.tsrs8 | Strict source/test checks; type-aware Oxlint runner |
+| Oxfmt        | 0.81.0           | Astro/Markdown/YAML formatting                      |
+| React Doctor | 0.9.23           | Full warning-blocking component/design audit        |
+| React Scan   | 0.5.7            | Interactive profiling: `bun run scan:react`         |
 
 Source, test, and authored-file coverage checks use the exactly pinned Rust compiler, `tsrs`.
 This release targets TypeScript 7.1 beta and uses upstream checker defaults. It supports macOS
 arm64/x64, Linux x64/arm64 and Windows x64/arm64. The project uses the default checker mode, not `--fast`. TypeScript 6 remains for
 synchronous AST APIs used by tooling, not for source/test typechecking. Blume retains its own
 Astro/MDX checker.
+
+The primary strict program includes authored tests, so the combined gate checks it once;
+`typecheck:tests` remains available for a targeted test program. Coverage is checked against
+the primary program, preventing tests from silently moving outside the combined gate.
+
+Rstest's Node and Happy DOM projects enable React Compiler through SWC's
+`jsc.transform.reactCompiler`; the React plugin's `reactCompiler` option applies only to
+web targets. Real CLI regressions compile a valid component and reject an impure render
+in all three Node-target projects. Browser mode retains the plugin's web-target transform.
 
 `bun run scan:react` starts an opt-in development server with the installed React Scan module loaded
 before React hydration. Profiling is never injected into builds or previews. The installed CLI's
@@ -37,6 +45,12 @@ opens and edits in one event-loop task and checks the generated sample without a
 This trades deferred initialization for working controls; remove the patch
 when upstream makes initialization synchronous or exposes a real loading/readiness state.
 The pinned package integrity in `bun.lock` owns provenance; upstream license files are unchanged.
+
+The same patch isolates the language-choice listener from server-side locale routing. Importing
+the routing module retained every UI translation dictionary in the eager language-switcher chunk.
+The docs browser contract bounds the complete static client import graph and preserves language
+selection with the current fragment. Remove this portion when upstream separates that browser
+boundary without losing locale persistence, dismissal or routing behavior.
 
 The 2.2.7 upgrade retains that patch: its unpatched source still defers initialization
 until the disclosure toggle. Blume's declaration exports and localized reference labels,
@@ -75,7 +89,7 @@ The new React Doctor `forwarded-set-state-in-effect` rule is enforced as an erro
 
 Six redundant overrides were removed: MCP SDK, Rspack, Vercel's Zod, KaTeX, Lodash ES and Sharp.
 Their parents now resolve compatible versions normally. Security overrides remain for Glob 14.0.4,
-Minimatch 11.0.5, Typography's selector parser 7.1.7, Vercel's path-to-regexp 6.3.0, router's
+Minimatch 11.0.8, Typography's selector parser 6.1.6, Vercel's path-to-regexp 6.3.0, router's
 path-to-regexp 8.4.2 and the deepmerge fork. The path-to-regexp lines intentionally differ: the
 parents rely on different APIs; forcing v9 into either is not a compatible upgrade.
 
@@ -98,18 +112,85 @@ configured Promise/exhaustiveness checks. React refs and IDs use recognizable lo
 named loop/await results preserve runtime behavior. React Doctor keeps shorthand true props,
 and named forwardRef render callbacks retain their debugging/display names.
 
-Oxlint's type-aware runner is explicitly `node_modules/.bin/tsrs-lint`; the separate source and
-test `tsrs --noEmit` checks remain in place. The installed stable-tag tsrs runner accepts the
-Boolean `checksConditionals` option, not Oxlint 1.94's new object-form `flagUnions` option.
-Do not enable that option until the stable tsrs runner supports it. Numeric CSS parsing,
+Oxlint's type-aware runner is explicitly `node_modules/.bin/tsrs-lint`. Source and test
+`tsrs --noEmit` commands remain available; the combined gate checks the primary program once because it includes authored tests. The installed stable-tag tsrs runner accepts the
+Boolean `checksConditionals` option. tsrs 7.1.0-beta.tsrs8 also accepts Oxlint's object-form
+`flagUnions` option, but both `strict` and `all` report 27–28 truthiness checks on React 19
+`ReactNode` values, whose union includes a Promise. Those are not Promise misuse, so the Boolean
+form stays. Numeric CSS parsing,
 empty callback expressions, generic builder returns and compiler inference retain their
 existing contracts rather than accepting destructive autofixes.
 
+Astro 7.4.12 and Vite 8.3.8 retain their compatible framework/bundler pairing. Targeted lockfile
+updates select `@astrojs/node` 11.1.13, `@hono/node-server` 2.1.8 and Hono 4.13.19 within their
+parents' existing ranges. The existing Minimatch override advances to 11.0.8 for its compile-cost,
+cache-retention and literal-escaping fixes. These updates add no audit exceptions or new overrides.
+
+## Dependency override decisions (reviewed 2026-11-15)
+
+Review owner ranges, security fixes and consumer behavior together; a clean audit alone does not prove compatibility.
+The existing Blume patch and `deepmerge@^4` alias retain their removal conditions above.
+
+| Original override                 | Decision and owner constraint                                                                                                          | Removal condition / verification                                                                                                            |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@modelcontextprotocol/sdk`       | Remove the redundant pin; Blume accepts `^1.30.0`. Locked SDK remains 1.32.1.                                                          | No package or integrity change; frozen install and audit.                                                                                   |
+| `@rspack/core`                    | Remove: Rsbuild 2.3.1 now supports the locked Rspack 2.3.1 through `~2.3.1`.                                                           | Native compiler, React Compiler, mock and browser suites verify the owner-supported resolution.                                             |
+| Typography → selector parser      | Use the security-backported 6.1.6 rather than force 7.x onto Typography's exact 6.0.10. Shadcn independently resolves supported 7.2.1. | Remove when Typography accepts a fixed parser. Prose, excluded children and nested modifiers compile; representative CSS is byte-identical. |
+| Vercel CLI config → Zod           | Remove after the supported Functions → OIDC → CLI-config update below.                                                                 | Fixed bundled and declared Zod; config passthrough, rejection and auth-file filtering regressions.                                          |
+| Vercel routing → `path-to-regexp` | Keep 6.3.0 instead of the owner's exact vulnerable 6.1.0; do not force router's v8 grammar.                                            | Remove when routing-utils drops or updates the old import; optional/repeated rewrite captures must still work.                              |
+| `deepmerge@^4`                    | Keep the scoped 1.1.2 security replacement; do not replace Formik's separate 2.x.                                                      | Fixed upstream owner release; hostile-key, array, custom-merge, cycle and clone regressions.                                                |
+| `glob`                            | Keep 14.0.4 security remediation despite NFT's `^13.0.0`; no speculative latest-major substitution.                                    | Remove when NFT accepts a fixed version. Dynamic asset tracing covers symlinks, dotfiles and dependency-directory exclusions.               |
+| `katex`                           | Remove: Mermaid 12.3.0 now accepts `^0.18.0`, resolving KaTeX 0.18.10 without a pin.                                                   | Preserve inline/display/error output and diagram math labels on the owner-supported family.                                                 |
+| `lodash-es`                       | Remove: Chevrotain 13.2.0 no longer pins Lodash ES; remaining owners resolve fixed 4.18.1.                                             | Retain Mermaid parsing and Formik integration checks without a global pin.                                                                  |
+| `minimatch`                       | Keep 11.0.8 for compile-cost, retained-cache and literal-escaping fixes, despite older ESLint/filelist ranges.                         | Remove when owners select fixed compatible releases; config matching and filelist expansion/exclusions exercise both API families.          |
+| Router → `path-to-regexp`         | Keep 8.4.2. Although Router accepts `^8.0.0`, removing the override resolves vulnerable 8.2.0.                                         | Require an unforced fixed resolution and clean audit; keep v8 separate from Vercel's v6 replacement.                                        |
+| `sharp`                           | Remove the redundant pin; Blume accepts `^0.35.5` and Astro `^0.35.4`. Locked Sharp/native packages remain unchanged.                  | Frozen install and image/documentation build; do not remove native image functionality.                                                     |
+
+Selector-parser 6.1.6 and 7.1.8 fix the newer
+[quadratic parsing advisory](https://github.com/postcss/postcss-selector-parser/security/advisories/GHSA-67xj-gfww-g738);
+7.2.1 also restores constructor escaping compatibility and fixes its TypeScript declaration
+([release notes](https://github.com/postcss/postcss-selector-parser/releases/tag/7.2.1)).
+This project parses trusted build-time CSS, not remote selectors. Router's unpinned downgrade
+reintroduces [optional-group](https://github.com/pillarjs/path-to-regexp/security/advisories/GHSA-j3q9-mxjg-w52f)
+and [wildcard](https://github.com/pillarjs/path-to-regexp/security/advisories/GHSA-27v5-c462-wpq7) denial-of-service advisories.
+
+CLI-config 0.3.1 bundled Zod 4.1.11: changing its installed dependency never rewrote that embedded code.
+The supported chain from Astro's existing Functions range now selects Functions 3.11.3 → OIDC 4.0.9 →
+CLI-config 0.4.0, whose artifact embeds Zod 4.6.7 and declares `^4.6.6`. This removes the ineffective
+leaf override without overriding an owner's exact pin. The [collection-exhaustion advisory](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5)
+was not reachable through the old default object/scalar config schemas; nevertheless the new artifact fixes the embedded runtime.
+Verification uses fixture config only, never real credentials, token refresh or deployment. New DPoP/affinity APIs are not adopted.
+
+Run the owner compatibility checks with
+`node scripts/run-tests.ts integration scripts/dependency-overrides.integration.test.ts scripts/deepmerge.integration.test.ts`.
+These targeted probes do not certify every third-party feature or platform. Keep frozen installation, security audit,
+registry consumers, form integrations, native compiler and complete documentation/browser gates before delivery.
+
+## Client payload budgets
+
+`@bufbuild/cel` stays at `^0.6.2`. Its RE2 0.6.2 fixes [an infinite loop](https://github.com/bufbuild/cel-es/issues/357)
+when a pattern is compiled on an engine whose ICU ships Unicode 18 data (ICU 79, already in Homebrew Node):
+`\p{L}` or a case-insensitive astral letter never finishes compiling. `@bufbuild/protovalidate` 1.3.0 (and its unreleased main)
+still pin `@bufbuild/cel`/`@bufbuild/re2` to exactly 0.6.1, so a scoped `@bufbuild/protovalidate` override moves its
+copy to 0.6.2. This repository then bundles one fixed CEL/RE2 runtime, and the bundle budgets measure that graph.
+Overrides do not reach registry consumers: until Protovalidate ships its pending bump
+([#224](https://github.com/bufbuild/protovalidate-es/pull/224), [#226](https://github.com/bufbuild/protovalidate-es/pull/226)),
+a consumer installs two copies (Protovalidate's CEL/RE2 share of a minified bundle measures about 50 kB gzip) and Protovalidate's `string.pattern` rules use the unfixed RE2, unless the consumer adds
+the same override. Remove the override, and this note, once a Protovalidate release declares 0.6.2 or later and
+a frozen install resolves a single `@bufbuild/cel` and `@bufbuild/re2`.
+
+Own-code bundle checks remain in place. Fully resolved, no-externals host/default-UI probes additionally bound initial,
+async and total gzip JavaScript: `motion` and `@uiw/react-codemirror` are absent from all chunks (UI transitions use native CSS / Base UI state attributes, and `JSONCodeEditor` loads each CodeMirror package through a dynamic import that keeps only the exports it uses, all in one `Promise.all`, so packages load in parallel and are tree-shaken to the extensions it uses, keeping the former basic-setup history, keymaps, bracket handling, folding and search without the wrapper); `date-fns` is absent from host and initial default-UI loads (AutoForm date normalization uses native `Date` helpers); and `Calendar` (`react-day-picker`), CodeMirror and the copy-toast module remain deferred from initial load. Built-route budgets follow representative routes'
+static, literal-dynamic, inline and island module graphs, counting shared chunks once. Pagefind's runtime/worker and ELK's embedded fallback are accounted for explicitly; unexpected computed import or worker sites fail. These measure compressed artifact graphs,
+not observed network traffic or CSS, font and WASM payloads.
+
 ## Formatting and edit hooks
 
-Biome owns JavaScript, TypeScript, JSON and CSS/SCSS formatting. Oxfmt owns Astro,
-Markdown and YAML; Biome still lints those languages. Ultracite 8.3.1 reenables Biome Markdown formatting after upstream whitespace fixes, but this
-project keeps it off so two formatters do not compete. MDX stays with Blume.
+Biome owns JavaScript, TypeScript, JSON and CSS/SCSS formatting. The formatter skips files with
+parse errors; lint and assist fixes can still run in `biome check --write`. Oxfmt owns Astro,
+Markdown and YAML; Biome still lints those languages. Ultracite
+reenabled Biome Markdown formatting after upstream whitespace fixes, but this repository keeps
+one formatter for those files. MDX stays with Blume.
 `bun run lint:fix` runs both formatters before the read-only lint gate.
 
 Oxfmt's `astro: true` requires the pinned `@astrojs/compiler-rs` development dependency.
@@ -125,10 +206,10 @@ plus a valid edit that formats only its target. Run it with
 ## Rule decisions and coverage
 
 `lint:rules` compares installed Biome, Oxlint, shadcn and React Doctor catalogs with explicit decisions.
-New or removed rules fail until reviewed. Biome has 671 rules globally enabled as errors out of
-844 explicit decisions. The React, Astro, Playwright, TanStack and type-aware presets match
+New or removed rules fail until reviewed. Biome has 695 rules globally enabled as errors out of
+880 explicit decisions. The React, Astro, Playwright, TanStack and type-aware presets match
 this project's dependencies. React Native, Drizzle, Vue and Svelte presets are not installed.
-`.oxlintrc.jsonc` records all 872 Oxlint decisions,
+`.oxlintrc.jsonc` records all 886 Oxlint decisions,
 including nursery rules. Incompatible duplicate conventions retain one owner: Biome owns
 mixed/type-only import placement and lowercase hexadecimal digits.
 `prefer-return-this-type` is not safe for generic builders: an intersection silently erased the
@@ -223,63 +304,132 @@ Biome 2.6.8 improves flow narrowing, conditional types and overload selection. T
 suppression-free and Tailwind lint paths apply without configuration changes; this repository
 has not benchmarked the upstream performance claims. Markdown/YAML formatting remains with Oxfmt.
 
-### Biome 2.6.9 and Ultracite 8.3.1
+### Biome 2.6.9, Oxlint 1.95–1.96 and tsrs 7.1 beta additions (reviewed 2026-12-02)
 
-The published schema adds **28** nursery rule IDs (816 → 844), despite the release announcement's
-27-rule count. All were reviewed: 19 are errors and nine are explicitly off.
+Blume 2.2.7 and React Doctor 0.9.23 were already the latest stable releases. Biome 2.6.9 adds
+28 nursery rules, which Ultracite 8.3.2 leaves off; this review enables 21 of them as errors.
+Most found nothing in the current source and now guard against `delete` on array elements,
+Astro default exports, useless `bind()`, nested ternaries, default values and `Set`
+construction, conflicting Tailwind classes and incomplete TanStack Query keys. Five need
+source changes:
 
-New errors cover array deletion, avoidable canvas conversions, immediate mutation, unnecessary
-binding/defaults/nested ternaries/Set copies, early loop exits, Astro default exports, competing
-Tailwind classes, unsafe Node SQLite interpolation, and TanStack Query key dependencies/mutation
-callback order. Test rules require explicit return flow, exact mock call counts, equality/length
-matchers, and `toStrictEqual()` rather than `toEqual()`. The 329 existing loose-equality assertions
-were migrated without weakening expected values. Indexed object types use `Record`; the three
-public interfaces still use `interface … extends Record` (and `Readonly<Record>`), preserving
-interface extension rather than changing public declarations to type aliases.
+- `noTestGlobals`: 99 Rstest files import `test` from `@rstest/core` instead of relying on the
+  runner's global. Biome's own fix would import from `@jest/globals`, so it is not used.
+- `useExpectToStrictEqual`: 359 `toEqual()` assertions become `toStrictEqual()`, which also
+  checks `undefined` properties, array sparseness and class types.
+- `noExpectToHaveBeenCalledOnce`, `useEarlyContinue` and `useExpectToHaveLength` apply their fixes.
 
-The nine disabled additions have ecosystem or contract reasons:
+Seven additions stay off. The Vue and Biome-plugin rules target code this project does not
+have. `useTopLevelDescribe` would wrap 109 flat test files in `describe` blocks without adding
+isolation. `noTestHooks` only sees Playwright member hooks such as `test.beforeEach`, which the
+end-to-end suites use for shared navigation and page-error collection.
+`useConsistentIndexedObjectStyle` conflicts with the existing mergeable public dictionary
+interfaces, as its Oxlint counterpart does.
 
-- `noVueDuplicateVElseIf` and `noVueNegationElse`: Vue is not used.
-- `useBiomeKindSets` and `useBiomeTopLevelTypes`: these optimize **authored Biome plugins**;
-  Protoform has no Biome JavaScript or GritQL plugin sources/configuration. Enabling these rules
-  would not accelerate this repository's linting. Rust formatter crates are likewise not a dependency
-  of this TypeScript UI project. No plugin or runtime dependency was added just to use a feature.
-- `noJasmineGlobals` and `useDescribeFunctionTitle`: the Jest/Jasmine/Vitest APIs they target
-  are not project test providers.
-- `noTestGlobals`, `noTestHooks`, and `useTopLevelDescribe`: Bun/Rstest globals, Playwright lifecycle
-  hooks and flat tests are intentional runner contracts, not defects.
+Upgrading also tightens existing rules. Ultracite 8.3.1 sets `useImportType` to
+`separatedType`, so 171 files move inline `type` specifiers into separate `import type`
+declarations, matching the Oxlint and ESLint presets. Biome 2.6.9's `noMisusedPromises` reports
+React 19 `ReactNode` labels used directly as conditions; those components now test
+`Boolean(label)`. `noUnnecessaryConditions` removes optional chaining that an earlier guard
+already proved safe, and the chart tooltip value type now admits the `null` it already handled.
 
-Four previously disabled checks are now errors: CSS `useBaseline`, `noMisusedSpread`,
-`useAtomicUpdates`, and `noYamlEmptyMapValues`. Baseline permits only the existing progressive
-`fullscreen` selector and `user-select` property in `theme.css`. An explicit `JSONValue[]` annotation
-preserves array inference inside the JSON renderer's callbacks. Workflows spell out intentional
-null event values without changing their parsed triggers. Neither check needs a waiver.
-Atomic-update exceptions name the revision-guarded QuickJS controller, sequential screenshot
-poller and five server-cleanup tests.
+Oxlint 1.95–1.96 adds 14 rules. `typescript/no-unsafe-class-instance-assignment` needs
+tsrs 7.1.0-beta.tsrs5 or later, which the pinned 7.1.0-beta.tsrs8 satisfies. It and
+`jsdoc/require-template-description` are errors and find nothing. The
+twelve Jest and Vitest padding rules stay off like the existing padding rules: the formatter owns
+blank lines, and the Vitest variants alone report about 2,900 sites.
 
-Biome's Astro scope fixes restore unused-import, undeclared-variable, JSX-key and type-import
-checks; only compiler-provided `Fragment` is declared as an Astro global. The test-wide misplaced
-assertion waiver and catalog import-order/Tailwind-shorthand waivers are removed. React `act()`
-and unnecessary-condition exceptions were retested against the actual installed dependency graph
-and narrowed to files that still reproduce false positives; defensive runtime behavior is preserved.
-The formatter now refuses to rewrite syntax-error files (`formatWithErrors: false`).
+React Doctor overrides were re-derived from a run with every override removed. Fifty-five
+file and rule pairs no longer matched any finding, mostly Motion-era exemptions (`use-lazy-motion`,
+`prefer-motion-transform-property`, `no-layout-property-animation`), plus blanket
+`no-barrel-import` and `no-multi-comp` component globs. They are removed; 15 entries remain.
+`docs:blume:audit` no longer skips `url_style`, which reports nothing.
 
-Ultracite's new separated-type-import preset option would rewrite existing mixed imports.
-An explicit `useImportType.options.style: "auto"` retains the established convention without
-weakening type-import checks, and a real CLI regression protects this choice. Oxfmt remains the
-single Astro/Markdown/YAML formatter; the six applicable Biome presets remain extended.
-Ultracite 8.3's optional Landmines preset was reviewed but not added: it requires another
-JavaScript-plugin dependency, rejects this repo's Playwright `.spec.ts`/`__tests__` conventions,
-and prohibits explicit implementation return types and deliberate test doubles. Those are not
-compatible blanket policies for this source-copy UI library. Existing promise, assertion,
-suppression, compiler and test-quality checks remain enforced.
-The 2.6.9 GritQL performance improvements apply inside the upgraded tool, but this repository
-has no GritQL plugins and has not measured an end-to-end speedup.
+### Biome 2.6.10 additions (reviewed 2026-12-04)
 
-The release-hardening tests run the installed Biome binary against invalid/valid rule fixtures,
-including the restored Astro, misplaced-assertion and CSS Baseline checks. Existing catalog,
-exception, suppression and actual-file-discovery gates remain active; no preexisting error-level
-rule was downgraded and no preexisting exception was broadened.
+Biome 2.6.10 adds 36 nursery rules, which Ultracite 8.3.2 leaves off; this review enables 21 of
+them as errors. Fourteen find nothing in the current source and now guard against AMD modules,
+bracket access on `Map` and `Set`, duplicate and mutable exports, negated equality comparisons,
+outer-scope references in isolated functions, deprecated Sass color functions, `export *` from
+modules without named exports, TanStack Query results used as hook dependencies, query options
+built without `queryOptions()`, and index-existence, negative-index and `Set` method idioms.
+`useConsistentBooleanProps` uses its `implicit` mode, which matches React Doctor's shorthand
+`true` props.
+
+Seven need source changes:
+
+- `noTailwindLegacyImportant`: 31 classes in 18 registry files move the important modifier to
+  Tailwind 4's suffix form, so `!border-input` becomes `border-input!`. Tailwind compiles both
+  forms to the same declarations and variant selectors; only the class name changes.
+- `useElseIf`: 24 adjacent comparisons of the same value use `else if`; 19 are in tests. They were
+  edited by hand: in 2.6.10, the rule's unsafe fix duplicated and dropped branches when it rewrote
+  several neighboring `if` statements in one pass, so do not apply it with `--unsafe`.
+- `noBreakInNestedLoop`: the bookstore demo's update-mask loop and the Protovalidate violation
+  path move their `switch` statements into helper functions.
+- `noDuplicateIfBranches`: the protoc plugin's message-field walk merges three identical branches.
+- `useCustomErrorDefinition`: `ProtoOperationError` and the CEL cost-limit error accept optional
+  `ErrorOptions` and pass them to `super()`, so callers can attach a `cause`.
+- `noArrayReduce`: the CEL expression-id maximum uses a loop. The promise chains that start test
+  servers and install version-matrix consumers one at a time keep `reduce()`, because
+  `noAwaitInLoops` rejects the loop form. Those two scripts are the only exemption, listed in
+  `scripts/lint-exceptions.ts`.
+- `useConsistentDefaultExportStyle`: two demo components declare their default export inline.
+
+Fifteen additions stay off. `noMixedReturns` conflicts with `noUselessUndefined`: without a
+return type, the `return undefined` it asks for is rejected, and most of its 110 reports are
+React cleanup callbacks that return early with `return;`. The eleven Convex and three Vue rules
+target code this project does not have.
+
+Upgrading also changes existing rules. `useTailwindSortedClasses` reorders seven class strings
+(safe fix). `useStrictBooleanExpressions` reports a nullable lookup in
+`scripts/check-core-boundaries.ts`, which now reads each file name with its contents.
+`useAwaitThenable` no longer infers the consumer version-matrix `.then()` chain as a Promise, so
+it uses the same `async` reducer as the test-server chain.
+
+On this repository, `biome check .` averaged 20.7 s on 2.6.10 and 25.9 s on 2.6.9 with the same
+configuration, about 20% faster. Each figure is five warm runs on a shared machine (18.7–23.4 s and
+24.7–27.5 s). With the 21 new error rules it averaged 19.7 s.
+
+### Strictness follow-up (reviewed 2026-12-06)
+
+The current npm stable tags are Biome 2.6.10, Ultracite 8.3.2, Blume 2.2.7 and React Doctor
+0.9.23; all four are already pinned. This follow-up adds enforcement rather than changing
+dependency versions or switching presets.
+
+- `noMisusedSpread` and `noYamlEmptyMapValues` run without waivers. A checked `JSONValue[]` annotation
+  preserves callback inference; explicit YAML nulls leave the parsed workflows unchanged.
+- `useConsistentIndexedObjectStyle` requires `Record` for plain dictionaries. Public declarations
+  remain interfaces extending `Record`, preserving augmentation, readonly dependency values and
+  string/number keys rather than adopting breaking type aliases.
+- `useAtomicUpdates` detects stale writes across suspension points. Server fixtures release their
+  cleanup handle before awaiting it. Only the revision-protected QuickJS controller and sequential
+  screenshot poller remain exempt.
+- `useBaseline` checks CSS compatibility. Only `theme.css` allows its existing `fullscreen` selector
+  and `user-select` property as progressive enhancements.
+
+Callback nesting is capped at five (Ultracite's preset allows ten), and the secret entropy
+threshold is 65, the tighter setting that catches the synthetic regression fixture without
+new diagnostics on the authored tree. `useElseIf` remains an error, but its unsafe fixer is
+disabled: it can duplicate or drop neighboring branches in Biome 2.6.10. Ultracite's
+`useUnicodeRegex` diagnostic remains active with its behavior-changing flag fix marked unsafe.
+
+Astro regains import, variable and iterable-key checks. Only the bookstore template retains the
+unknown-attribute waiver for valid HTML `class` attributes inside template expressions. Test files
+now inherit the misplaced-assertion check. Tailwind shorthand and catalog import-order waivers
+are removed, along with stale waivers in the CEL runtime, multi-select and React error boundary.
+`useAwaitThenable` and `noUnnecessaryConditions` remain waived only where the current analyzer
+still reports valid code.
+
+[Oxfmt 0.81.0](https://github.com/oxc-project/oxc/releases/tag/oxfmt_v0.81.0) preserves explicit
+YAML block-scalar indentation during reformatting. The prior version could change the parsed
+value; a CLI regression exercises the difference. No formatting ownership changed.
+
+`docs:blume:validate:gate` makes the [Blume source validator](https://useblume.dev/docs/cli/validate)
+fail on unexpected warnings in both local gates and docs CI. The one intentional loopback server
+warning for `./openapi.yaml` at `http://127.0.0.1:55012` remains visible; duplicate or different
+warnings fail. Use `docs:blume:validate` with flags such as `--strict` or `--external` to run the
+upstream CLI directly. The offline audit already runs every applicable check, and React Doctor
+keeps its existing full warning-blocking scan.
 
 ### Release hardening
 
@@ -337,13 +487,6 @@ These checks prevent accidental bypasses, not malicious edits to the gates thems
 required CI checks and review policy changes at the repository-hosting layer.
 
 ## Upstream evidence
-
-- [Biome 2.6.9 changelog](https://biomejs.dev/internals/changelog/version/2-6-9/)
-- [Ultracite 8.3.1 release notes](https://github.com/haydenbleasel/ultracite/releases/tag/ultracite%408.3.1)
-- [Ultracite 8.3.0 release notes](https://github.com/haydenbleasel/ultracite/releases/tag/ultracite%408.3.0)
-- [Biome plugin kind sets](https://biomejs.dev/linter/rules/use-biome-kind-sets/javascript/)
-- [Biome plugin top-level types](https://biomejs.dev/linter/rules/use-biome-top-level-types/javascript/)
-- [Biome CSS Baseline options](https://biomejs.dev/linter/rules/use-baseline/css/)
 
 - [Biome 2.6.8 release notes](https://github.com/biomejs/biome/releases/tag/%40biomejs%2Fbiome%402.6.8)
 - [Biome 2.6.7 release notes](https://github.com/biomejs/biome/releases/tag/%40biomejs%2Fbiome%402.6.7)

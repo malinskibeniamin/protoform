@@ -4,7 +4,8 @@ import { expect, rs, test } from '@rstest/core';
 import { createLocalStorage, createPreference } from '@ui-sdk/core';
 import { useState } from 'react';
 import type { ComboboxOption } from '@/components/ui/combobox';
-import { AsyncOptionCombobox, type AsyncOptionComboboxProps } from '@/components/ui/sdk/async-option-combobox';
+import type { AsyncOptionComboboxProps } from '@/components/ui/sdk/async-option-combobox';
+import { AsyncOptionCombobox } from '@/components/ui/sdk/async-option-combobox';
 import { PreferenceSelect } from '@/components/ui/sdk/preferences';
 
 function AsyncExample({ load }: { load: AsyncOptionComboboxProps['load'] }) {

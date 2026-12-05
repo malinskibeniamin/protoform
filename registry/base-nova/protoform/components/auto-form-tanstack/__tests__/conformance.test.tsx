@@ -1,5 +1,5 @@
 import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
-import { describe, expect, rs } from '@rstest/core';
+import { describe, expect, rs, test } from '@rstest/core';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -10,7 +10,8 @@ import {
 } from '@/registry/base-nova/protoform/lib/protobuf-provider/gen/auto-form-example_pb';
 
 import type { SchemaProvider } from '../../auto-form/core-types';
-import { AutoForm, type AutoFormSubmitContext, type TanStackAutoFormApi } from '..';
+import type { AutoFormSubmitContext, TanStackAutoFormApi } from '..';
+import { AutoForm } from '..';
 
 describe('tanStack AutoForm conformance', () => {
   test('keeps the native form API while rendering and submitting provider output', async () => {

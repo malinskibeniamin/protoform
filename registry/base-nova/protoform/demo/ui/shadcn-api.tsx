@@ -45,7 +45,7 @@ const numericItems = [
   { label: 'Three', value: 3 },
 ];
 
-function ShadcnApiExample() {
+export default function ShadcnApiExample() {
   const cancelApiChangesId = useId();
 
   const [fruit, setFruit] = useState<string | null>(null);
@@ -265,5 +265,3 @@ function ShadcnApiExample() {
     </div>
   );
 }
-
-export default ShadcnApiExample;

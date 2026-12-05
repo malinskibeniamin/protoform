@@ -1,11 +1,5 @@
-import {
-  create,
-  type DescField,
-  type DescMethodUnary,
-  type Message,
-  type MessageInitShape,
-  type MessageShape,
-} from '@bufbuild/protobuf';
+import type { DescField, DescMethodUnary, Message, MessageInitShape, MessageShape } from '@bufbuild/protobuf';
+import { create } from '@bufbuild/protobuf';
 import type { FieldMask } from '@bufbuild/protobuf/wkt';
 
 import { getProtoMethodWorkflow } from './method-workflow.js';

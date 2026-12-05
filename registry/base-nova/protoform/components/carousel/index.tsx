@@ -1,7 +1,8 @@
 'use client';
 
 import { useRender } from '@base-ui/react/use-render';
-import useEmblaCarousel, { type UseEmblaCarouselType } from 'embla-carousel-react';
+import type { UseEmblaCarouselType } from 'embla-carousel-react';
+import useEmblaCarousel from 'embla-carousel-react';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import React from 'react';
 import { Button } from '@/components/ui/button';

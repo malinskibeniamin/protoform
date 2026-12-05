@@ -21,11 +21,11 @@ function sourceFileMessages(message: DescMessage): DescMessage[] {
       visit(nested);
     }
     for (const field of current.fields) {
-      if (field.fieldKind === 'message') {
-        visit(field.message);
-      } else if (field.fieldKind === 'list' && field.listKind === 'message') {
-        visit(field.message);
-      } else if (field.fieldKind === 'map' && field.mapKind === 'message') {
+      if (
+        field.fieldKind === 'message' ||
+        (field.fieldKind === 'list' && field.listKind === 'message') ||
+        (field.fieldKind === 'map' && field.mapKind === 'message')
+      ) {
         visit(field.message);
       }
     }

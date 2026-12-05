@@ -8,7 +8,8 @@ import {
   isProtoProvider,
 } from '@/registry/base-nova/protoform/lib/protobuf-provider/provider';
 import { ReactHookFormEngine } from './adapters/react-hook-form';
-import { type AutoFormSubmissionProps, ReactHookFormSubmission } from './adapters/react-hook-form-submission';
+import type { AutoFormSubmissionProps } from './adapters/react-hook-form-submission';
+import { ReactHookFormSubmission } from './adapters/react-hook-form-submission';
 import { AutoFormCore } from './auto-form-core';
 import { protoConversionOptionsFromFieldConfig } from './schema';
 import type { AutoFormValidationMode, AutoFormProps as BaseAutoFormProps } from './types';

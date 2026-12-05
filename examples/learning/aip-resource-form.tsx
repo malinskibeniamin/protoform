@@ -5,8 +5,8 @@ import { useState } from 'react';
 
 import { Alert, AlertDescription } from '@/registry/base-nova/protoform/components/alert';
 import { AutoForm } from '@/registry/base-nova/protoform/components/auto-form';
-
-import { type MaskableProfile, MaskableProfileSchema } from '../gen/protoform/examples/v1/forms_pb.js';
+import type { MaskableProfile } from '../gen/protoform/examples/v1/forms_pb.js';
+import { MaskableProfileSchema } from '../gen/protoform/examples/v1/forms_pb.js';
 
 const profile = create(MaskableProfileSchema, {
   displayName: 'Ada Lovelace',

@@ -1,5 +1,5 @@
 import { create, fromBinary, toBinary, toJson } from '@bufbuild/protobuf';
-import { describe, expect, rs } from '@rstest/core';
+import { describe, expect, rs, test } from '@rstest/core';
 import { renderHook, waitFor } from '@testing-library/react';
 import { act } from 'react';
 
@@ -438,8 +438,7 @@ describe('unknown oneof edit sources', () => {
       await act(async () => {
         if (baseline === 'reset') {
           result.current.reset(source);
-        }
-        if (baseline === 'reset callback') {
+        } else if (baseline === 'reset callback') {
           result.current.reset((values) => ({ ...values, username: 'reset_user' }));
         }
         result.current.setOneofValue('preferredContact', 'preferredEmail', 'forms@example.com', {

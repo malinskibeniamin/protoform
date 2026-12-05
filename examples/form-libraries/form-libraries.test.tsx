@@ -1,4 +1,4 @@
-import { afterEach, describe, expect } from '@rstest/core';
+import { afterEach, describe, expect, test } from '@rstest/core';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -12,8 +12,9 @@ const emailPattern = /email/iu;
 let closeServer: (() => Promise<void>) | undefined;
 
 afterEach(async () => {
-  await closeServer?.();
+  const close = closeServer;
   closeServer = undefined;
+  await close?.();
 });
 
 async function startServer() {

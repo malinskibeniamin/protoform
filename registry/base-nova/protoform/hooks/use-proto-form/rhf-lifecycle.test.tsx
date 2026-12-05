@@ -1,6 +1,6 @@
 import { create, createFileRegistry } from '@bufbuild/protobuf';
 import { FieldDescriptorProto_Type, FileDescriptorProtoSchema } from '@bufbuild/protobuf/wkt';
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 import { renderHook } from '@testing-library/react';
 import { act } from 'react';
 import { useFieldArray } from 'react-hook-form';

@@ -1,4 +1,4 @@
-import { expect, rs } from '@rstest/core';
+import { expect, rs, test } from '@rstest/core';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 

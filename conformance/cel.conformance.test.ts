@@ -1,6 +1,6 @@
 import { create } from '@bufbuild/protobuf';
 import { createValidator } from '@bufbuild/protovalidate';
-import { describe, expect } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 
 import { createProtoFormSchema, ProtoProvider } from '../registry/base-nova/protoform/lib/protobuf-provider/index.js';
 import { CelRuleMatrixSchema } from './gen/protoform/conformance/v1/conformance_pb.js';

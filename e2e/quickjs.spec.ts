@@ -1,4 +1,5 @@
-import { beforeEach, expect, type PlaywrightFixture, test } from '@rstest/playwright';
+import type { PlaywrightFixture } from '@rstest/playwright';
+import { beforeEach, expect, test } from '@rstest/playwright';
 
 beforeEach<PlaywrightFixture>(async ({ page }) => {
   await page.goto('/e2e/fixtures/quickjs.html');

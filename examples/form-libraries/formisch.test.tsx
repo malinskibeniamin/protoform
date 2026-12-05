@@ -1,13 +1,13 @@
 import { BadRequestSchema } from '@buf/googleapis_googleapis.bufbuild_es/google/rpc/error_details_pb.js';
 import { Code, ConnectError } from '@connectrpc/connect';
 import { Field, Form, getInput } from '@formisch/react';
-import { expect, rs } from '@rstest/core';
+import { expect, rs, test } from '@rstest/core';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { object, pipe, string, trim } from 'valibot';
+import type { EmailContract } from '../../conformance/gen/protoform/conformance/v1/conformance_pb';
 import {
   CollectionMatrixSchema,
-  type EmailContract,
   EmailContractSchema,
 } from '../../conformance/gen/protoform/conformance/v1/conformance_pb';
 import { AutoForm } from '../../registry/base-nova/protoform/components/auto-form-formisch';

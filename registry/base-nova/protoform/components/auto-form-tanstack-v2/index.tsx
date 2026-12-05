@@ -1,10 +1,7 @@
 'use client';
 
-import {
-  type TanStackFormV2Options,
-  type TanStackV2AutoFormApi,
-  TanStackV2Engine,
-} from '../auto-form/adapters/tanstack-v2';
+import type { TanStackFormV2Options, TanStackV2AutoFormApi } from '../auto-form/adapters/tanstack-v2';
+import { TanStackV2Engine } from '../auto-form/adapters/tanstack-v2';
 import { AutoFormCore } from '../auto-form/auto-form-core';
 import { shadcnUIComponents } from '../auto-form/shadcn-ui-components';
 import type { AutoFormProps as BaseAutoFormProps } from '../auto-form/types';

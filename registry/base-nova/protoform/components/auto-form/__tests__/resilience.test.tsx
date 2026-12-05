@@ -1,7 +1,8 @@
-import { describe, expect, rs } from '@rstest/core';
+import { describe, expect, rs, test } from '@rstest/core';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { AutoForm, type AutoFormSubmitContext } from '..';
+import type { AutoFormSubmitContext } from '..';
+import { AutoForm } from '..';
 import type { SchemaProvider } from '../core-types';
 import { createMockProvider } from './test-utils';
 
