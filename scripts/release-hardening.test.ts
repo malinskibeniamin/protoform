@@ -15,6 +15,87 @@ function copyBiomeConfiguration(directory: string): void {
   symlinkSync(resolve('node_modules'), join(directory, 'node_modules'), 'dir');
 }
 
+function lintBiomeProbe(source: string, rule: string, extraArgs: string[] = []) {
+  const directory = mkdtempSync(join(tmpdir(), 'protoform-biome-policy-'));
+  const fixture = join(directory, 'probe.ts');
+  try {
+    copyBiomeConfiguration(directory);
+    writeFileSync(fixture, source);
+    const result = spawnSync(
+      resolve('node_modules/.bin/biome'),
+      [
+        'lint',
+        fixture,
+        '--config-path',
+        directory,
+        '--vcs-enabled=false',
+        '--colors=off',
+        `--only=${rule}`,
+        ...extraArgs,
+      ],
+      { encoding: 'utf8', timeout: 10_000 }
+    );
+    return { result, source: readFileSync(fixture, 'utf8') };
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+test('refuses to format a file with syntax errors', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'protoform-biome-format-errors-'));
+  const fixture = join(directory, 'probe.ts');
+  const source = 'export const  label= "draft"\nexport const incomplete = ;\n';
+  try {
+    copyBiomeConfiguration(directory);
+    writeFileSync(fixture, source);
+    const result = spawnSync(
+      resolve('node_modules/.bin/biome'),
+      ['format', '--write', fixture, '--config-path', directory, '--vcs-enabled=false', '--colors=off'],
+      { encoding: 'utf8', timeout: 10_000 }
+    );
+    expect(result.error).toBeUndefined();
+    expect(result.stderr).toContain('parse');
+    expect(result.status).toBe(1);
+    expect(readFileSync(fixture, 'utf8')).toBe(source);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}, 25_000);
+
+test('reports adjacent branches without letting the unsafe useElseIf fixer duplicate them', () => {
+  const source =
+    "export function pick(value: string) { if (value === 'a') { console.log('A'); } if (value === 'b') { console.log('B'); } if (value === 'c') { console.log('C'); } }\n";
+  const { result, source: output } = lintBiomeProbe(source, 'nursery/useElseIf', ['--write', '--unsafe']);
+  expect(result.error).toBeUndefined();
+  expect(result.stdout + result.stderr).toContain('lint/nursery/useElseIf');
+  expect(result.status).toBe(1);
+  expect(output).toBe(source);
+});
+
+test('preserves the explicit indentation of YAML block-scalar content', () => {
+  const result = spawnSync(resolve('node_modules/.bin/oxfmt'), ['--stdin-filepath=workflow-probe.yml'], {
+    input: 'config:\n    payload: |2\n      literal\n      second\n',
+    encoding: 'utf8',
+    timeout: 10_000,
+  });
+  expect(result.error).toBeUndefined();
+  expect(result.status, result.stderr).toBe(0);
+  expect(result.stdout).toBe('config:\n  payload: |2\n    literal\n    second\n');
+});
+
+test('limits callbacks to five levels even when the preset allows more', () => {
+  const lint = (depth: number) =>
+    lintBiomeProbe(
+      `declare function run(callback: () => void): void; ${'run(() => '.repeat(depth)}{}${')'.repeat(depth)};\n`,
+      'complexity/noExcessiveNestedCallbacks'
+    ).result;
+  const rejected = lint(6);
+  expect(rejected.error).toBeUndefined();
+  expect(rejected.stdout + rejected.stderr).toContain('lint/complexity/noExcessiveNestedCallbacks');
+  expect(rejected.status).toBe(1);
+  expect(lint(5).status).toBe(0);
+});
+
 test('enforces explicit-any safety in inherited test-file scopes', () => {
   const directory = mkdtempSync(join(tmpdir(), 'protoform-release-test-types-'));
   const fixture = join(directory, '.tmp/release-test-types-probe/probe.test.ts');
@@ -165,6 +246,63 @@ export function safeNarrow(value: unknown) {
 }, 65_000);
 
 test.each([
+  {
+    path: 'scripts/biome-strictness-probe.ts',
+    group: 'security',
+    rule: 'noSecrets',
+    invalid: `export const sample = '${['example', '9pXTnHo', 'TxYuHvRr', 'NyL2qE'].join('')}';`,
+    valid: "export const sample = 'example-secret-placeholder';",
+  },
+  {
+    path: 'scripts/biome-strictness-probe.ts',
+    group: 'nursery',
+    rule: 'useAtomicUpdates',
+    invalid: 'let total = 0; export async function add(load: () => Promise<number>) { total += await load(); }',
+    valid:
+      'let total = 0; export async function add(load: () => Promise<number>) { const amount = await load(); total += amount; }',
+  },
+  {
+    path: 'scripts/biome-strictness-probe.ts',
+    group: 'nursery',
+    rule: 'useConsistentIndexedObjectStyle',
+    invalid: 'export interface Values { [key: string]: unknown; }',
+    valid: 'export interface Values extends Record<string, unknown> {}',
+  },
+  {
+    path: 'scripts/biome-strictness-probe.ts',
+    group: 'nursery',
+    rule: 'noMisusedSpread',
+    invalid: 'declare function load(): Promise<{ enabled: boolean }>; export const value = { ...load() };',
+    valid: 'declare function load(): Promise<{ enabled: boolean }>; export const value = { ...await load() };',
+  },
+  {
+    path: '.github/workflows/biome-strictness-probe.yml',
+    group: 'nursery',
+    rule: 'noYamlEmptyMapValues',
+    invalid: 'on:\n  pull_request:\n',
+    valid: 'on:\n  pull_request: null\n',
+  },
+  {
+    path: 'components/docs/biome-strictness-probe.astro',
+    group: 'correctness',
+    rule: 'noUnusedImports',
+    invalid: "---\nimport Widget from './widget';\n---\n<div />",
+    valid: "---\nimport Widget from './widget';\n---\n<Widget />",
+  },
+  {
+    path: 'scripts/biome-strictness-probe.test.ts',
+    group: 'suspicious',
+    rule: 'noMisplacedAssertion',
+    invalid: "import { expect } from 'bun:test'; expect(1).toBe(1);",
+    valid: "import { expect, test } from 'bun:test'; test('value', () => { expect(1).toBe(1); });",
+  },
+  {
+    path: 'components/biome-strictness-probe.css',
+    group: 'suspicious',
+    rule: 'useBaseline',
+    invalid: '.example { view-transition-name: example; }',
+    valid: '.example { color: red; }',
+  },
   {
     path: 'scripts/biome-hardening-probe.ts',
     group: 'complexity',

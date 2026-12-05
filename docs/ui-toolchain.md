@@ -3,7 +3,7 @@
 Run `bun run lint:fix` and `bun run type:check` before submitting changes. CI also runs component,
 conformance, browser, registry-consumer and documentation tests.
 
-## Reviewed versions (updated 2026-12-04)
+## Reviewed versions (updated 2026-12-06)
 
 | Tool         | Version          | Responsibility                                      |
 | ------------ | ---------------- | --------------------------------------------------- |
@@ -13,7 +13,7 @@ conformance, browser, registry-consumer and documentation tests.
 | Biome        | 2.6.10           | General linting and source formatting               |
 | Oxlint       | 1.96.0           | Additional syntax, import, promise and test checks  |
 | tsrs         | 7.1.0-beta.tsrs8 | Strict source/test checks; type-aware Oxlint runner |
-| Oxfmt        | 0.79.0           | Astro/Markdown/YAML formatting                      |
+| Oxfmt        | 0.81.0           | Astro/Markdown/YAML formatting                      |
 | React Doctor | 0.9.23           | Full warning-blocking component/design audit        |
 | React Scan   | 0.5.7            | Interactive profiling: `bun run scan:react`         |
 
@@ -186,9 +186,11 @@ not observed network traffic or CSS, font and WASM payloads.
 
 ## Formatting and edit hooks
 
-Biome owns JavaScript, TypeScript, JSON and CSS/SCSS formatting. Oxfmt owns Astro,
-Markdown and YAML; Biome still lints those languages. Markdown formatting stays off in
-Biome because its upstream whitespace bug can change rendered text. MDX stays with Blume.
+Biome owns JavaScript, TypeScript, JSON and CSS/SCSS formatting. The formatter skips files with
+parse errors; lint and assist fixes can still run in `biome check --write`. Oxfmt owns Astro,
+Markdown and YAML; Biome still lints those languages. Ultracite
+reenabled Biome Markdown formatting after upstream whitespace fixes, but this repository keeps
+one formatter for those files. MDX stays with Blume.
 `bun run lint:fix` runs both formatters before the read-only lint gate.
 
 Oxfmt's `astro: true` requires the pinned `@astrojs/compiler-rs` development dependency.
@@ -204,8 +206,8 @@ plus a valid edit that formats only its target. Run it with
 ## Rule decisions and coverage
 
 `lint:rules` compares installed Biome, Oxlint, shadcn and React Doctor catalogs with explicit decisions.
-New or removed rules fail until reviewed. Biome has 669 rules globally enabled as errors out of
-844 explicit decisions. The React, Astro, Playwright, TanStack and type-aware presets match
+New or removed rules fail until reviewed. Biome has 695 rules globally enabled as errors out of
+880 explicit decisions. The React, Astro, Playwright, TanStack and type-aware presets match
 this project's dependencies. React Native, Drizzle, Vue and Svelte presets are not installed.
 `.oxlintrc.jsonc` records all 886 Oxlint decisions,
 including nursery rules. Incompatible duplicate conventions retain one owner: Biome owns
@@ -387,6 +389,47 @@ it uses the same `async` reducer as the test-server chain.
 On this repository, `biome check .` averaged 20.7 s on 2.6.10 and 25.9 s on 2.6.9 with the same
 configuration, about 20% faster. Each figure is five warm runs on a shared machine (18.7–23.4 s and
 24.7–27.5 s). With the 21 new error rules it averaged 19.7 s.
+
+### Strictness follow-up (reviewed 2026-12-06)
+
+The current npm stable tags are Biome 2.6.10, Ultracite 8.3.2, Blume 2.2.7 and React Doctor
+0.9.23; all four are already pinned. This follow-up adds enforcement rather than changing
+dependency versions or switching presets.
+
+- `noMisusedSpread` and `noYamlEmptyMapValues` run without waivers. A checked `JSONValue[]` annotation
+  preserves callback inference; explicit YAML nulls leave the parsed workflows unchanged.
+- `useConsistentIndexedObjectStyle` requires `Record` for plain dictionaries. Public declarations
+  remain interfaces extending `Record`, preserving augmentation, readonly dependency values and
+  string/number keys rather than adopting breaking type aliases.
+- `useAtomicUpdates` detects stale writes across suspension points. Server fixtures release their
+  cleanup handle before awaiting it. Only the revision-protected QuickJS controller and sequential
+  screenshot poller remain exempt.
+- `useBaseline` checks CSS compatibility. Only `theme.css` allows its existing `fullscreen` selector
+  and `user-select` property as progressive enhancements.
+
+Callback nesting is capped at five (Ultracite's preset allows ten), and the secret entropy
+threshold is 65, the tighter setting that catches the synthetic regression fixture without
+new diagnostics on the authored tree. `useElseIf` remains an error, but its unsafe fixer is
+disabled: it can duplicate or drop neighboring branches in Biome 2.6.10. Ultracite's
+`useUnicodeRegex` diagnostic remains active with its behavior-changing flag fix marked unsafe.
+
+Astro regains import, variable and iterable-key checks. Only the bookstore template retains the
+unknown-attribute waiver for valid HTML `class` attributes inside template expressions. Test files
+now inherit the misplaced-assertion check. Tailwind shorthand and catalog import-order waivers
+are removed, along with stale waivers in the CEL runtime, multi-select and React error boundary.
+`useAwaitThenable` and `noUnnecessaryConditions` remain waived only where the current analyzer
+still reports valid code.
+
+[Oxfmt 0.81.0](https://github.com/oxc-project/oxc/releases/tag/oxfmt_v0.81.0) preserves explicit
+YAML block-scalar indentation during reformatting. The prior version could change the parsed
+value; a CLI regression exercises the difference. No formatting ownership changed.
+
+`docs:blume:validate:gate` makes the [Blume source validator](https://useblume.dev/docs/cli/validate)
+fail on unexpected warnings in both local gates and docs CI. The one intentional loopback server
+warning for `./openapi.yaml` at `http://127.0.0.1:55012` remains visible; duplicate or different
+warnings fail. Use `docs:blume:validate` with flags such as `--strict` or `--external` to run the
+upstream CLI directly. The offline audit already runs every applicable check, and React Doctor
+keeps its existing full warning-blocking scan.
 
 ### Release hardening
 

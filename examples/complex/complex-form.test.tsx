@@ -14,8 +14,9 @@ const approvalTicketPattern = /approval ticket/iu;
 let closeServer: (() => Promise<void>) | undefined;
 
 afterEach(async () => {
-  await closeServer?.();
+  const close = closeServer;
   closeServer = undefined;
+  await close?.();
 });
 
 describe('complex form example', () => {
