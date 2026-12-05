@@ -13,14 +13,12 @@ export default defineConfig({
     'examples/form-libraries/form-libraries.test.tsx',
   ],
   output: {
-    externals: [/^zod(?:\/|$)/u],
+    bundleDependencies: true,
+    externals: ['@miaskiewicz/turbo-dom/install', /^zod(?:\/|$)/u],
   },
   plugins: [pluginReact()],
   setupFiles: ['./rstest.setup.ts'],
-  testEnvironment: {
-    name: 'happy-dom',
-    options: { settings: { disableCSSFileLoading: true, disableIframePageLoading: true } },
-  },
+  testEnvironment: 'node',
   tools: {
     swc: {
       jsc: {
