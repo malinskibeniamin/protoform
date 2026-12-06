@@ -62,6 +62,81 @@ test('refuses to format a file with syntax errors', () => {
   }
 }, 25_000);
 
+test.each(['.js', '.mjs', '.cjs'])(
+  'rejects JSX in %s but accepts it in .jsx',
+  (extension) => {
+    const directory = mkdtempSync(join(tmpdir(), 'protoform-biome-jsx-extension-'));
+    const source = 'const Example = () => <div />;\n';
+    const format = (suffix: string) => {
+      const fixture = join(directory, `probe${suffix}`);
+      writeFileSync(fixture, source);
+      return spawnSync(
+        resolve('node_modules/.bin/biome'),
+        ['format', fixture, '--config-path', directory, '--vcs-enabled=false', '--colors=off'],
+        { encoding: 'utf8', timeout: 10_000 }
+      );
+    };
+    try {
+      copyBiomeConfiguration(directory);
+      const invalid = format(extension);
+      expect(invalid.error).toBeUndefined();
+      expect(invalid.stderr).toContain('parse');
+      expect(invalid.status).toBe(1);
+      const valid = format('.jsx');
+      expect(valid.error).toBeUndefined();
+      expect(valid.status, valid.stdout + valid.stderr).toBe(0);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  },
+  25_000
+);
+
+test('keeps malformed source untouched in lint:fix without letting it pass the final check', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'protoform-lint-fix-errors-'));
+  const fixture = join(directory, 'probe.ts');
+  const source = "import type { Z } from './z';\nimport type { A } from './a';\nexport const broken: A | Z = ;\n";
+  try {
+    copyBiomeConfiguration(directory);
+    const { scripts } = z
+      .object({ scripts: z.object({ 'lint:fix': z.string() }) })
+      .parse(JSON.parse(readFileSync('package.json', 'utf8')));
+    writeFileSync(
+      join(directory, 'package.json'),
+      JSON.stringify({
+        engines: { node: '>=26' },
+        scripts: {
+          ...scripts,
+          lint: 'biome check . --vcs-enabled=false --colors=off --error-on-warnings',
+          'lint:no-suppressions': 'true',
+        },
+      })
+    );
+    const oxlintConfigLeavingProbeToBiome = { ignorePatterns: ['probe.ts'] };
+    writeFileSync(join(directory, '.oxlintrc.jsonc'), JSON.stringify(oxlintConfigLeavingProbeToBiome));
+    writeFileSync(join(directory, '.gitignore'), '/node_modules/\n');
+    writeFileSync(join(directory, '.oxfmtrc.json'), readFileSync('.oxfmtrc.json', 'utf8'));
+    writeFileSync(join(directory, 'fixture.yml'), 'name: Example\n');
+    writeFileSync(join(directory, 'healthy.ts'), 'export const healthy=true;\n');
+    writeFileSync(fixture, source);
+    const init = spawnSync('git', ['init', '--quiet'], { cwd: directory, encoding: 'utf8' });
+    expect(init.status, init.stderr).toBe(0);
+    const result = spawnSync(process.execPath, ['run', 'lint:fix'], {
+      cwd: directory,
+      encoding: 'utf8',
+      timeout: 15_000,
+    });
+    expect(result.error).toBeUndefined();
+    expect(result.stderr).toMatch(/probe\.ts:\d+:\d+ parse/u);
+    expect(result.status).toBe(1);
+    expect(readFileSync(fixture, 'utf8')).toBe(source);
+    expect(readFileSync(join(directory, 'healthy.ts'), 'utf8')).toBe('export const healthy = true;\n');
+    expect(result.stderr).toContain('$ biome check . --vcs-enabled=false --colors=off --error-on-warnings');
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}, 25_000);
+
 test('reports adjacent branches without letting the unsafe useElseIf fixer duplicate them', () => {
   const source =
     "export function pick(value: string) { if (value === 'a') { console.log('A'); } if (value === 'b') { console.log('B'); } if (value === 'c') { console.log('C'); } }\n";

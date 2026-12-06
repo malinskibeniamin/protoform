@@ -186,12 +186,14 @@ not observed network traffic or CSS, font and WASM payloads.
 
 ## Formatting and edit hooks
 
-Biome owns JavaScript, TypeScript, JSON and CSS/SCSS formatting. The formatter skips files with
-parse errors; lint and assist fixes can still run in `biome check --write`. Oxfmt owns Astro,
-Markdown and YAML; Biome still lints those languages. Ultracite
+Biome owns JavaScript, TypeScript, JSON and CSS/SCSS formatting. JavaScript files that contain JSX
+must use `.jsx` instead of `.js`, `.mjs` or `.cjs`. Oxfmt owns Astro, Markdown and YAML; Biome still
+lints those languages. Ultracite
 reenabled Biome Markdown formatting after upstream whitespace fixes, but this repository keeps
 one formatter for those files. MDX stays with Blume.
-`bun run lint:fix` runs both formatters before the read-only lint gate.
+`bun run lint:fix` runs both formatters before the read-only lint gate. Biome skips files with
+parse errors in the write phase, including import organization and other assist fixes. The
+read-only gate still fails on those errors.
 
 Oxfmt's `astro: true` requires the pinned `@astrojs/compiler-rs` development dependency.
 Astro-only overrides preserve this project's single quotes and trailing-comma convention.

@@ -42,7 +42,7 @@
     "lint:coverage": "bun run scripts/check-lint-coverage.ts",
     "lint:dependencies": "bun run scripts/check-dependency-ledger.ts",
     "lint:exceptions": "bun run scripts/check-lint-exceptions.ts",
-    "lint:fix": "bun run lint:no-suppressions && OXLINT_TSGOLINT_PATH=./node_modules/.bin/tsrs-lint oxlint --config .oxlintrc.jsonc --fix && biome check . --write && oxfmt \"**/*.{astro,md,yaml,yml}\" && bun run lint",
+    "lint:fix": "bun run lint:no-suppressions && OXLINT_TSGOLINT_PATH=./node_modules/.bin/tsrs-lint oxlint --config .oxlintrc.jsonc --fix && biome check . --write --skip-parse-errors && oxfmt \"**/*.{astro,md,yaml,yml}\" && bun run lint",
     "lint:no-suppressions": "bun run scripts/check-no-suppressions.ts",
     "lint:oxlint": "OXLINT_TSGOLINT_PATH=./node_modules/.bin/tsrs-lint oxlint --config .oxlintrc.jsonc --deny-warnings --report-unused-disable-directives-severity=error",
     "lint:rules": "bun run scripts/check-rule-coverage.ts",

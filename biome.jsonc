@@ -43,6 +43,7 @@
     "lineWidth": 120
   },
   "javascript": {
+    "parser": { "jsxEverywhere": false },
     "formatter": {
       "arrowParentheses": "always",
       "bracketSameLine": false,
