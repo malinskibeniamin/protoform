@@ -225,25 +225,35 @@ Other disabled additions target frameworks the project does not use.
 
 ### Cloudflare Oxlint preset review
 
-Protoform adopts two rules from the quality plugin exposed by the published
-[Cloudflare Oxlint preset 0.1.0](https://npmx.dev/package/@cloudflare/oxlint-config):
-`quality/no-reduce-accumulator-copy` catches growing reducer copies that the existing
-spread rule does not cover; `quality/no-widen-then-assert` catches erasing a known
-local type and asserting it back later. The plugin is shipped by
+Protoform adopts five rules from the quality plugin exposed by the published
+[Cloudflare Oxlint preset 0.1.0](https://npmx.dev/package/@cloudflare/oxlint-config).
+The plugin is shipped by
 [nkzw](https://github.com/nkzw-tech/oxlint-config) and adapts rules from
 [Dillon Mulroy’s anti-slop plugin](https://github.com/dmmulroy/anti-slop/tree/13909c9e07590f5a85d93c62712259fe14a883f7).
 These are syntax and scope checks. The existing tsrs beta runner still handles
 type-aware lint and compiler diagnostics.
 
+| Enabled rule                 | What it prevents                                                         |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| `no-array-filter-map`        | Adjacent eager array transforms that can use a single pass.              |
+| `no-object-parameters`       | Bare `object` inputs instead of the shape a function can consume.        |
+| `no-reduce-accumulator-copy` | Growing reducer copies that the existing spread rule does not cover.     |
+| `no-unknown-type-aliases`    | Aliases that hide `unknown`; keep it visible at real parsing boundaries. |
+| `no-widen-then-assert`       | Erasing a known local type and asserting it back later.                  |
+
 This is selective adoption, not a replacement preset. Cloudflare's test and JavaScript
 overrides turn off safety checks Protoform currently enforces, and its import-style
 rules overlap with Biome. Local compiler options, plugins, generated-file ignores, and
-exact bridge exemptions are unchanged. The remaining plugin rules are reviewed as off:
-nine reported existing patterns in the repo-wide trial and need separate decisions
-about legitimate boundary types, assertions, or refactors; `no-unknown-type-aliases`
-is deferred because it bans a general type-alias shape rather than the specific
-erase-and-reassert behavior. `lint:rules` checks all 12 plugin decisions against the
-installed catalog.
+exact bridge exemptions are unchanged. `lint:rules` checks all 12 plugin decisions against
+the installed catalog. Seven remain off:
+
+| Deferred rule(s)                                  | Why they stay off                                                                     |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `no-chained-type-assertions`                      | Generic form-library and React bridges need type proofs, not different casts.         |
+| `no-conditional-empty-object-spread`              | Adapters use this pattern to omit optional properties, not pass `undefined`.          |
+| `no-known-value-widening`                         | It also flags intentional return shapes for adapters and demo factories.              |
+| `no-reflect-apply`, `no-reflect-get`              | Dynamic dispatch and property access are used at descriptor and adapter seams.        |
+| `no-unknown-returns`, `no-unsafe-dictionary-type` | Some descriptor-driven values are intentionally untyped until the caller parses them. |
 
 ### Biome 2.6.4 additions
 

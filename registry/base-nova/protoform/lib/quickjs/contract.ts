@@ -31,7 +31,7 @@ function spendText(budget: SnapshotBudget, length: number): void {
   }
 }
 
-function readDataProperty(value: object, key: PropertyKey): unknown {
+function readDataProperty(value: unknown[] | Record<string, unknown>, key: PropertyKey): unknown {
   const descriptor = Object.getOwnPropertyDescriptor(value, key);
   if (!(descriptor && 'value' in descriptor)) {
     throw new Error('Expected snapshot data properties');

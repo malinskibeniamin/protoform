@@ -25,9 +25,9 @@ function compare(heading: string, packageNames: string[]): string[] {
   const documented = new Set(rows);
   const expected = new Set(packageNames);
   const problems = [
-    ...packageNames.filter((name) => !documented.has(name)).map((name) => `${name} has no row`),
-    ...rows.filter((name) => !expected.has(name)).map((name) => `${name} is not installed here`),
-    ...rows.filter((name, index) => rows.indexOf(name) !== index).map((name) => `${name} is listed twice`),
+    ...packageNames.flatMap((name) => (documented.has(name) ? [] : [`${name} has no row`])),
+    ...rows.flatMap((name) => (expected.has(name) ? [] : [`${name} is not installed here`])),
+    ...rows.flatMap((name, index) => (rows.indexOf(name) === index ? [] : [`${name} is listed twice`])),
   ];
   return problems.map((problem) => `${heading}: ${problem}`);
 }
@@ -36,9 +36,7 @@ const installed = new Set([...Object.keys(manifest.dependencies), ...Object.keys
 const problems = [
   ...compare('Runtime dependencies', Object.keys(manifest.dependencies)),
   ...compare('Development dependencies', Object.keys(manifest.devDependencies)),
-  ...ledgerRows('Removed')
-    .filter((name) => installed.has(name))
-    .map((name) => `Removed: ${name} is still installed`),
+  ...ledgerRows('Removed').flatMap((name) => (installed.has(name) ? [`Removed: ${name} is still installed`] : [])),
 ];
 if (problems.length > 0) {
   throw new Error(`docs/dependencies.md is out of date with package.json:\n- ${problems.join('\n- ')}`);

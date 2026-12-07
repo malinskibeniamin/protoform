@@ -65,6 +65,40 @@ describe('strict quality gates at the CLI', () => {
     expect(lint('export const state = "ready";')).toStrictEqual({ codes: [], status: 0 });
   });
 
+  test('rejects consecutive eager array filter and map transforms', () => {
+    const rejected = lint('export const items = [1, 2].filter((value) => value > 1).map((value) => value * 2);', 'js');
+    expect(rejected.status).toBe(1);
+    expect(rejected.codes).toContain('quality(no-array-filter-map)');
+
+    expect(lint('export const items = [1, 2].flatMap((value) => (value > 1 ? [value * 2] : []));', 'js')).toStrictEqual(
+      {
+        codes: [],
+        status: 0,
+      }
+    );
+  });
+
+  test('requires object parameters to name their shape', () => {
+    const rejected = lint('export const keys = (value: object) => Object.keys(value);');
+    expect(rejected.status).toBe(1);
+    expect(rejected.codes).toContain('quality(no-object-parameters)');
+
+    expect(lint('export const readId = (entry: { id: string }) => entry.id;')).toStrictEqual({ codes: [], status: 0 });
+  });
+
+  test('keeps unknown visible at the parsing boundary', () => {
+    const rejected = lint(
+      'type Payload = unknown; export const parse = (value: Payload) => typeof value === "string" ? value : null;'
+    );
+    expect(rejected.status).toBe(1);
+    expect(rejected.codes).toContain('quality(no-unknown-type-aliases)');
+
+    expect(lint('export const parse = (value: unknown) => typeof value === "string" ? value : null;')).toStrictEqual({
+      codes: [],
+      status: 0,
+    });
+  });
+
   test('reports TypeScript compiler errors through the lint command', () => {
     const result = lint('export const value: string = 42;');
     expect(result.status).toBe(1);

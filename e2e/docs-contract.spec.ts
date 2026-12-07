@@ -165,11 +165,11 @@ for (const entry of [
             }
           }
         }
-        const inline = [...document.querySelectorAll('script:not([src])')]
-          .filter((node) =>
-            ['', 'module', 'text/javascript', 'application/javascript'].includes(node.getAttribute('type') ?? '')
-          )
-          .map((node) => node.textContent ?? '');
+        const inline = [...document.querySelectorAll('script:not([src])')].flatMap((node) =>
+          ['', 'module', 'text/javascript', 'application/javascript'].includes(node.getAttribute('type') ?? '')
+            ? [node.textContent ?? '']
+            : []
+        );
         return { deferred, initial, inline };
       },
       await documentResponse.text()

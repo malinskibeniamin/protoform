@@ -71,7 +71,7 @@ function inspectSelectors(override: ts.ObjectLiteralExpression, sourcePaths: rea
     }
   }
   const positive = patterns.filter((pattern) => !pattern.startsWith('!'));
-  const negative = patterns.filter((pattern) => pattern.startsWith('!')).map((pattern) => pattern.slice(1));
+  const negative = patterns.flatMap((pattern) => (pattern.startsWith('!') ? [pattern.slice(1)] : []));
   const matches = sourcePaths.some(
     (path) =>
       positive.some((pattern) => matchesGlob(path, pattern)) && negative.every((pattern) => !matchesGlob(path, pattern))
@@ -382,9 +382,12 @@ export function newLintExceptions(file: string, source: string, baseline: string
   const fingerprints = new Set(owners.map((entry) => entry.fingerprint));
   const before = configPolicies(file, baseline);
   const after = configPolicies(file, source);
-  const weakenedGlobals = [...before]
-    .filter(([rule, level]) => level === 'error' && after.has(rule) && after.get(rule) !== 'error')
-    .map(([rule]) => `Global rule ${rule} was weakened from error to ${after.get(rule)}.`);
+  const weakenedGlobals = [...before].flatMap(([rule, level]) => {
+    const nextLevel = after.get(rule);
+    return level === 'error' && nextLevel !== undefined && nextLevel !== 'error'
+      ? [`Global rule ${rule} was weakened from error to ${nextLevel}.`]
+      : [];
+  });
   function isWeakening(candidate: ExceptionPolicy): boolean {
     if (fingerprints.has(candidate.fingerprint)) {
       return false;
