@@ -6,9 +6,9 @@ import { rsdoctorConfig } from './scripts/rsdoctor-config';
 export default defineConfig({
   extends: rsdoctorConfig('browser'),
   browser: {
-    browser: 'chromium',
     enabled: true,
     headless: true,
+    instances: [{ browserName: 'chromium' }],
     provider: 'playwright',
   },
   include: ['registry/**/*.browser.test.tsx'],

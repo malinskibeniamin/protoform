@@ -13,6 +13,10 @@ The simulated setup installs TurboDOM before loading jest-dom so Testing Library
 `screen` to the right document. The setup keeps Node's real `fetch` for Connect requests
 and disables TurboDOM's no-op Web Animations stub.
 
+The four `@rstest/*` packages are pinned together at `1.0.0-beta.2`. Browser Mode
+selects one headless Chromium instance; Playwright still drives the real app and
+consumer suites.
+
 The record below describes the earlier test runner migration, when simulated rendering
 still used Happy DOM. Its inventory and benchmarks are not measurements of TurboDOM.
 Firefox and WebKit were intentionally removed from the automated matrix in that migration.
@@ -83,8 +87,8 @@ rstest.host-registry.config.ts -> desktop/mobile installed consumers
 rstest.canary.config.ts     -> native E2E compatibility regression cases
 ```
 
-- Rstest packages are pinned to `0.12.6`. Happy DOM remains `21.0.4`; this baseline
-  already used Happy DOM and had no direct JSDOM or Vitest dependency.
+- The earlier migration used Rstest `0.12.6` and Happy DOM `21.0.4`. That baseline
+  already used Happy DOM and had no direct jsdom or Vitest dependency.
 - Direct `@playwright/test` imports/dependency/configurations are removed.
   `playwright@1.65.0` remains as the browser automation engine, not the test runner.
 - Shared Testing Library matchers and AutoForm test utilities remain. Simulated media,
