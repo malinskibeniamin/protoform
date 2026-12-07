@@ -1,0 +1,64 @@
+name: Rstest v1 beta benchmark
+
+on:
+  push:
+    branches: [beniamin-malinski/turbo-dom-benchmark/hosted-v1beta]
+
+permissions: {}
+
+jobs:
+  compare:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [dom, conformance]
+    env:
+      BENCH_OUTPUT: ${{ runner.temp }}/rstest-benchmark-results
+      BENCH_SUITE: ${{ matrix.suite }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.13.1
+      - name: Compare pinned revisions
+        shell: bash
+        run: |
+          export CI=1 TZ=UTC
+          mkdir -p "$BENCH_OUTPUT"
+          bench=$(mktemp -d "$RUNNER_TEMP/rstest-worktrees.XXXXXX")
+          printf '%s\n' "$bench" > "$BENCH_OUTPUT/worktrees"
+          {
+            uname -a
+            lscpu | grep -E 'Architecture:|^CPU\(s\):|Model name:'
+            node --version
+            bun --version
+          } > "$BENCH_OUTPUT/environment.txt"
+          git worktree add --detach "$bench/happy-stable" 3e9afcda5a5a11bd6aa6bd32bdbf66455cd3540d
+          git worktree add --detach "$bench/turbo-stable" d4cc8d86b086f7a34c124b441a99b9d42c9fb50f
+          git worktree add --detach "$bench/turbo-v1beta" 6e6615e39e186b97866427017928d9a068365bb9
+          for arm in happy-stable turbo-stable turbo-v1beta; do
+            (
+              cd "$bench/$arm"
+              git rev-parse HEAD
+              bun install --frozen-lockfile --linker hoisted --ignore-scripts
+              bun pm ls --all | grep -E 'happy-dom@|turbo-dom@|@rstest/core@'
+            ) 2>&1 | tee "$BENCH_OUTPUT/$arm-install.log"
+          done
+          python3 -u .github/benchmarks/rstest-v1beta.py 2>&1 | tee "$BENCH_OUTPUT/run.log"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rstest-v1beta-${{ matrix.suite }}
+          path: ${{ env.BENCH_OUTPUT }}
+          if-no-files-found: warn
+          retention-days: 14
