@@ -49,9 +49,12 @@ describe('strict quality gates at the CLI', () => {
       'export const items = [1, 2].reduce((result, value) => result.toSpliced(result.length, 0, value * 2), [0]);',
       'js'
     );
-    expect(rejected).toEqual({ codes: ['quality(no-reduce-accumulator-copy)'], status: 1 });
+    expect(rejected).toStrictEqual({ codes: ['quality(no-reduce-accumulator-copy)'], status: 1 });
 
-    expect(lint('export const items = [0, 1, 2].map((value) => value * 2);', 'js')).toEqual({ codes: [], status: 0 });
+    expect(lint('export const items = [0, 1, 2].map((value) => value * 2);', 'js')).toStrictEqual({
+      codes: [],
+      status: 0,
+    });
   });
 
   test('rejects widening and reasserting a known TypeScript value', () => {
@@ -59,7 +62,7 @@ describe('strict quality gates at the CLI', () => {
     expect(rejected.status).toBe(1);
     expect(rejected.codes).toContain('quality(no-widen-then-assert)');
 
-    expect(lint('export const state = "ready";')).toEqual({ codes: [], status: 0 });
+    expect(lint('export const state = "ready";')).toStrictEqual({ codes: [], status: 0 });
   });
 
   test('reports TypeScript compiler errors through the lint command', () => {
