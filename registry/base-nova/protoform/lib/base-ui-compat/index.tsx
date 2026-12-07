@@ -208,6 +208,7 @@ type SlotProps = {
 } & React.HTMLAttributes<HTMLElement>;
 
 type SlotElement = React.ReactElement & { ref?: React.Ref<HTMLElement> };
+type SlotPropBag = Record<string, unknown>;
 
 type EventHandler = (...args: unknown[]) => unknown;
 const EVENT_HANDLER_KEY_PATTERN = /^on[A-Z]/u;
@@ -216,17 +217,21 @@ function isEventHandlerKey(key: string): boolean {
   return EVENT_HANDLER_KEY_PATTERN.test(key);
 }
 
-function readHandler(source: object, key: string): EventHandler | undefined {
+function isSlotPropBag(value: unknown): value is SlotPropBag {
+  return (typeof value === 'object' && value !== null) || typeof value === 'function';
+}
+
+function readHandler(source: SlotPropBag, key: string): EventHandler | undefined {
   const value: unknown = Reflect.get(source, key);
   return typeof value === 'function' ? (value as EventHandler) : undefined;
 }
 
-function readString(source: object, key: string): string | undefined {
+function readString(source: SlotPropBag, key: string): string | undefined {
   const value: unknown = Reflect.get(source, key);
   return typeof value === 'string' ? value : undefined;
 }
 
-function readStyle(source: object): React.CSSProperties | undefined {
+function readStyle(source: SlotPropBag): React.CSSProperties | undefined {
   const value: unknown = Reflect.get(source, 'style');
   return value !== null && typeof value === 'object' ? value : undefined;
 }
@@ -254,8 +259,8 @@ function getElementRef(element: React.ReactElement): React.Ref<unknown> | undefi
   return (element as SlotElement).ref;
 }
 
-function mergeSlotProps(slotProps: object, childProps: object): Record<string, unknown> {
-  const merged: Record<string, unknown> = { ...slotProps, ...childProps };
+function mergeSlotProps(slotProps: SlotPropBag, childProps: SlotPropBag): SlotPropBag {
+  const merged: SlotPropBag = { ...slotProps, ...childProps };
 
   const slotClass = readString(slotProps, 'className');
   const childClass = readString(childProps, 'className');
@@ -305,8 +310,8 @@ const SlotClone = React.forwardRef<HTMLElement, SlotCloneProps>(function renderS
   }
 
   const element = children as SlotElement;
-  const childProps = element.props ?? {};
-  const merged = mergeSlotProps(slotProps, childProps);
+  const childProps = element.props;
+  const merged = mergeSlotProps(slotProps, isSlotPropBag(childProps) ? childProps : {});
   const childRef = getElementRef(element) as React.Ref<HTMLElement> | undefined;
   merged['ref'] = forwardedRef ? composeRefs(forwardedRef, childRef) : childRef;
   return React.cloneElement(element, merged);

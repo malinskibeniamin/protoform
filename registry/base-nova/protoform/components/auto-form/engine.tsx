@@ -94,7 +94,10 @@ export function errorMessage(value: unknown): string | undefined {
 }
 
 export function errorMessages(values: unknown[]): string[] {
-  return values.map(errorMessage).filter((message): message is string => Boolean(message));
+  return values.flatMap((value) => {
+    const message = errorMessage(value);
+    return message !== undefined && message !== '' ? [message] : [];
+  });
 }
 
 export function useDirtyStateNotification(isDirty: boolean, onDirtyChange: ((isDirty: boolean) => void) | undefined) {

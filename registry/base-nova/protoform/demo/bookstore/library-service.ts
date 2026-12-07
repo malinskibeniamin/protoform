@@ -263,13 +263,15 @@ export function createLibraryService({
     listBooks(request) {
       const library = getLibrary(request.parent);
       const filter = request.filter.trim().toLowerCase();
-      const books = [...library.books.values()]
-        .filter(
-          (book) =>
-            (request.showDeleted || book.state !== BookState.DELETED) &&
-            (!filter || book.displayName.toLowerCase().includes(filter) || book.isbn.includes(filter))
-        )
-        .map((book) => clone(BookSchema, book));
+      const books: Book[] = [];
+      for (const book of library.books.values()) {
+        if (
+          (request.showDeleted || book.state !== BookState.DELETED) &&
+          (!filter || book.displayName.toLowerCase().includes(filter) || book.isbn.includes(filter))
+        ) {
+          books.push(clone(BookSchema, book));
+        }
+      }
       return { books };
     },
 

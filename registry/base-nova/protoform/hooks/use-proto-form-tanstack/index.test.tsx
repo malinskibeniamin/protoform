@@ -12,11 +12,11 @@ function hasErrors(value: unknown): value is { errors: unknown[] } {
   return typeof value === 'object' && value !== null && 'errors' in value && Array.isArray(value.errors);
 }
 
-function hasKey<Key extends PropertyKey>(value: object, key: Key): value is Record<Key, unknown> {
-  return key in value;
+function hasKey<Key extends PropertyKey>(value: unknown, key: Key): value is Record<Key, unknown> {
+  return typeof value === 'object' && value !== null && key in value;
 }
 
-function errorsForField(fields: object, fieldName: string): unknown[] {
+function errorsForField(fields: unknown, fieldName: string): unknown[] {
   if (!hasKey(fields, fieldName)) {
     return [];
   }
