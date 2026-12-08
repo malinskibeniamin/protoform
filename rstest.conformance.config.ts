@@ -16,10 +16,12 @@ export default defineConfig({
     externals: [/^zod(?:\/|$)/u],
   },
   plugins: [pluginReact()],
+  pool: { maxWorkers: 4, type: 'vmThreads' },
   setupFiles: ['./rstest.setup.ts'],
   testEnvironment: {
     name: 'happy-dom',
     options: { settings: { disableCSSFileLoading: true, disableIframePageLoading: true } },
+    prebundle: true,
   },
   tools: {
     swc: {

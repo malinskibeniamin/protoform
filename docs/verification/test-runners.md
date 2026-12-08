@@ -5,6 +5,19 @@ for integrations and real Chromium journeys. This record distinguishes those
 boundaries and preserves the existing application and installed-consumer coverage.
 Firefox and WebKit were intentionally removed from the automated matrix.
 
+## Rstest v1 beta
+
+All four Rstest packages are pinned to `1.0.0-beta.2`. Happy DOM remains at
+`21.0.4`; the simulated suites still use the same environment and assertions.
+Both explicitly prebundle Happy DOM and use four VM threads, with a fresh
+context for each test file. Node integration and Playwright keep their
+process-based configuration for subprocess and native-library coverage.
+
+Normal Rstest builds use the experimental persistent cache under
+`node_modules/.cache`. Rsdoctor disables the cache when profiling. CI does not
+restore this cache across jobs, so repeat-run timings and fresh CI timings are
+separate measurements. Browser Mode still runs one real headless Chromium instance.
+
 ## Rebase integration
 
 Current target: `af64c55` (strict UI tooling); the original migration inventory,
@@ -69,7 +82,7 @@ rstest.host-registry.config.ts -> desktop/mobile installed consumers
 rstest.canary.config.ts     -> native E2E compatibility regression cases
 ```
 
-- Rstest packages are pinned to `0.12.6`. Happy DOM remains `21.0.4`; this baseline
+- The earlier migration used Rstest `0.12.6` and Happy DOM `21.0.4`; this baseline
   already used Happy DOM and had no direct JSDOM or Vitest dependency.
 - Direct `@playwright/test` imports/dependency/configurations are removed.
   `playwright@1.65.0` remains as the browser automation engine, not the test runner.
