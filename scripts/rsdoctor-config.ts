@@ -4,7 +4,7 @@ import type { ExtendConfigFn } from '@rstest/core';
 export function rsdoctorConfig(suite: string): ExtendConfigFn {
   return async function configureRsdoctor() {
     if (process.env['PROTOFORM_RSDOCTOR'] !== 'true') {
-      return {};
+      return { performance: { buildCache: { cacheDirectory: resolve('node_modules/.cache', `rstest-${suite}`) } } };
     }
 
     const { RsdoctorRspackPlugin } = await import('@rsdoctor/core');

@@ -20,6 +20,7 @@ export default defineConfig({
     extends: definePlaywrightConfig({
       contextOptions: { baseURL: hostBaseURL, viewport, locale: 'en-US', timezoneId: 'UTC' },
     }),
+    performance: { buildCache: true },
     testEnvironment: 'node',
     testTimeout: 30_000,
   })),

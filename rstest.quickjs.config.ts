@@ -9,5 +9,6 @@ export default defineConfig({
     trace: 'retain-on-failure',
   }),
   pool: { maxWorkers: 1 },
+  performance: { buildCache: true },
   testEnvironment: 'node',
 });

@@ -27,6 +27,7 @@ export default defineConfig({
   testEnvironment: {
     name: 'happy-dom',
     options: { settings: { disableCSSFileLoading: true, disableIframePageLoading: true } },
+    prebundle: true,
   },
   testTimeout: 15_000,
   tools: {

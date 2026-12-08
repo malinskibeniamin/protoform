@@ -7,9 +7,11 @@ afterEach(() => {
   rs.unstubAllEnvs();
 });
 
-test('leaves normal test builds unchanged', async () => {
+test('caches normal test builds', async () => {
   rs.stubEnv('PROTOFORM_RSDOCTOR', undefined);
-  expect(await rsdoctorConfig('unit')({})).toStrictEqual({});
+  expect(await rsdoctorConfig('unit')({})).toStrictEqual({
+    performance: { buildCache: { cacheDirectory: resolve('node_modules/.cache/rstest-unit') } },
+  });
 });
 
 test('preserves server-disabled report settings inside Rstest', async () => {

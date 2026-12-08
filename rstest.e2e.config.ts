@@ -14,6 +14,7 @@ export default defineConfig({
   env: { PROTOFORM_SCREENSHOT_PROJECT: 'chromium' },
   expect: { poll: { timeout: 10_000 } },
   pool: { maxWorkers: 4 },
+  performance: { buildCache: true },
   testEnvironment: 'node',
   testTimeout: 60_000,
 });
