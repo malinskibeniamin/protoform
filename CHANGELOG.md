@@ -7,7 +7,7 @@ source snapshots.
 
 ### Added
 
-- Opt-in UI SDK beta.13 Rating, async option loading, explicit saved preferences, and an application-policy agent helper. Existing Base UI controls and form contracts are preserved.
+- Opt-in UI SDK Rating, async option loading, explicit saved preferences, and an application-policy agent helper. The form contract is unchanged.
 
 - Fail-closed dependency audit and installed-consumer browser checks in CI and release gates.
 - Real AutoForm browser budgets for 50, 200, and 500 controls, including typing, submit validation, and step transitions.
@@ -30,6 +30,8 @@ source snapshots.
 - Experimental, opt-in QuickJS form bindings with schema-derived presentation targets, explicit value exposure, nested read-only snapshots, safe field metadata, and a separate 32 MiB WASM-memory cap. CEL remains the default for conditional fields; form-shaped protobuf conversion stays provider-owned.
 
 ### Changed
+
+- The canonical shadcn catalog uses official UI SDK Nova sources for Accordion, Avatar, Progress, and Scroll Area. Both bundles pin UI SDK beta.24. Other components still use Base UI where the current contracts differ. Agent and WebMCP registration remain opt-in.
 
 - AutoForm core, its runtime provider, object sections, and string inputs compile under React Compiler without `"use no memo"`.
 - The bookstore demo shows field errors with React Hook Form's built-in `ErrorMessage` bound to `control`, so it no longer installs `@hookform/error-message`.

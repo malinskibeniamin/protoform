@@ -65,10 +65,8 @@ test('requires authorization and separate confirmation, exposes only declared ac
     const unauthorizedChange = await change();
     expect(unauthorizedChange.ok).toBe(false);
     permit = true;
-    await act(async () => {
-      const authorizedChange = await change();
-      expect(authorizedChange.ok).toBe(true);
-    });
+    const authorizedChange = await change();
+    expect(authorizedChange.ok).toBe(true);
     await expect.element(page.getByRole('textbox', { name: 'Session name' })).toHaveValue('Atlas');
     await act(async () => {
       await session.agent.act({ steps: [{ ref: 'Session name', action: 'setValue', args: ['Blocked'] }] });
@@ -132,9 +130,8 @@ test('observe, seek, staging and source undo preserve later human edits', async 
   });
   try {
     await render(<Controls />);
-    await act(async () => {
-      await session.agent.act({ steps: [{ ref: 'Session name', action: 'setValue', args: ['Atlas'] }] });
-    });
+    const edit = await session.agent.act({ steps: [{ ref: 'Session name', action: 'setValue', args: ['Atlas'] }] });
+    expect(edit.ok).toBe(true);
     expect(await session.history.seek(0)).toStrictEqual([]);
     await expect.element(page.getByRole('textbox', { name: 'Session name' })).toHaveValue('Apollo');
     expect(await session.history.seek(session.history.entries().length)).toStrictEqual([]);

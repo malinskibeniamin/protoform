@@ -139,7 +139,7 @@ readiness guidance instant. Motion is owned by these variants, not the former Mo
 
 ### Optional UI SDK enhancements
 
-Keep the existing Base UI bundle and AutoForm. After installing either canonical UI bundle,
+The canonical shadcn bundles mix UI SDK-backed controls with Base UI for compatibility. After installing either bundle,
 add `@protoform/protoform-sdk-enhancements` for Rating, asynchronous options, and explicit saved
 preferences. These are additions, not replacement controls. The agent bridge is opt-in and
 never registers WebMCP tools automatically. See the [install and safety guide](registry/base-nova/protoform/UI_SDK_COMPONENTS.md).

@@ -1,18 +1,17 @@
-# Shadcn Base UI API contracts
+# Shadcn API contracts
 
-Independent compiler fixtures for the 63 official Base UI primitives, pinned to shadcn/ui revision `ba1503c64472b82256d9de95e2e62c5901a38e8b` and the base-nova registry retrieved on 2026-10-21. The catalog and canonical source blob IDs are in ../shadcn-catalog.json; source-digests.json pins the exact styled registry input bytes.
+Independent compiler fixtures for 63 official shadcn primitives. Base UI components are pinned to shadcn/ui revision `ba1503c64472b82256d9de95e2e62c5901a38e8b` and the base-nova registry retrieved on 2026-10-21. The catalog and canonical source blob IDs are in ../shadcn-catalog.json; source-digests.json pins the exact styled registry input bytes.
 
-These declarations derive from the official source, not Protoform implementations. MIT; the full upstream notice is in ../../LICENSES/shadcn-MIT.txt. They are test-only: not included in any installed registry item. No runtime source or additional dependency ships with these fixtures.
+Accordion, Avatar, Progress, and Scroll Area are pinned to the official UI SDK Nova registry retrieved with shadcn `4.24.1`. These declarations derive from official source, not Protoform implementations. MIT; the full upstream notice is in ../../LICENSES/shadcn-MIT.txt. They are test-only: not included in any installed registry item. No runtime source or additional dependency ships with these fixtures.
 
 ../shadcn-api-contract.test.ts checks all 388 exports: 385 callable APIs, two exported types and the toast manager. Component assertions require every official prop object to be accepted by the local implementation, while allowing additional Protoform props. Other functions and public types preserve their signatures. Root source and test typechecks execute these compiler assertions; running the unit file alone does not prove type compatibility. Generic inference and runtime semantics have separate public-component tests and installed-consumer probes.
 
 ## Reproduction
 
-Retrieve the official source with the existing CLI and configured Base UI style:
+Recover archived input matching the pinned digests. The live registry is useful for reviewing a future refresh, not as a substitute for pinned inputs. To regenerate the four SDK declarations after obtaining their matching `view` JSON:
 
 ```sh
-bunx --no-install shadcn view $(bun -e 'const c = await Bun.file("registry/shadcn-catalog.json").json(); console.log(c.components.map(x => x.name).join(" "))') > .context/shadcn-source.json
-bun scripts/generate-shadcn-api-contracts.ts .context/shadcn-source.json
+bun scripts/generate-shadcn-api-contracts.ts .context/ui-sdk-nova-source.json --partial
 bun run type:check
 ```
 

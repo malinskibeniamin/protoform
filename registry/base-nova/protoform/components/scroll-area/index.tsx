@@ -1,32 +1,50 @@
 'use client';
 
-import { ScrollArea as ScrollAreaPrimitive } from '@base-ui/react/scroll-area';
+import {
+  ScrollAreaCorner,
+  ScrollArea as ScrollAreaRoot,
+  ScrollAreaScrollbar,
+  ScrollAreaThumb,
+  ScrollAreaViewport,
+} from '@ui-sdk/react/scroll-area';
+import type React from 'react';
 import { cn } from '@/registry/base-nova/protoform/lib/utils';
 
-function ScrollArea({ className, children, ...props }: ScrollAreaPrimitive.Root.Props) {
+function ScrollArea({ className, children, ...props }: React.ComponentProps<typeof ScrollAreaRoot>) {
   return (
-    <ScrollAreaPrimitive.Root
+    <ScrollAreaRoot
       className={(state) => cn('relative', typeof className === 'function' ? className(state) : className)}
       data-slot="scroll-area"
       {...props}
     >
-      <ScrollAreaPrimitive.Viewport
-        className="size-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-1 motion-reduce:transition-none"
-        data-slot="scroll-area-viewport"
-      >
-        {children}
-      </ScrollAreaPrimitive.Viewport>
-      <ScrollBar />
-      <ScrollAreaPrimitive.Corner />
-    </ScrollAreaPrimitive.Root>
+      {(state) => {
+        const content = typeof children === 'function' ? children(state) : children;
+        return (
+          <>
+            <ScrollAreaViewport
+              className="size-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-1 motion-reduce:transition-none"
+              data-slot="scroll-area-viewport"
+            >
+              {content}
+            </ScrollAreaViewport>
+            <ScrollBar />
+            <ScrollAreaCorner />
+          </>
+        );
+      }}
+    </ScrollAreaRoot>
   );
 }
-function ScrollBar({ className, orientation = 'vertical', ...props }: ScrollAreaPrimitive.Scrollbar.Props) {
+function ScrollBar({
+  className,
+  orientation = 'vertical',
+  ...props
+}: React.ComponentProps<typeof ScrollAreaScrollbar>) {
   return (
-    <ScrollAreaPrimitive.Scrollbar
+    <ScrollAreaScrollbar
       className={(state) =>
         cn(
-          'flex touch-none p-px transition-colors select-none data-horizontal:h-2.5 data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent data-vertical:h-full data-vertical:w-2.5 data-vertical:border-l data-vertical:border-l-transparent',
+          'flex touch-none p-px transition-colors select-none data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:flex-col data-[orientation=horizontal]:border-t data-[orientation=horizontal]:border-t-transparent data-[orientation=vertical]:h-full data-[orientation=vertical]:w-2.5 data-[orientation=vertical]:border-l data-[orientation=vertical]:border-l-transparent',
           typeof className === 'function' ? className(state) : className
         )
       }
@@ -35,8 +53,8 @@ function ScrollBar({ className, orientation = 'vertical', ...props }: ScrollArea
       orientation={orientation}
       {...props}
     >
-      <ScrollAreaPrimitive.Thumb className="relative flex-1 rounded-full bg-border" data-slot="scroll-area-thumb" />
-    </ScrollAreaPrimitive.Scrollbar>
+      <ScrollAreaThumb className="relative flex-1 rounded-full bg-border" data-slot="scroll-area-thumb" />
+    </ScrollAreaScrollbar>
   );
 }
 

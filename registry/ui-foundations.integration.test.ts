@@ -33,7 +33,7 @@ test('default AutoForm bundles Base UI but not UI SDK', () => {
   expect(files.some((file) => file.includes('node_modules/@base-ui/'))).toBe(true);
   expect(files.some((file) => file.includes('node_modules/@ui-sdk/'))).toBe(false);
 });
-test('the entire standard control catalog bundles no SDK runtime', () => {
+test('the standard control catalog includes UI SDK rendering without agent tooling', () => {
   const root = 'registry/base-nova/protoform/components';
   const entries = readdirSync(root, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && entry.name !== 'auto-form')
@@ -42,7 +42,13 @@ test('the entire standard control catalog bundles no SDK runtime', () => {
   expect(entries.length).toBeGreaterThan(50);
   const files = packagesFor(entries);
   expect(files.some((file) => file.includes('node_modules/@base-ui/'))).toBe(true);
-  expect(files.some((file) => file.includes('node_modules/@ui-sdk/'))).toBe(false);
+  expect(files.some((file) => file.includes('node_modules/@ui-sdk/'))).toBe(true);
+  expect(files.some((file) => /node_modules\/@ui-sdk\/.*\/(?:agent|history|webmcp)(?:\/|\.)/u.test(file))).toBe(false);
+});
+test.each(['accordion', 'avatar', 'progress', 'scroll-area'])('%s runs on UI SDK without Base UI', (name) => {
+  const files = packagesFor(`registry/base-nova/protoform/components/${name}/index.tsx`);
+  expect(files.some((file) => file.includes('node_modules/@base-ui/'))).toBe(false);
+  expect(files.some((file) => file.includes('node_modules/@ui-sdk/'))).toBe(true);
 });
 test('the SDK enhancement namespace contains no parallel replacements for canonical controls', () => {
   const base = 'registry/base-nova/protoform/components';

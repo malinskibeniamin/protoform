@@ -1,28 +1,38 @@
 'use client';
 
-import { Progress as ProgressPrimitive } from '@base-ui/react/progress';
+import {
+  ProgressIndicator as ProgressIndicatorPrimitive,
+  ProgressLabel as ProgressLabelPrimitive,
+  Progress as ProgressRoot,
+  ProgressTrack as ProgressTrackPrimitive,
+  ProgressValue as ProgressValuePrimitive,
+} from '@ui-sdk/react/progress';
+import type React from 'react';
 import { cn } from '@/registry/base-nova/protoform/lib/utils';
 
-const ProgressLabelSpan = ProgressPrimitive.Label;
+type ProgressProps = Omit<React.ComponentProps<typeof ProgressRoot>, 'children' | 'value'> & {
+  children?: React.ReactNode;
+  value?: number | null | undefined;
+};
 
-function Progress({ className, children, value, ...props }: ProgressPrimitive.Root.Props) {
+function Progress({ className, children, value, ...props }: ProgressProps) {
   return (
-    <ProgressPrimitive.Root
+    <ProgressRoot
       className={(state) => cn('flex flex-wrap gap-3', typeof className === 'function' ? className(state) : className)}
       data-slot="progress"
-      value={value}
+      value={value ?? null}
       {...props}
     >
       {children}
       <ProgressTrack>
         <ProgressIndicator />
       </ProgressTrack>
-    </ProgressPrimitive.Root>
+    </ProgressRoot>
   );
 }
-function ProgressTrack({ className, ...props }: ProgressPrimitive.Track.Props) {
+function ProgressTrack({ className, ...props }: React.ComponentProps<typeof ProgressTrackPrimitive>) {
   return (
-    <ProgressPrimitive.Track
+    <ProgressTrackPrimitive
       className={(state) =>
         cn(
           'relative flex h-1 w-full items-center overflow-x-hidden rounded-full bg-muted',
@@ -34,9 +44,9 @@ function ProgressTrack({ className, ...props }: ProgressPrimitive.Track.Props) {
     />
   );
 }
-function ProgressIndicator({ className, ...props }: ProgressPrimitive.Indicator.Props) {
+function ProgressIndicator({ className, ...props }: React.ComponentProps<typeof ProgressIndicatorPrimitive>) {
   return (
-    <ProgressPrimitive.Indicator
+    <ProgressIndicatorPrimitive
       className={(state) =>
         cn(
           'h-full bg-primary transition-all motion-reduce:transition-none',
@@ -48,18 +58,18 @@ function ProgressIndicator({ className, ...props }: ProgressPrimitive.Indicator.
     />
   );
 }
-function ProgressLabel({ className, ...props }: ProgressPrimitive.Label.Props) {
+function ProgressLabel({ className, ...props }: React.ComponentProps<typeof ProgressLabelPrimitive>) {
   return (
-    <ProgressLabelSpan
+    <ProgressLabelPrimitive
       className={(state) => cn('text-sm font-medium', typeof className === 'function' ? className(state) : className)}
       data-slot="progress-label"
       {...props}
     />
   );
 }
-function ProgressValue({ className, ...props }: ProgressPrimitive.Value.Props) {
+function ProgressValue({ className, ...props }: React.ComponentProps<typeof ProgressValuePrimitive>) {
   return (
-    <ProgressPrimitive.Value
+    <ProgressValuePrimitive
       className={(state) =>
         cn(
           'ml-auto text-sm text-muted-foreground tabular-nums',
