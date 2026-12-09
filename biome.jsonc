@@ -36,13 +36,14 @@
   },
   "formatter": {
     "enabled": true,
-    "formatWithErrors": true,
+    "formatWithErrors": false,
     "indentStyle": "space",
     "indentWidth": 2,
     "lineEnding": "lf",
     "lineWidth": 120
   },
   "javascript": {
+    "parser": { "jsxEverywhere": false },
     "formatter": {
       "arrowParentheses": "always",
       "bracketSameLine": false,
@@ -181,7 +182,7 @@
         "useSimpleNumberKeys": "error",
         "useSimplifiedLogicExpression": "error",
         "useWhile": "error",
-        "noExcessiveNestedCallbacks": "error",
+        "noExcessiveNestedCallbacks": { "level": "error", "options": { "max": 5 } },
         "noExcessiveSelectorClasses": "error",
         "noPlaywrightUselessAwait": "error",
         "noUnnecessaryTemplateExpression": "error",
@@ -403,8 +404,7 @@
         "useAccessorPairs": "error",
         "useBiomeKindSets": "off",
         "useBiomeTopLevelTypes": "off",
-        // Public dictionaries retain mergeable interfaces; anonymous lookup maps use Record.
-        "useConsistentIndexedObjectStyle": "off",
+        "useConsistentIndexedObjectStyle": { "level": "error", "options": { "style": "record" } },
         "useDescribeFunctionTitle": "error",
         "useEarlyContinue": "error",
         "useExpectEqualityMatcher": "error",
@@ -683,8 +683,7 @@
         "noDynamicRequire": "error",
         "noInvalidFetchOptions": "error",
         "noLateCurrentTargetAccess": "error",
-        // Misidentifies a narrowed Array.isArray result reassigned before React callbacks as a string.
-        "noMisusedSpread": "off",
+        "noMisusedSpread": "error",
         "noNewArray": "error",
         "noReactDirectStateMutation": "error",
         "noRedundantTypeConstituents": "error",
@@ -696,11 +695,9 @@
         "noUselessQualifier": "error",
         "noUselessSpread": "error",
         "noYamlEmptyMapKeys": "error",
-        // Empty YAML values deliberately encode null, including GitHub Actions event declarations.
-        "noYamlEmptyMapValues": "off",
+        "noYamlEmptyMapValues": "error",
         "noYamlEmptySequenceEntries": "error",
-        // Cannot recognize revision-guarded updates, submission locks or sequential screenshot polling.
-        "useAtomicUpdates": "off",
+        "useAtomicUpdates": "error",
         "useCatchErrorName": "error",
         "useConsistentFontWeightNotation": "error",
         "useConsistentTupleLabels": "error",
@@ -750,7 +747,8 @@
         "useConsistentDefaultExportStyle": "error",
         "useConsistentExistenceIndexCheck": "error",
         "useCustomErrorDefinition": "error",
-        "useElseIf": "error",
+        // Biome 2.6.10 can duplicate or drop adjacent branches when applying its unsafe fix.
+        "useElseIf": { "level": "error", "fix": "none" },
         "useNegativeIndex": "error",
         "useSetMethods": "error",
         "useTanstackQueryQueryOptions": "error",
@@ -808,7 +806,7 @@
         "noSecrets": {
           "level": "error",
           "options": {
-            "entropyThreshold": 80
+            "entropyThreshold": 65
           }
         },
         "useIframeSandbox": "error"
@@ -1113,15 +1111,32 @@
         "noReactNativeDeepImports": "off",
         "noReactStringRefs": "error",
         "noUntrustedLicenses": "error",
-        // Protoform intentionally supports fullscreen and user-select behavior beyond the
-        // rule's configured Baseline target.
-        "useBaseline": "off",
+        "useBaseline": "error",
         "useExpect": "error",
         "useScopedStyles": "error"
       }
     }
   },
   "overrides": [
+    {
+      // Revisions and the submission lock protect QuickJS writes; screenshot polling is sequential.
+      "includes": ["registry/base-nova/protoform/lib/quickjs/controller.ts", "scripts/e2e-screenshots.ts"],
+      "linter": { "rules": { "nursery": { "useAtomicUpdates": "off" } } }
+    },
+    {
+      // Fullscreen and non-selectable line numbers are progressively enhanced on supported browsers.
+      "includes": ["theme.css"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "useBaseline": {
+              "level": "error",
+              "options": { "allowSelectors": ["fullscreen"], "allowProperties": ["user-select"] }
+            }
+          }
+        }
+      }
+    },
     {
       // Production recursion must not add avoidable call-stack depth. Test-only screenshot
       // polling remains sequential without weakening its existing await-in-loop rule.
@@ -1200,20 +1215,6 @@
         }
       }
     },
-    // Biome 2.6 loses Base UI's imported Side union and incorrectly marks supported positioning cases unreachable.
-    {
-      "includes": [
-        "registry/base-nova/protoform/components/popover/index.tsx",
-        "registry/base-nova/protoform/components/tooltip/index.tsx"
-      ],
-      "linter": {
-        "rules": {
-          "suspicious": {
-            "noUnnecessaryConditions": "off"
-          }
-        }
-      }
-    },
     {
       // The highlighter escapes checked-in source files and returns trusted build-time markup,
       // never user-supplied HTML. The directive is required to render syntax-highlighted code.
@@ -1227,26 +1228,9 @@
       }
     },
     {
-      // Generated catalog modules expose Blume's static `client` marker before imports.
-      "includes": ["registry/base-nova/protoform/demo/catalog/**"],
-      "linter": {
-        "rules": {
-          "nursery": {},
-          "style": {
-            "useImportsFirst": "off"
-          }
-        }
-      }
-    },
-    {
       // React 19's `act` always returns a thenable at runtime, but its void overload hides that
       // contract from Biome's type-aware rule for async callbacks.
       "includes": [
-        "conformance/cel-entrypoints.conformance.test.tsx",
-        "conformance/email-adapters.conformance.test.tsx",
-        "registry/base-nova/protoform/components/auto-form-tanstack-v2/__tests__/conformance.test.tsx",
-        "registry/base-nova/protoform/components/auto-form-tanstack/__tests__/conformance.test.tsx",
-        "registry/base-nova/protoform/components/auto-form/__tests__/stepper.test.tsx",
         "registry/base-nova/protoform/hooks/use-proto-form-tanstack-v2/index.test.tsx",
         "registry/base-nova/protoform/hooks/use-proto-form-tanstack/index.test.tsx",
         "registry/base-nova/protoform/hooks/use-proto-form-v8/conformance.test.tsx",
@@ -1281,18 +1265,6 @@
         "rules": {
           "nursery": {
             "noBaseToString": "off"
-          }
-        }
-      }
-    },
-    {
-      // CEL expression identifiers are bigint values, which Math.min/Math.max cannot accept.
-      "includes": ["registry/base-nova/protoform/components/auto-form/cel-runtime.ts"],
-      "linter": {
-        "rules": {
-          "nursery": {},
-          "complexity": {
-            "useMathMinMax": "off"
           }
         }
       }
@@ -1369,18 +1341,11 @@
       // versions even when the currently installed declarations model them as always present.
       "includes": [
         "registry/base-nova/protoform/components/auto-form/adapters/tanstack-v2.tsx",
-        "registry/base-nova/protoform/components/auto-form/adapters/tanstack.tsx",
         "registry/base-nova/protoform/components/auto-form/auto-form-core.tsx",
         "registry/base-nova/protoform/components/auto-form/fields/slider.tsx",
         "registry/base-nova/protoform/components/auto-form/renderers/array.tsx",
-        "registry/base-nova/protoform/components/combobox/index.tsx",
-        "registry/base-nova/protoform/components/input-group/index.tsx",
         "registry/base-nova/protoform/components/json-field/index.tsx",
-        "registry/base-nova/protoform/components/tabs/index.tsx",
-        "registry/base-nova/protoform/components/tags/index.tsx",
-        "registry/base-nova/protoform/components/toggle-group/index.tsx",
-        "registry/base-nova/protoform/hooks/use-controllable-state/index.ts",
-        "registry/base-nova/protoform/lib/input-utils/index.ts"
+        "registry/base-nova/protoform/hooks/use-controllable-state/index.ts"
       ],
       "linter": {
         "rules": {
@@ -1518,8 +1483,7 @@
             "noExcessiveLinesPerFile": "off"
           },
           "suspicious": {
-            "noExplicitAny": "error",
-            "noMisplacedAssertion": "off"
+            "noExplicitAny": "error"
           }
         }
       }
@@ -1661,17 +1625,6 @@
       }
     },
     {
-      // React error boundaries still require a class component.
-      "includes": ["registry/**/components/auto-form/auto-form-core.tsx"],
-      "linter": {
-        "rules": {
-          "style": {
-            "useReactFunctionComponents": "off"
-          }
-        }
-      }
-    },
-    {
       // The reusable label primitive is associated by consumers through htmlFor or nesting.
       "includes": ["registry/**/components/label/index.tsx"],
       "linter": {
@@ -1683,23 +1636,26 @@
       }
     },
     {
-      // Astro imports are referenced by the template compiler rather than the frontmatter AST.
+      // Biome tracks template imports; Astro provides Fragment at compile time.
       "includes": ["**/*.astro"],
+      "javascript": { "globals": ["Fragment"] },
       "linter": {
         "rules": {
           "correctness": {
-            "noUndeclaredVariables": "off",
-            "noUnusedImports": "off",
-            "useJsxKeyInIterable": "off"
+            "noUndeclaredVariables": "error",
+            "noUnusedImports": "error",
+            "useJsxKeyInIterable": "error"
           },
           "style": {
-            "useImportType": "off"
-          },
-          "suspicious": {
-            "noUnknownAttribute": "off"
+            "useImportType": "error"
           }
         }
       }
+    },
+    {
+      // Biome analyzes Astro template expressions as JSX and rejects valid HTML class attributes.
+      "includes": ["components/docs/bookstore-workspace.astro"],
+      "linter": { "rules": { "suspicious": { "noUnknownAttribute": "off" } } }
     },
     {
       // These controlled positional editors and composition slots intentionally preserve
@@ -1740,52 +1696,6 @@
           "a11y": {
             "noNoninteractiveElementInteractions": "off",
             "noStaticElementInteractions": "off"
-          }
-        }
-      }
-    },
-    {
-      // This composite trigger contains removable tag buttons, so using a native button would
-      // create invalid nested interactive controls; Base UI supplies keyboard behavior.
-      "includes": ["registry/**/components/multi-select/index.tsx"],
-      "linter": {
-        "rules": {
-          "a11y": {
-            "useSemanticElements": "off"
-          }
-        }
-      }
-    },
-    {
-      // Biome's Tailwind parser rejects valid arbitrary variants such as `[[data-slot=x]+&]:` and
-      // dynamic `grid-cols-${n}` candidates, so the shorthand rule cannot run on these files.
-      "includes": [
-        "registry/**/components/auto-form/field-wrapper.tsx",
-        "registry/**/components/calendar/index.tsx",
-        "registry/**/components/dialog/index.tsx",
-        "registry/**/components/field/index.tsx",
-        "registry/**/components/input-group/index.tsx",
-        "registry/**/components/tabs/index.tsx"
-      ],
-      "linter": {
-        "rules": {
-          "nursery": {
-            "useTailwindShorthandClasses": "off"
-          }
-        }
-      }
-    },
-    {
-      // Biome infers `RegExp.prototype.exec` as never returning null, so it misreports the
-      // optional chaining these match-or-skip parsers rely on.
-      "includes": [
-        "registry/**/demo/bookstore/library-service.ts",
-        "registry/**/lib/protobuf-provider/humanize-validation-error.ts"
-      ],
-      "linter": {
-        "rules": {
-          "suspicious": {
-            "noUnnecessaryConditions": "off"
           }
         }
       }

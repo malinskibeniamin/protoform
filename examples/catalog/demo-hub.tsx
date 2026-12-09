@@ -58,7 +58,7 @@ for (const [path, load] of Object.entries(demoSourceModules)) {
   const usesSharedForm = demoCatalog.some((demo) => modulePathFor(demo) === path && demo.engine === 'react-hook-form');
   demoSourceComponents.set(
     path,
-    lazy(async () => {
+    lazy(async function loadDemoSourcePanel() {
       const demoSource = await load();
       const source = usesSharedForm
         ? `${demoSource}\n\n// Shared form implementation: demo/runtime/catalog-form-demo.tsx\n${catalogFormSource}`

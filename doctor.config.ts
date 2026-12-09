@@ -106,10 +106,6 @@ export default defineConfig({
           'react-doctor/no-react-children',
         ],
       },
-      {
-        files: ['examples/catalog/demo-hub.tsx'],
-        rules: ['react-doctor/display-name'],
-      },
     ],
   },
   lint: true,

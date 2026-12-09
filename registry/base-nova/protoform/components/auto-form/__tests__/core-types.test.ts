@@ -1,7 +1,17 @@
+import { expectTypeOf } from 'expect-type';
+
+import type { FormValues, InputProps } from '../../../lib/core/field-model';
 import type { ParsedField } from '../core-types';
+import type { DataProviderDependencyValues } from '../data-providers';
 import { getLabel, getPathInObject, sortFieldsByOrder } from '../field-utils';
 
 declare const { describe, expect, test }: typeof import('bun:test');
+
+test('keeps public dictionary interfaces indexable by string and number', () => {
+  expectTypeOf<keyof FormValues>().toEqualTypeOf<string | number>();
+  expectTypeOf<keyof InputProps>().toEqualTypeOf<string | number>();
+  expectTypeOf<keyof DataProviderDependencyValues>().toEqualTypeOf<string | number>();
+});
 
 describe('sortFieldsByOrder', () => {
   test('sorts by ascending order, treats missing order as 0, recurses into nested fields, and handles undefined input', () => {

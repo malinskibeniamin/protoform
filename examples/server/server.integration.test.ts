@@ -12,8 +12,9 @@ import { formExamplesService } from './service.js';
 let closeServer: (() => Promise<void>) | undefined;
 
 afterEach(async () => {
-  await closeServer?.();
+  const close = closeServer;
   closeServer = undefined;
+  await close?.();
 });
 
 describe('form example Connect server', () => {

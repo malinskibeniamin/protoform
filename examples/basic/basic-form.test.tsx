@@ -11,8 +11,9 @@ const emailPattern = /email/iu;
 let closeServer: (() => Promise<void>) | undefined;
 
 afterEach(async () => {
-  await closeServer?.();
+  const close = closeServer;
   closeServer = undefined;
+  await close?.();
 });
 
 describe('server-error form example', () => {
