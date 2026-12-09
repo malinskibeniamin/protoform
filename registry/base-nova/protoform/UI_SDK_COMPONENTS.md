@@ -1,6 +1,6 @@
 # Optional UI SDK enhancements
 
-Keep the canonical Base UI catalog and AutoForm. These additions use UI SDK `0.1.0-beta.13`;
+Keep the canonical shadcn catalog and AutoForm. The catalog and these additions use UI SDK `0.1.0-beta.24`;
 there is no parallel control catalog, new form contract, or automatic agent session.
 Declare `@layer ui-sdk;` before Tailwind on SDK pages. No SDK default stylesheet is installed.
 
@@ -20,7 +20,7 @@ Preferences use only explicitly supplied storage and must be enabled by the app.
 
 Install `ui-sdk-hooks` for async loading, shortcuts/hints, and opt-in saved preferences.
 Install `ui-sdk-agent-workbench` for the Rating agent demonstration. Both require the canonical
-controls above. The standard bundles install no SDK dependencies.
+controls above. The standard bundles already install matching SDK dependencies.
 
 ## Localized number stepping
 
@@ -48,11 +48,11 @@ Both modes enforce the same scoped Rating policy and human confirmation. Stoppin
 session or leaving the page removes browser registrations. The browser can read the SDK
 snapshot while enabled, so only opt in on pages whose exposed content is safe to share.
 
-The workbench exposes declared Rating actions only, not ordinary Base UI controls or saving.
+The workbench authorizes declared Rating actions only, not saving or editing ordinary controls.
 History restores UI values, never network effects. Source-specific undo preserves later human
 edits; reverting a staged preview restores its captured values and may overwrite later edits.
 Historical changes still require application authorization and confirmation. Cross-library
 modal/shortcut coordination remains application-owned.
 
 The shipped package docs and skill match the installed beta. No core internals are imported.
-Native shadcn-derived source and MIT provenance stay unchanged in `SHADCN_COMPONENTS.md`.
+The shadcn source and MIT provenance are in `SHADCN_COMPONENTS.md`.

@@ -1,8 +1,28 @@
 # Bundled shadcn components
 
-The bundle covers all 66 entries in the pinned official Base UI catalog. Compiler contracts check all 388 exports from its 63 primitive modules against independently generated upstream declarations, while allowing Protoform extensions. Styling and existing theme defaults are not byte-identical to shadcn; Radix, React Aria and AI Elements are separate APIs.
+The bundle covers the 66 entries in the pinned shadcn catalog. Compiler contracts check the official exports from its 63 primitive modules against independently generated upstream declarations, using the appropriate base for each component. Styling and theme defaults are not byte-identical to shadcn; Radix, React Aria and AI Elements are separate APIs.
 
 Code Block and Trace are included in `@protoform/protoform-shadcn` under `components/ui/code-block` and `components/ui/trace`. They are read-only presentation primitives; the JSON editor continues to use CodeMirror. No trace collection, network request or AI dependency is added.
+
+## UI SDK Nova imports
+
+Accordion, Avatar, Progress, and Scroll Area came from the
+official `ui-sdk-nova` registry via shadcn CLI `4.24.1` (`add` for source, `view` for
+declaration input). The exact styled registry source digests are pinned in
+`registry/shadcn-api-contracts/source-digests.json`. The same shadcn MIT notice covers
+these files. Both chart flavors install the same adapted controls at the existing paths;
+neither installs a second UI catalog. The runtime is UI SDK `0.1.0-beta.24`.
+
+Protoform preserves the wrapper paths, Tailwind defaults, state-driven classes, and
+accessibility semantics. Accordion follows the SDK keyboard pattern (Tab between triggers, Enter or Space to toggle) and receives SDK change details.
+Progress uses UI SDK's `format` option in place of Base UI's `getAriaValueText`. The registry adds the SDK runtime CSS layer before
+Tailwind; it does not create a session or expose any browser tools.
+
+Other components remain on Base UI. In particular, the official SDK Select does not
+accept Protoform's existing typed object values, and SDK popups normally render
+in place rather than through the Base UI positioner/portal API. A larger swap
+requires explicit migration of those contracts. AutoForm also stays free of UI SDK
+until its controls can move without adding a second engine to the initial payload.
 
 ## Source and license
 
@@ -44,7 +64,7 @@ New runtime/consumer dependencies: @shadcn/react 0.3.1, @tanstack/react-table 9.
 - The external resizable-panels Separator is locally bound as ResizeHandlePrimitive to distinguish it from Protoform’s unrelated Separator design-system component. MultiSelect’s existing conditional primitive is similarly named OptionPrimitive. These are identity-preserving aliases, not design-system exceptions.
 - Pagination uses the existing buttonVariants on its native links; it does not rely on an asChild-to-render rewrite that breaks the installed Protoform Button API. Item separators are presentation list children when inside ItemGroup.
 
-### Additional immutable registry input digests
+### Historical Base UI import digests
 
 Exact UTF-8 file bytes returned by shadcn view, before the local adaptations above:
 
@@ -92,7 +112,7 @@ The source-only registry/shadcn-api-contracts fixtures pin official base-nova in
 
 - Button and Badge accept render composition and all official variant names. Button accepts nativeButton, focusableWhenDisabled and Base UI state callbacks. Protoform asChild/as, loading, icons, grouping and extra variants remain. Legacy asChild links retain native link semantics; shadcn render composition follows Base UI semantics. Explicit default size/variant aliases are available without changing Protoform's existing omitted-prop defaults.
 - Combobox supports the complete compositional surface, including chips, collection, empty state, trigger/value and useComboboxAnchor. The existing options/onChange convenience API remains; items/children selects the official generic Root API. Select supports typed string, numeric, object and multiple values, rather than rejecting non-strings.
-- Base UI change callbacks retain their event details and cancellation. Native DOM event props such as onAnimationStart and onDragStart reach the rendered element unchanged. Animated parts use CSS transitions driven by Base UI state attributes and honor reduced-motion preferences; Protoform does not install Motion or accept Motion `transition` props. Hosts that want Motion can install it and pass a Motion element through render. TabsContent accepts animation="none" for panels that should switch instantly, as AutoForm's mode panels do.
+- Controls still using Base UI retain its event details and cancellation. SDK controls use the SDK change details. Native DOM event props such as onAnimationStart and onDragStart reach the rendered element unchanged. Animated parts use CSS transitions driven by Base UI state attributes and honor reduced-motion preferences; Protoform does not install Motion or accept Motion `transition` props. Hosts that want Motion can install it and pass a Motion element through render. TabsContent accepts animation="none" for panels that should switch instantly, as AutoForm's mode panels do.
 - ToggleGroup uses shadcn's array-valued contract when no Protoform discriminator is supplied. Explicit type="single"/"multiple", or a string value/defaultValue, selects the existing convenience contract. Uncontrolled legacy groups that omit both a value and type must specify type="single". Official multiple selection and standalone ToggleGroupItem are supported.
 - Slider preserves array-valued callers and infers their callback arrays. Numeric value/defaultValue uses the official numeric callback and a single thumb. For the former numeric-to-array normalization, supply an array value instead.
 - CodeBlockContent exposes a native pre element/ref through the Base UI Scroll Area render API, retaining a named keyboard-scrollable viewport. AlertAction, PopoverHeader/Title/Description, tabsListVariants and the line TabsList variant are included. Native input size, Calendar locale, positioner offsets, render/state props and native element refs are preserved. Custom Switch renders retain keyboard operation; controlled Slider thumbs keep their focus across repeated keyboard changes.

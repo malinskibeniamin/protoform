@@ -50,7 +50,9 @@ test('installed WebMCP opt-in invokes SDK tools with policy and unregisters on d
       if (!(tools instanceof Map)) {
         throw new TypeError('Tool registry missing');
       }
-      return [...tools.keys()].filter((key: unknown) => typeof key === 'string');
+      return [...tools.keys()]
+        .filter((key: unknown) => typeof key === 'string')
+        .sort((left, right) => left.localeCompare(right));
     });
   const call = (name: string, input: unknown) =>
     page.evaluate(
@@ -69,7 +71,7 @@ test('installed WebMCP opt-in invokes SDK tools with policy and unregisters on d
     call('act', { steps: [{ ref, action: 'setValue', args: [value] }] });
   expect(await names()).toStrictEqual([]);
   await page.getByRole('button', { name: 'Enable WebMCP agent', exact: true }).click();
-  await expect.poll(names).toStrictEqual(['snapshot', 'act', 'query']);
+  await expect.poll(names).toStrictEqual(['act', 'query', 'snapshot']);
   const snapshot = JSON.stringify(await call('snapshot', {}));
   expect(snapshot).toContain('Review confidence');
   expect(snapshot).toContain('[redacted]');

@@ -1,11 +1,15 @@
-import { ScrollArea as ScrollAreaPrimitive } from '@base-ui/react/scroll-area';
+import { ScrollArea as ScrollAreaRoot, ScrollAreaScrollbar } from '@ui-sdk/react/scroll-area';
 import type * as React from 'react';
 
-declare function ScrollArea({ className, children, ...props }: ScrollAreaPrimitive.Root.Props): React.JSX.Element;
+declare function ScrollArea({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof ScrollAreaRoot>): React.JSX.Element;
 declare function ScrollBar({
   className,
   orientation,
   ...props
-}: ScrollAreaPrimitive.Scrollbar.Props): React.JSX.Element;
+}: React.ComponentProps<typeof ScrollAreaScrollbar>): React.JSX.Element;
 
 export { ScrollArea, ScrollBar };

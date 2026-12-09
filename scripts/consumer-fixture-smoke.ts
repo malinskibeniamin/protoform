@@ -155,6 +155,10 @@ function servePublic() {
 }
 
 async function assertInstalled() {
+  const css = await readFile(join(fixture, 'app', 'globals.css'), 'utf8');
+  if (!css.trimStart().startsWith('@layer ui-sdk;')) {
+    throw new Error('The registry must reserve the UI SDK cascade layer before Tailwind imports');
+  }
   const expected = [
     'components/protoform-bookstore/bookstore-demo.tsx',
     'components/protoform-bookstore/create-book-form.tsx',

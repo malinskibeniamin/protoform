@@ -10,7 +10,7 @@ import catalog from '../registry/shadcn-catalog.json' with { type: 'json' };
 const registrySchema = z.array(
   z.object({ name: z.string(), files: z.array(z.object({ path: z.string(), content: z.string() })) })
 );
-const [sourcePath] = process.argv.slice(2);
+const [sourcePath, mode] = process.argv.slice(2);
 if (sourcePath === undefined) {
   throw new Error('Pass the pinned shadcn view JSON file. See registry/shadcn-api-contracts/README.md.');
 }
@@ -40,7 +40,11 @@ function normalizeDeclaration(content: string, name: string) {
 }
 
 try {
-  const files = catalog.components.map(({ name }) => {
+  const entries =
+    mode === '--partial'
+      ? catalog.components.filter(({ name }) => input.some((item) => item.name === name))
+      : catalog.components;
+  const files = entries.map(({ name }) => {
     const source = input
       .find((item) => item.name === name)
       ?.files.find((file) => basename(file.path) === `${name}.tsx`);
@@ -53,7 +57,7 @@ try {
     }
     const path = join(temporary, `${name}.tsx`);
     const content = source.content
-      .replaceAll('@/registry/base-nova/ui/', './')
+      .replaceAll(/@\/(?:registry\/(?:base|ui-sdk)-nova\/ui|components\/ui)\//gu, './')
       .replaceAll('from "cn"', `from "${join(root, 'registry/base-nova/protoform/lib/utils')}"`);
     writeFileSync(path, content);
     return path;
@@ -122,10 +126,22 @@ try {
     tests.push(`test('${name} accepts the pinned shadcn public props', () => {\n${assertions.join('\n')}\n});`);
   }
   const contracts = join(root, 'registry/shadcn-api-contract.test.ts');
-  writeFileSync(
-    contracts,
-    `${imports.join('\n')}\n\ndeclare const { test }: typeof import('bun:test');\n\n${tests.join('\n\n')}\n`
-  );
+  if (mode === '--partial') {
+    const existing = readFileSync(contracts, 'utf8');
+    const testsByName = new Map(entries.map(({ name }, index) => [name, tests[index]]));
+    writeFileSync(
+      contracts,
+      existing.replaceAll(
+        /^test\('([a-z-]+) accepts the pinned shadcn public props'[\s\S]*?^\}\);/gmu,
+        (block, name: string) => testsByName.get(name) ?? block
+      )
+    );
+  } else {
+    writeFileSync(
+      contracts,
+      `${imports.join('\n')}\n\ndeclare const { test }: typeof import('bun:test');\n\n${tests.join('\n\n')}\n`
+    );
+  }
   execFileSync('bunx', ['--no-install', 'oxlint', '--config', '.oxlintrc.jsonc', '--fix', output, contracts], {
     cwd: root,
     stdio: 'inherit',
