@@ -25,7 +25,8 @@ export const inputVariants = cva(
         sm: 'h-7 px-2 py-1 text-sm file:h-5',
       },
       variant: {
-        group: 'rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 dark:bg-transparent',
+        group:
+          'rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent',
         password: 'pr-10',
         standard: '',
       },
@@ -322,6 +323,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     };
     const inputElement = (
       <input
+        data-slot="input"
         {...props}
         aria-describedby={props['aria-describedby'] ?? fieldCtx.errorId}
         aria-invalid={props['aria-invalid'] ?? (fieldCtx.invalid || undefined)}
@@ -334,7 +336,6 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           className
         )}
         data-end-adornment={Boolean(endWidth)}
-        data-slot="input"
         data-start-adornment={Boolean(startWidth)}
         data-testid={testId}
         inputMode={mode.inputMode}

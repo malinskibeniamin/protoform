@@ -13,7 +13,8 @@ const textareaVariants = cva(
     },
     variants: {
       variant: {
-        group: 'rounded-none border-0 bg-transparent py-3 shadow-none focus-visible:ring-0 dark:bg-transparent',
+        group:
+          'rounded-none border-0 bg-transparent py-3 shadow-none focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent',
       },
       resize: {
         auto: 'field-sizing-content',
