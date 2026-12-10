@@ -2,6 +2,7 @@
 
 import type { DescMethod } from '@bufbuild/protobuf';
 import { useState } from 'react';
+import { DevTool } from 'react-hook-form/devtools';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { AutoForm } from '@/registry/base-nova/protoform/components/auto-form';
@@ -56,7 +57,9 @@ export function CatalogFormDemo({
         onSubmit={(values) => setSubmittedValue(formatSubmittedValue(values))}
         schema={schema}
         withSubmit
-      />
+      >
+        <DevTool id={`protoform-demo-${schemaKey}`} placement="bottom-right" />
+      </AutoForm>
       {submittedValue ? (
         <Alert role="status" variant="success">
           <AlertTitle>Submitted protobuf value</AlertTitle>

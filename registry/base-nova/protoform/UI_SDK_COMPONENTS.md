@@ -1,8 +1,9 @@
 # Optional UI SDK enhancements
 
-Keep the canonical Base UI catalog and AutoForm. These additions use UI SDK `0.1.0-beta.13`;
+Keep the canonical Base UI catalog and AutoForm. These additions use UI SDK `0.1.0-beta.24`;
 there is no parallel control catalog, new form contract, or automatic agent session.
-Declare `@layer ui-sdk;` before Tailwind on SDK pages. No SDK default stylesheet is installed.
+Import `@ui-sdk/core/layer.css` before Tailwind on SDK pages. It declares the SDK cascade layer
+and preserves server-rendered hidden content before hydration; no SDK default theme is installed.
 
 ## Install
 

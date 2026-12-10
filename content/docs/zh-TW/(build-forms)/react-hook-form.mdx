@@ -52,6 +52,51 @@ export function SignupForm() {
 回傳值是完整的 `UseFormReturn`，因此仍可使用既有的 `Controller`、`useFieldArray`、
 `watch`、`reset`、resolver 選項，以及較少見的 React Hook Form 模式。
 
+## 內建 DevTools
+
+Protoform 安裝 React Hook Form 7.93.0 或更新版本，包含
+[內建 DevTools](https://github.com/react-hook-form/react-hook-form/releases/tag/v7.93.0)。
+不必安裝額外的 DevTools 套件。請從獨立進入點匯入，並傳入 `useProtoForm` 回傳的原生 control：
+
+```tsx
+import { DevTool } from "react-hook-form/devtools";
+
+export function SignupForm() {
+  const form = useProtoForm(SignupRequestSchema);
+
+  return (
+    <>
+      <form onSubmit={form.handleSubmit((values) => console.log(form.createMessage(values)))}>
+        <input aria-label="Email" {...form.register("email")} />
+        <button type="submit">Save</button>
+      </form>
+      <DevTool control={form.control} />
+    </>
+  );
+}
+```
+
+對於 React Hook Form 產生的表單，請將 DevTools 放在 `AutoForm` 內渲染。
+現有的 `FormProvider` 會提供 control，不需要 Protoform 專用的包裝元件：
+
+```tsx
+import { DevTool } from "react-hook-form/devtools";
+import { AutoForm } from "@/components/auto-form";
+
+export function GeneratedSignupForm() {
+  return (
+    <AutoForm schema={SignupRequestSchema} onSubmit={(values) => console.log(values)}>
+      <DevTool id="signup" placement="bottom-right" />
+    </AutoForm>
+  );
+}
+```
+
+React Hook Form 目錄範例預設包含檢查器。點選粉紅色按鈕即可檢查值、錯誤、touched 和 dirty 欄位及表單狀態；
+編輯會持續連接同一份表單。使用者透過渲染 `DevTool` 明確啟用：一般 hook 和 AutoForm bundle 都不會匯入它。
+請只在可信任的除錯環境中掛載，因為它會顯示包括機密在內的原始欄位值，不會套用 Protoform 提交預覽的遮蔽處理。
+此 v7 進入點與下方的實驗性 v8 適配器相互獨立。
+
 ## 使用原生 Form 元件提交
 
 從 React Hook Form 匯入 [`Form`](https://react-hook-form.com/docs/useform/form)，不要使用 UI

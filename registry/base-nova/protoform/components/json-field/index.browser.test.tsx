@@ -43,6 +43,23 @@ test('submits the current JSON edit without waiting for a debounce', async () =>
   expect(onSubmit).toHaveBeenCalledWith({ theme: 'light' });
 });
 
+test('replaces a malformed JSON draft with native selection deletion and typing', async () => {
+  const onSubmit = rs.fn();
+  render(<JsonForm onSubmit={onSubmit} />);
+  await screen.findByRole('textbox', { name: 'JSON value' });
+  const editor = page.getByRole('textbox', { name: 'JSON value' });
+  await editor.press('ControlOrMeta+A');
+  await editor.press('Backspace');
+  await editor.pressSequentially('{"enabled": tru}');
+  await expect.element(editor).toHaveText('{"enabled": tru}');
+  await editor.press('ControlOrMeta+A');
+  await editor.press('Backspace');
+  await editor.pressSequentially('{"enabled":true,"theme":"recovered"}');
+  await expect.element(editor).toHaveText('{"enabled":true,"theme":"recovered"}');
+  await page.getByRole('button', { name: 'Save' }).click();
+  expect(onSubmit).toHaveBeenCalledWith({ enabled: true, theme: 'recovered' });
+});
+
 test('auto-closes brackets, indents new lines and undoes edits like the former basic setup', async () => {
   const onChange = rs.fn();
   render(<JSONField onChange={onChange} schema={{ type: 'array' }} showPlaceholder={false} value={[]} />);

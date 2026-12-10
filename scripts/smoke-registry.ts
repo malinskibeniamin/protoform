@@ -61,9 +61,11 @@ for (const name of expectedItems) {
   for (const dependency of dependencies) {
     if (
       (dependency === 'react-hook-form' || dependency.startsWith('react-hook-form@')) &&
-      dependency !== 'react-hook-form@^7.92.0'
+      dependency !== 'react-hook-form@^7.93.0'
     ) {
-      throw new Error(`${path} must require react-hook-form@^7.92.0 so consumers receive the lifecycle fixes`);
+      throw new Error(
+        `${path} must require react-hook-form@^7.93.0 so consumers receive built-in DevTools and the lifecycle fixes`
+      );
     }
   }
   if (item.name !== name) {

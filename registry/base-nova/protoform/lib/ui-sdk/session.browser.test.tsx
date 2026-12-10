@@ -1,5 +1,5 @@
 import { page } from '@rstest/browser';
-import { act, render } from '@rstest/browser-react';
+import { render } from '@rstest/browser-react';
 import { expect, test } from '@rstest/core';
 import { Button } from '@ui-sdk/react/button';
 import { stageChanges } from '@ui-sdk/react/history';
@@ -65,14 +65,13 @@ test('requires authorization and separate confirmation, exposes only declared ac
     const unauthorizedChange = await change();
     expect(unauthorizedChange.ok).toBe(false);
     permit = true;
-    await act(async () => {
-      const authorizedChange = await change();
-      expect(authorizedChange.ok).toBe(true);
-    });
+    const authorizedChange = await change();
+    expect(authorizedChange.ok).toBe(true);
     await expect.element(page.getByRole('textbox', { name: 'Session name' })).toHaveValue('Atlas');
-    await act(async () => {
-      await session.agent.act({ steps: [{ ref: 'Session name', action: 'setValue', args: ['Blocked'] }] });
+    const canceledChange = await session.agent.act({
+      steps: [{ ref: 'Session name', action: 'setValue', args: ['Blocked'] }],
     });
+    expect(canceledChange.ok).toBe(false);
     await expect.element(page.getByRole('textbox', { name: 'Session name' })).toHaveValue('Atlas');
     const confirm = () => session.agent.act({ steps: [{ ref: 'Apply local record', action: 'press' }] });
     const unconfirmedSave = await confirm();
@@ -84,9 +83,10 @@ test('requires authorization and separate confirmation, exposes only declared ac
     });
     expect(confirmedSave.ok).toBe(true);
     await expect.element(page.getByLabel('Local save count')).toHaveText('1');
-    await act(async () => {
-      await session.agent.act({ steps: [{ ref: 'Session secret', action: 'setValue', args: ['replacement-secret'] }] });
+    const secretChange = await session.agent.act({
+      steps: [{ ref: 'Session secret', action: 'setValue', args: ['replacement-secret'] }],
     });
+    expect(secretChange.ok).toBe(true);
     expect(JSON.stringify(observed)).not.toContain('replacement-secret');
     expect(JSON.stringify(session.history.entries())).not.toContain('replacement-secret');
     expect(observed.some((changeEvent) => changeEvent.source === 'agent')).toBe(true);
@@ -132,9 +132,10 @@ test('observe, seek, staging and source undo preserve later human edits', async 
   });
   try {
     await render(<Controls />);
-    await act(async () => {
-      await session.agent.act({ steps: [{ ref: 'Session name', action: 'setValue', args: ['Atlas'] }] });
+    const result = await session.agent.act({
+      steps: [{ ref: 'Session name', action: 'setValue', args: ['Atlas'] }],
     });
+    expect(result.ok).toBe(true);
     expect(await session.history.seek(0)).toStrictEqual([]);
     await expect.element(page.getByRole('textbox', { name: 'Session name' })).toHaveValue('Apollo');
     expect(await session.history.seek(session.history.entries().length)).toStrictEqual([]);

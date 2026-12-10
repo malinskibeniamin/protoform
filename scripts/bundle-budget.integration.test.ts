@@ -139,6 +139,7 @@ describe('bundle budgets', () => {
     );
     expect(initialModules.some((file) => file.includes('/node_modules/react/'))).toBe(true);
     const allModules = chunks.flatMap((chunk) => chunk.modules);
+    expect(allModules.some((file) => /\/react-hook-form\/dist\/devtools(?:[/.]|$)/u.test(file))).toBe(false);
     expect(
       initialModules.filter((file) =>
         /\/node_modules\/(?:@codemirror|@uiw\/react-codemirror|react-day-picker|date-fns)\//u.test(file)

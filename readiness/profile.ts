@@ -79,16 +79,16 @@ export interface ReadinessCategory {
 
 export const readinessProfile = {
   dependencyRanges: {
-    '@bufbuild/cel': '0.6.1',
+    '@bufbuild/cel': '^0.6.2',
     '@bufbuild/protobuf': '^2.17.0',
-    '@bufbuild/protovalidate': '^1.3.0',
+    '@bufbuild/protovalidate': '^1.3.2',
     '@standard-schema/spec': '^1.1.0',
-    '@tanstack/react-form': '^1.33.5',
+    '@tanstack/react-form': '^1.33.6',
     'final-form': '^5.0.1',
     formik: '^2.4.9',
     react: '^19.3.1',
     'react-final-form': '^7.0.1',
-    'react-hook-form': '^7.92.0',
+    'react-hook-form': '^7.93.0',
   },
   reviewedAt: '2026-09-29',
   version: 3,
