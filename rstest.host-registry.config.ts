@@ -11,11 +11,11 @@ export default defineConfig({
     name,
     env: { PROTOFORM_SCREENSHOT_PROJECT: name, PROTOFORM_SCREENSHOT_STYLE: 'consumer' },
     include: [
-      'scripts/host-consumer.browser.spec.ts',
-      'scripts/reliability-consumer.browser.spec.ts',
-      'scripts/chart-consumer.browser.spec.ts',
-      'scripts/agent-consumer.browser.spec.ts',
-      'scripts/hooks-consumer.browser.spec.ts',
+      'scripts/host-consumer.browser.test.ts',
+      'scripts/reliability-consumer.browser.test.ts',
+      'scripts/chart-consumer.browser.test.ts',
+      'scripts/agent-consumer.browser.test.ts',
+      'scripts/hooks-consumer.browser.test.ts',
     ],
     extends: definePlaywrightConfig({
       contextOptions: { baseURL: hostBaseURL, viewport, locale: 'en-US', timezoneId: 'UTC' },

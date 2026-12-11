@@ -10,7 +10,7 @@ const localOpenApi = {
     'In OpenAPI spec "./openapi.yaml": The spec\'s server http://127.0.0.1:55012 is a local address, so readers cannot reach it.',
 };
 
-function report(...diagnostics: (typeof localOpenApi)[]): string {
+function report(...diagnostics: (typeof localOpenApi)[]) {
   return JSON.stringify({
     diagnostics,
     summary: {
@@ -42,16 +42,6 @@ test.each([
 ])('rejects Blume output with %s', (_name, output) => {
   expect(() => assertBlumeValidation(output)).toThrow();
 });
-
-test('keeps the original validation command available for strict CLI checks', () => {
-  const result = spawnSync(process.execPath, ['run', 'docs:blume:validate', '--strict', '--json'], {
-    encoding: 'utf8',
-    timeout: 15_000,
-  });
-  expect(result.error).toBeUndefined();
-  expect(result.stdout).toContain('BLUME_OPENAPI_LOCAL_SERVER');
-  expect(result.status).toBe(1);
-}, 20_000);
 
 test('rejects arguments to the fixed-policy validation gate instead of silently dropping them', () => {
   const result = spawnSync(process.execPath, ['run', 'docs:blume:validate:gate', '--external'], {

@@ -36,18 +36,15 @@ test('budgets static, shared and deferred modules once across cycles', async () 
   expect(result.deferredGzipBytes).toBe(gzipSync('import "./shared.js"; export const value = 1;').byteLength);
 });
 
-test('does not silently exclude missing deferred modules from the budget', async () => {
-  await Promise.resolve(
-    expect(
-      measureJavaScriptPayload({ deferred: [], initial: ['https://docs.test/entry.js'] }, (url) => {
-        if (url.endsWith('/entry.js')) {
-          return 'import("./missing.js")';
-        }
-        throw new Error(`Missing module ${url}`);
-      })
-    ).rejects.toThrow('Missing module https://docs.test/missing.js')
-  );
-});
+test('does not silently exclude missing deferred modules from the budget', () =>
+  expect(
+    measureJavaScriptPayload({ deferred: [], initial: ['https://docs.test/entry.js'] }, (url) => {
+      if (url.endsWith('/entry.js')) {
+        return 'import("./missing.js")';
+      }
+      throw new Error(`Missing module ${url}`);
+    })
+  ).rejects.toThrow('Missing module https://docs.test/missing.js'));
 
 test('bounds outstanding module reads for large route graphs', async () => {
   let outstanding = 0;

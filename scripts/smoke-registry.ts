@@ -104,7 +104,7 @@ const dependencyItemSchema = z.object({
   registryDependencies: z.array(z.string()).optional(),
 });
 
-function includesPackage(dependencies: string[] | undefined, name: string): boolean {
+function includesPackage(dependencies: string[] | undefined, name: string) {
   return dependencies?.some((dependency) => dependency === name || dependency.startsWith(`${name}@`)) ?? false;
 }
 const protoformReact = dependencyItemSchema.parse(JSON.parse(readFileSync('public/r/protoform-react.json', 'utf8')));

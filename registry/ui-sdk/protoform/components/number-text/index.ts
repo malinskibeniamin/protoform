@@ -2,7 +2,7 @@ import { decimalsOf, numberFormatter, parseNumber, roundTo } from '@ui-sdk/core/
 
 export function createNumberTextStepper(locale: string) {
   const formatter = numberFormatter(locale, { maximumFractionDigits: 20 });
-  return (text: string, delta: number): string | null => {
+  return (text: string, delta: number) => {
     const value = text.trim() === '' ? 0 : parseNumber(text, locale);
     if (value === null || !Number.isFinite(value) || !Number.isFinite(delta) || delta === 0) {
       return null;
