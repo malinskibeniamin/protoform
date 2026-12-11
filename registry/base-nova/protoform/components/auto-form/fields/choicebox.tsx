@@ -29,6 +29,7 @@ function ChoiceboxFieldComponent({ error, field, id, inputProps, label }: AutoFo
     >
       {options.map((option) => (
         <ChoiceboxItem
+          aria-invalid={Boolean(error)}
           disabled={inputProps['disabled']}
           key={option.value}
           testId={testIds.option(option.value)}

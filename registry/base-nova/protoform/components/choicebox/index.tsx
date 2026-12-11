@@ -23,12 +23,13 @@ export const ChoiceboxItem = forwardRef<HTMLButtonElement, ChoiceboxItemProps>(
   ({ className, children, testId, size, ...props }, ref) => (
     <RadioGroupPrimitive.Root
       {...props}
-      className="group"
+      className="group outline-hidden"
       nativeButton
       ref={ref}
       render={renderWithDataState('button')}
     >
       <Card
+        aria-invalid={props['aria-invalid']}
         className={cn('flex cursor-pointer flex-row items-start justify-between text-left', className)}
         data-testid={testId}
         size={size}

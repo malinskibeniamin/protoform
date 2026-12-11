@@ -1,5 +1,6 @@
 import { describe, expect, test } from '@rstest/core';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import '@/registry/base-nova/protoform/lib/protobuf-provider/auto-form-example-annotations';
 
@@ -53,6 +54,45 @@ const buildValidProtoDefaults = () => ({
 });
 
 describe('autoForm – field rendering', () => {
+  for (const fieldType of ['radio', 'choicebox']) {
+    test(`propagates validation to each ${fieldType} option and clears it on recovery`, async () => {
+      const user = userEvent.setup();
+      const schema = createMockProvider(
+        [
+          {
+            key: 'environment',
+            type: 'select',
+            required: true,
+            fieldConfig: { fieldType },
+            options: [
+              ['development', 'Development'],
+              ['production', 'Production'],
+            ],
+          },
+        ],
+        {},
+        (values) =>
+          values['environment']
+            ? { data: values, success: true }
+            : { success: false, errors: [{ path: ['environment'], message: 'Choose an environment' }] }
+      );
+      render(<AutoForm schema={schema} withSubmit />);
+      await user.click(screen.getByRole('button', { name: 'Submit' }));
+      await screen.findByText('Choose an environment');
+      const options = screen.getAllByRole('radio');
+      expect(options).toHaveLength(2);
+      for (const option of options) {
+        expect(option).toHaveAttribute('aria-invalid', 'true');
+      }
+      await user.click(screen.getByRole('radio', { name: 'Production' }));
+      await user.click(screen.getByRole('button', { name: 'Submit' }));
+      await waitFor(() => expect(screen.queryByText('Choose an environment')).not.toBeInTheDocument());
+      for (const option of options) {
+        expect(option).toHaveAttribute('aria-invalid', 'false');
+      }
+    });
+  }
+
   test('selects built-in renderers and anchors root rows and the submit action', () => {
     const schema = createMockProvider(
       [

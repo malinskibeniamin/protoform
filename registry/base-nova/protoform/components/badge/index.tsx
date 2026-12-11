@@ -8,7 +8,7 @@ import type { SharedProps } from '@/registry/base-nova/protoform/lib/utils';
 import { cn } from '@/registry/base-nova/protoform/lib/utils';
 
 const badgeVariants = cva(
-  'inline-flex max-w-full shrink-0 items-center justify-center truncate rounded-md border font-medium transition selection:bg-selected selection:text-selected-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none',
+  'inline-flex max-w-full shrink-0 items-center justify-center truncate rounded-md border font-medium outline-hidden transition selection:bg-selected selection:text-selected-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none',
   {
     defaultVariants: {
       size: 'md',
@@ -42,7 +42,7 @@ const badgeVariants = cva(
         'info-outline': 'border-primary bg-transparent text-primary [a&]:hover:bg-primary/10',
         neutral: 'border-transparent bg-muted text-muted-foreground [a&]:hover:bg-foreground/15',
         'neutral-inverted': 'border-transparent bg-muted [a&]:hover:bg-muted',
-        'neutral-outline': 'border border-primary-foreground! [a&]:hover:bg-muted',
+        'neutral-outline': 'border border-primary-foreground [a&]:hover:bg-muted',
 
         outline: 'border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground',
 
@@ -56,7 +56,7 @@ const badgeVariants = cva(
 
         simple: 'text-secondary-foreground [a&]:hover:bg-muted',
         'simple-inverted': 'text-secondary-foreground [a&]:hover:bg-muted',
-        'simple-outline': 'border border-primary-foreground! text-secondary-foreground [a&]:hover:bg-muted',
+        'simple-outline': 'border border-primary-foreground text-secondary-foreground [a&]:hover:bg-muted',
 
         success: 'border-transparent bg-primary text-primary-foreground [a&]:hover:bg-primary/90',
         'success-inverted': 'border-transparent bg-primary/10 text-primary [a&]:hover:bg-primary/15',

@@ -53,6 +53,54 @@ export function SignupForm() {
 Zwracana wartość to kompletny obiekt `UseFormReturn`, dzięki czemu istniejące `Controller`, `useFieldArray`,
 `watch`, `reset`, opcje resolvera i mniej typowe wzorce React Hook Form pozostają dostępne.
 
+## Wbudowane DevTools
+
+Protoform instaluje React Hook Form w wersji 7.93.0 lub nowszej, z
+[wbudowanymi DevTools](https://github.com/react-hook-form/react-hook-form/releases/tag/v7.93.0).
+Nie potrzebujesz osobnego pakietu DevTools. Zaimportuj oddzielny punkt wejścia i przekaż natywny
+control zwracany przez `useProtoForm`:
+
+```tsx
+import { DevTool } from "react-hook-form/devtools";
+
+export function SignupForm() {
+  const form = useProtoForm(SignupRequestSchema);
+
+  return (
+    <>
+      <form onSubmit={form.handleSubmit((values) => console.log(form.createMessage(values)))}>
+        <input aria-label="Email" {...form.register("email")} />
+        <button type="submit">Save</button>
+      </form>
+      <DevTool control={form.control} />
+    </>
+  );
+}
+```
+
+W formularzach generowanych przez React Hook Form umieść DevTools wewnątrz `AutoForm`.
+Istniejący `FormProvider` dostarcza control, więc nie potrzebujesz dodatkowego komponentu Protoform:
+
+```tsx
+import { DevTool } from "react-hook-form/devtools";
+import { AutoForm } from "@/components/auto-form";
+
+export function GeneratedSignupForm() {
+  return (
+    <AutoForm schema={SignupRequestSchema} onSubmit={(values) => console.log(values)}>
+      <DevTool id="signup" placement="bottom-right" />
+    </AutoForm>
+  );
+}
+```
+
+Dema React Hook Form w katalogu domyślnie zawierają inspektor. Różowy przycisk pozwala sprawdzić
+wartości, błędy, pola touched i dirty oraz stan formularza; edycje dotyczą tego samego formularza.
+Użytkownicy biblioteki włączają go przez renderowanie `DevTool`: zwykłe hooki i pakiety AutoForm
+nigdy go nie importują. Montuj go wyłącznie w zaufanych środowiskach debugowania, ponieważ pokazuje
+surowe wartości pól, w tym sekrety; nie stosuje redakcji podglądu wysłanych danych Protoform.
+Ten punkt wejścia v7 jest niezależny od eksperymentalnego adaptera v8 opisanego poniżej.
+
 ## Przesyłanie przez natywny komponent Form
 
 Zaimportuj [`Form` z React Hook Form](https://react-hook-form.com/docs/useform/form), a nie alias

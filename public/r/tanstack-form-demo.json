@@ -4,7 +4,7 @@
   "title": "TanStack Form interoperability",
   "description": "Use the same generated field model through the optional TanStack Form adapter.",
   "dependencies": [
-    "@tanstack/react-form@^1.33.5"
+    "@tanstack/react-form@^1.33.6"
   ],
   "registryDependencies": [
     "@protoform/protoform-demo-fixtures",

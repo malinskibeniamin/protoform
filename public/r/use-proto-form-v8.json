@@ -5,7 +5,7 @@
   "description": "Experimental React Hook Form v8 beta adapter with protobuf messages, update masks, oneofs, and Connect/gRPC field violations.",
   "dependencies": [
     "@bufbuild/protobuf@^2.17.0",
-    "@connectrpc/connect@^2.3.0",
+    "@connectrpc/connect@^2.3.2",
     "react-hook-form-v8@npm:react-hook-form@8.0.0-beta.5"
   ],
   "registryDependencies": [

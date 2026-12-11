@@ -23,7 +23,7 @@ test('publishes focused feature and AIP catalogs with working live forms', async
       name: 'AIP-133 Standard methods: Create',
     })
   ).toBeVisible();
-  await expect(content.getByText('React Hook Form', { exact: true })).toBeVisible({
+  await expect(content.getByText('React Hook Form', { exact: true }).filter({ visible: true })).toBeVisible({
     timeout: 30_000,
   });
 
@@ -49,7 +49,9 @@ test('keeps a representative generated form within a narrow viewport', async ({ 
   await page.goto('/docs/aip-131-standard-methods-get');
   await expect(page).toHaveURL(aipGetHubUrl);
   const content = page.locator('#blume-content');
-  await expect(content.getByText('React Hook Form', { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(content.getByText('React Hook Form', { exact: true }).filter({ visible: true })).toBeVisible({
+    timeout: 30_000,
+  });
   await content.getByRole('textbox', { name: 'Name' }).fill('publishers/acme/books/protoform-guide');
   await content.getByRole('button', { name: 'Submit' }).click();
   await expect(content.getByRole('status')).toContainText('protoform-guide', {

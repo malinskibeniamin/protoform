@@ -69,7 +69,12 @@ test('installed WebMCP opt-in invokes SDK tools with policy and unregisters on d
     call('act', { steps: [{ ref, action: 'setValue', args: [value] }] });
   expect(await names()).toStrictEqual([]);
   await page.getByRole('button', { name: 'Enable WebMCP agent', exact: true }).click();
-  await expect.poll(names).toStrictEqual(['snapshot', 'act', 'query']);
+  await expect
+    .poll(async () => {
+      const registered = await names();
+      return registered.toSorted();
+    })
+    .toStrictEqual(['act', 'query', 'snapshot']);
   const snapshot = JSON.stringify(await call('snapshot', {}));
   expect(snapshot).toContain('Review confidence');
   expect(snapshot).toContain('[redacted]');

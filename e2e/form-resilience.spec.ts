@@ -7,6 +7,7 @@ test('underlines invalid JSON and explains the syntax error inline @cross-browse
   const control = page.getByTestId('autoform-field-object-value-control');
   const editor = control.getByRole('textbox');
   await editor.press('ControlOrMeta+A');
+  await editor.press('Backspace');
   await editor.pressSequentially('{"enabled": tru}');
   await expect(editor).toHaveAttribute('aria-invalid', 'true');
   await expect(control.getByRole('alert')).toContainText('Invalid JSON');
@@ -19,6 +20,7 @@ test('underlines invalid JSON and explains the syntax error inline @cross-browse
   await expect(page.getByRole('status')).toHaveCount(0);
   await expect(editor).toHaveText('{"enabled": tru}');
   await editor.press('ControlOrMeta+A');
+  await editor.press('Backspace');
   await editor.pressSequentially('{"enabled":true,"theme":"recovered"}');
   await expect(editor).toHaveText('{"enabled":true,"theme":"recovered"}');
   await expect(control.locator('.cm-lintRange-error, .cm-lintPoint-error')).toHaveCount(0);

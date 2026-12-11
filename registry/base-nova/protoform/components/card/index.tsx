@@ -24,7 +24,7 @@ const cardVariants = cva(
       },
       variant: {
         choice:
-          'rounded-md border-2 border-solid p-4 shadow-none transition-all group-data-[state=checked]:border-selected! hover:shadow-lg',
+          'rounded-md border-2 border-solid p-4 shadow-none transition-all group-focus-visible:not-aria-invalid:border-ring group-focus-visible:not-aria-invalid:ring-3 group-focus-visible:not-aria-invalid:ring-ring/50 group-data-[state=checked]:not-aria-invalid:group-not-focus-visible:border-selected hover:shadow-lg aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40',
         elevated: 'shadow-lg',
         ghost: 'border-0 bg-transparent shadow-none dark:bg-transparent',
         outlined: 'border-1',

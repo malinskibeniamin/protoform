@@ -142,7 +142,9 @@ test('has no serious accessibility violations across representative form states'
 
   await page.goto('/docs/aip-133-standard-methods-create');
   const preview = page.getByRole('tabpanel', { name: 'Preview' });
-  await expect(preview.getByText('React Hook Form', { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(preview.getByText('React Hook Form', { exact: true }).filter({ visible: true })).toBeVisible({
+    timeout: 30_000,
+  });
   await expectContentSettled(preview);
   await expectNoSeriousViolations(page);
 });

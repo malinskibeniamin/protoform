@@ -54,6 +54,54 @@ export function SignupForm() {
 The return value is the complete `UseFormReturn`, so existing `Controller`, `useFieldArray`,
 `watch`, `reset`, resolver options, and uncommon React Hook Form patterns remain available.
 
+## Built-in DevTools
+
+Protoform installs React Hook Form 7.93.0 or later, including its
+[built-in DevTools](https://github.com/react-hook-form/react-hook-form/releases/tag/v7.93.0).
+No separate DevTools package is needed. Import the separate entry point and pass the native
+control returned by `useProtoForm`:
+
+```tsx
+import { DevTool } from "react-hook-form/devtools";
+
+export function SignupForm() {
+  const form = useProtoForm(SignupRequestSchema);
+
+  return (
+    <>
+      <form onSubmit={form.handleSubmit((values) => console.log(form.createMessage(values)))}>
+        <input aria-label="Email" {...form.register("email")} />
+        <button type="submit">Save</button>
+      </form>
+      <DevTool control={form.control} />
+    </>
+  );
+}
+```
+
+For generated React Hook Form forms, render DevTools inside `AutoForm`. Its existing
+`FormProvider` supplies the control, so you do not need a Protoform-specific wrapper:
+
+```tsx
+import { DevTool } from "react-hook-form/devtools";
+import { AutoForm } from "@/components/auto-form";
+
+export function GeneratedSignupForm() {
+  return (
+    <AutoForm schema={SignupRequestSchema} onSubmit={(values) => console.log(values)}>
+      <DevTool id="signup" placement="bottom-right" />
+    </AutoForm>
+  );
+}
+```
+
+The React Hook Form catalog demos include the inspector by default. Use the pink button to
+inspect values, errors, touched fields, dirty fields, and form state; edits stay connected to
+the same form. Consumers opt in by rendering `DevTool`: normal hooks and AutoForm bundles
+never import it. Mount it only in trusted debugging environments because it displays raw field
+values, including secrets; it does not inherit Protoform's submitted-preview redaction.
+This v7 entry point is separate from the experimental v8 adapter below.
+
 ## Submit with the native Form component
 
 Import [`Form` from React Hook Form](https://react-hook-form.com/docs/useform/form), not a UI

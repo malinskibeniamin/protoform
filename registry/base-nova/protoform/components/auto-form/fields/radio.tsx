@@ -43,6 +43,7 @@ function RadioFieldComponent({ error, field, id, inputProps, label }: AutoFormFi
             <div className="grid gap-3 sm:grid-cols-2">
               {group.options.map((option) => (
                 <RadioGroupItem
+                  aria-invalid={Boolean(error)}
                   data-selected={String(option.value === value)}
                   disabled={inputProps['disabled']}
                   id={`${field.key}-${option.value}`}

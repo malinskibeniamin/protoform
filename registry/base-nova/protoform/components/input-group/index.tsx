@@ -24,7 +24,7 @@ function InputGroup({ className, testId, ...props }: React.ComponentProps<'div'>
   return (
     <div
       className={cn(
-        'group/input-group relative flex w-full rounded-md border border-input! shadow-xs transition outline-none dark:bg-input/30',
+        'group/input-group relative flex w-full rounded-md border border-input shadow-xs transition outline-none dark:bg-input/30',
         'h-9 min-w-0 has-[>textarea]:h-auto',
 
         hasBlockAlign === true ? 'h-auto flex-col items-stretch' : 'items-center',
@@ -36,7 +36,7 @@ function InputGroup({ className, testId, ...props }: React.ComponentProps<'div'>
 
         'has-[:is([data-slot=input-group-control]):focus-visible]:border-ring has-[:is([data-slot=input-group-control]):focus-visible]:ring-3 has-[:is([data-slot=input-group-control]):focus-visible]:ring-ring/50',
 
-        'has-[:is([data-slot][aria-invalid=true])]:border-destructive has-[:is([data-slot][aria-invalid=true])]:ring-destructive/20 dark:has-[:is([data-slot][aria-invalid=true])]:ring-destructive/40',
+        'has-[:is([data-slot][aria-invalid=true])]:border-destructive has-[:is([data-slot][aria-invalid=true])]:ring-3 has-[:is([data-slot][aria-invalid=true])]:ring-destructive/20 dark:has-[:is([data-slot][aria-invalid=true])]:ring-destructive/40',
 
         className
       )}
