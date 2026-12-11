@@ -2,6 +2,217 @@ import { expect } from '@rstest/playwright';
 import { reliabilityBaseURL } from './e2e-context';
 import { test } from './e2e-test';
 
+const outlineCases = [
+  ...['input', 'file', 'password', 'number', 'adorned', 'legacy-combobox'].map((name) => ({
+    name,
+    owner: 'input:not([aria-hidden=true])',
+    control: 'input:not([aria-hidden=true])',
+    halfBorder: true,
+  })),
+  { name: 'textarea', owner: 'textarea', control: 'textarea', halfBorder: true },
+  ...['inline-start', 'inline-end', 'block-start', 'block-end'].flatMap((align) => [
+    { name: `group-${align}`, owner: '[data-slot=input-group]', control: 'input', halfBorder: false },
+    { name: `textarea-${align}`, owner: '[data-slot=input-group]', control: 'textarea', halfBorder: false },
+  ]),
+  { name: 'select', owner: '[data-slot=select-trigger]', control: '[role=combobox]', halfBorder: true },
+  { name: 'native-select', owner: 'select', control: 'select', halfBorder: true },
+  ...['outline', 'primary', 'secondary'].flatMap((variant) =>
+    ['false', 'true', 'indeterminate'].map((checked) => ({
+      name: `checkbox-${variant}-${checked}`,
+      owner: '[role=checkbox]',
+      control: '[role=checkbox]',
+      halfBorder: true,
+    }))
+  ),
+  ...['default', 'card'].map((variant) => ({
+    name: `radio-${variant}`,
+    owner: '[role=radio]',
+    control: '[role=radio]',
+    halfBorder: variant === 'default',
+  })),
+  { name: 'choicebox', owner: '[data-slot=card]', control: '[role=radio]', halfBorder: false },
+  { name: 'switch', owner: '[role=switch]', control: '[role=switch]', halfBorder: true },
+  { name: 'combobox', owner: '[data-slot=input-group]', control: 'input', halfBorder: false },
+  { name: 'chips', owner: '[data-slot=combobox-chips]', control: 'input', halfBorder: true },
+  { name: 'multi-select', owner: '[role=button]', control: '[role=button]', halfBorder: false },
+  { name: 'otp', owner: '[data-slot=input-otp-group]', control: 'input', halfBorder: false },
+];
+const auxiliaryCases = [
+  ...['accent-outline', 'dashed', 'destructive-outline', 'inverse-outline', 'secondary-outline'].map(
+    (variant) => `button-${variant}`
+  ),
+  'toggle',
+  'badge-neutral-outline',
+  'badge-simple-outline',
+  'copy',
+  'calendar',
+];
+
+function outlineFailures({ cases, state }: { cases: typeof outlineCases; state: 'invalid' | 'focus' }) {
+  const probe = document.createElement('span');
+  probe.hidden = true;
+  document.body.append(probe);
+  const color = (value: string) => {
+    probe.style.color = value;
+    return getComputedStyle(probe).color;
+  };
+  const destructive = color('rgb(220 38 38)');
+  const halfDestructive = color('color-mix(in oklab, rgb(220 38 38) 50%, transparent)');
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const ring = color(
+    state === 'invalid'
+      ? `color-mix(in oklab, rgb(220 38 38) ${dark ? 40 : 20}%, transparent)`
+      : 'color-mix(in oklab, rgb(163 163 163) 50%, transparent)'
+  );
+  probe.remove();
+  return cases.flatMap(({ name, owner, halfBorder }) => {
+    const selector = name === 'otp' && state === 'focus' ? '[data-slot=input-otp-slot][data-active=true]' : owner;
+    const elements = document.querySelectorAll(`[data-testid="${name}"] ${selector}`);
+    if (elements.length === 0) {
+      return [`${name}: missing outline owner`];
+    }
+    const owners = state === 'focus' ? [...elements].slice(0, 1) : [...elements];
+    return owners.flatMap((element) => {
+      const style = getComputedStyle(element);
+      let expected = dark && halfBorder ? halfDestructive : destructive;
+      if (state === 'focus') {
+        expected = 'rgb(163, 163, 163)';
+      }
+      const expectedRing = state === 'focus' && name === 'radio-card' ? 'rgb(163, 163, 163)' : ring;
+      const ringSpread = state === 'focus' && name === 'radio-card' ? 4 : 3;
+      const borders = [style.borderTopColor, style.borderRightColor, style.borderBottomColor, style.borderLeftColor];
+      return [
+        ...((state === 'focus' && name === 'radio-card') || borders.every((border) => border === expected)
+          ? []
+          : [`${name}: borders ${borders.join(', ')} instead of ${expected}`]),
+        ...(style.boxShadow.includes(`${expectedRing} 0px 0px 0px ${ringSpread}px`)
+          ? []
+          : [`${name}: missing outer error ring (${style.boxShadow})`]),
+        ...[...element.querySelectorAll('input, textarea, [data-slot=input-otp-slot]')].flatMap((input) =>
+          getComputedStyle(input).boxShadow.includes('3px') ? [`${name}: duplicate inner ring`] : []
+        ),
+      ];
+    });
+  });
+}
+
+function paintedOutline(element: Element) {
+  const style = getComputedStyle(element);
+  if (style.opacity === '0' || style.outlineWidth === '0px' || style.outlineColor === 'rgba(0, 0, 0, 0)') {
+    return 'none';
+  }
+  return style.outlineStyle;
+}
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`installed control outline matrix in ${colorScheme} mode`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => {
+      errors.push(error.message);
+    });
+    await page.emulateMedia({ colorScheme });
+    await page.goto(`${reliabilityBaseURL}/outlines.html`);
+    await expect(page.locator('section[data-testid]')).toHaveCount(outlineCases.length + auxiliaryCases.length);
+    await page.getByRole('button', { name: 'Show errors', exact: true }).click();
+    await expect
+      .poll(() => page.evaluate(outlineFailures, { cases: outlineCases, state: 'invalid' as const }))
+      .toStrictEqual([]);
+    await page.getByRole('button', { name: 'Clear errors', exact: true }).click();
+    async function checkFocus(index: number, state: 'invalid' | 'focus'): Promise<void> {
+      const entry = outlineCases[index];
+      if (!entry) {
+        return;
+      }
+      const { name, owner, control } = entry;
+      const section = page.getByTestId(name);
+      const input = section.locator(control).first();
+      await input.press('Shift');
+      await expect(input).toBeFocused();
+      await expect.poll(() => input.evaluate(paintedOutline)).toBe('none');
+      const boundary = section.locator(name === 'otp' && state === 'focus' ? '[data-active=true]' : owner).first();
+      await expect
+        .poll(() => boundary.evaluate((element) => getComputedStyle(element).boxShadow))
+        .toMatch(/0px 0px 0px [23]px/u);
+      const nativeShadow = await input.evaluate((element) => getComputedStyle(element).boxShadow);
+      expect(/0px 0px 0px [23]px/u.test(nativeShadow), name).toBe(
+        await input.evaluate((element, selector) => element.matches(selector), owner)
+      );
+      await expect.poll(() => page.evaluate(outlineFailures, { cases: [entry], state })).toStrictEqual([]);
+      await checkFocus(index + 1, state);
+    }
+    await checkFocus(0, 'focus');
+    await page.getByRole('button', { name: 'Show errors', exact: true }).click();
+    await checkFocus(0, 'invalid');
+    expect(errors).toStrictEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+  });
+
+  test(`installed action and calendar focus borders in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto(`${reliabilityBaseURL}/outlines.html`);
+    async function checkAction(index: number, invalid: boolean): Promise<void> {
+      const name = auxiliaryCases[index];
+      if (name === undefined) {
+        return;
+      }
+      const section = page.getByTestId(name);
+      let selector = name === 'calendar' ? 'select' : 'button';
+      if (name.startsWith('badge-')) {
+        selector = 'a';
+      }
+      const control = section.locator(selector).first();
+      await control.press('Shift');
+      await expect(control).toBeFocused();
+      await expect.poll(() => control.evaluate(paintedOutline)).toBe('none');
+      const boundary = name === 'calendar' ? section.locator('.rdp-dropdown_root').first() : control;
+      const half = colorScheme === 'dark' && name.startsWith('button-');
+      const expected = await page.evaluate(
+        ({ invalid: isInvalid, half: isHalf, name: caseName }) => {
+          const probe = document.createElement('span');
+          probe.style.color = isInvalid && caseName !== 'calendar' ? 'rgb(220 38 38)' : 'rgb(163 163 163)';
+          if (!isInvalid && caseName === 'copy') {
+            probe.style.color = 'rgb(229 229 229)';
+          }
+          if (isInvalid && isHalf) {
+            probe.style.color = 'color-mix(in oklab, rgb(220 38 38) 50%, transparent)';
+          }
+          document.body.append(probe);
+          const { color } = getComputedStyle(probe);
+          probe.remove();
+          return color;
+        },
+        { invalid, half, name }
+      );
+      await expect(boundary).toHaveCSS('border-left-color', expected);
+      await checkAction(index + 1, invalid);
+    }
+    await checkAction(0, false);
+    await page.getByRole('button', { name: 'Show errors', exact: true }).click();
+    await checkAction(0, true);
+  });
+}
+
+test('installed custom focus boundaries retain a visible system outline in forced colors', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto(`${reliabilityBaseURL}/outlines.html`);
+  const names = ['radio-card', 'choicebox', 'multi-select', 'badge-neutral-outline', 'badge-simple-outline'];
+  async function checkSystemOutline(index: number): Promise<void> {
+    const name = names[index];
+    if (name === undefined) {
+      return;
+    }
+    const control = page
+      .getByTestId(name)
+      .locator(name.startsWith('badge-') ? 'a' : '[role=radio], [role=button]')
+      .first();
+    await control.press('Shift');
+    await expect(control).toBeFocused();
+    await expect.poll(() => control.evaluate(paintedOutline)).not.toBe('none');
+    await checkSystemOutline(index + 1);
+  }
+  await checkSystemOutline(0);
+});
+
 test('installed custom options show creation failures and recover after retry', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => {

@@ -20,11 +20,11 @@ const checkboxVariants = cva(
     variants: {
       variant: {
         outline:
-          'border-input! data-[state=checked]:border-foreground data-[state=checked]:bg-transparent data-[state=checked]:text-foreground data-[state=indeterminate]:border-foreground data-[state=indeterminate]:bg-transparent data-[state=indeterminate]:text-foreground',
+          'border-input data-[state=checked]:bg-transparent data-[state=checked]:text-foreground data-[state=checked]:not-aria-invalid:not-focus-visible:border-foreground data-[state=indeterminate]:bg-transparent data-[state=indeterminate]:text-foreground data-[state=indeterminate]:not-aria-invalid:not-focus-visible:border-foreground',
         primary:
-          'border-input! data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground',
+          'border-input data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=checked]:not-aria-invalid:not-focus-visible:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground data-[state=indeterminate]:not-aria-invalid:not-focus-visible:border-primary',
         secondary:
-          'border-input! data-[state=checked]:border-secondary data-[state=checked]:bg-secondary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-secondary data-[state=indeterminate]:bg-secondary data-[state=indeterminate]:text-primary-foreground',
+          'border-input data-[state=checked]:bg-secondary data-[state=checked]:text-primary-foreground data-[state=checked]:not-aria-invalid:not-focus-visible:border-secondary data-[state=indeterminate]:bg-secondary data-[state=indeterminate]:text-primary-foreground data-[state=indeterminate]:not-aria-invalid:not-focus-visible:border-secondary',
       },
     },
   }

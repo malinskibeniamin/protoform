@@ -856,6 +856,14 @@ try {
         '<html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Indented sections</title><link rel="stylesheet" href="/app/globals.css" /></head><body><div id="root"></div><script type="module" src="/indented-sections-browser.tsx"></script></body></html>'
       );
       await cp(join(root, 'scripts/fixtures/custom-options-browser.tsx'), join(fixture, 'custom-options-browser.tsx'));
+      await cp(
+        join(root, 'scripts/fixtures/control-outlines-browser.tsx'),
+        join(fixture, 'control-outlines-browser.tsx')
+      );
+      await writeFile(
+        join(fixture, 'outlines.html'),
+        '<html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Control outlines</title><link rel="stylesheet" href="/app/globals.css" /></head><body><div id="root"></div><script type="module" src="/control-outlines-browser.tsx"></script></body></html>'
+      );
       await writeFile(
         join(fixture, 'custom-options.html'),
         '<html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Custom option creation</title><link rel="stylesheet" href="/app/globals.css" /></head><body><div id="root"></div><script type="module" src="/custom-options-browser.tsx"></script></body></html>'
@@ -863,7 +871,7 @@ try {
       const theme = await readFile(join(root, 'scripts/fixtures/host-theme.css'), 'utf8');
       await writeFile(
         join(fixture, 'app/globals.css'),
-        `@layer ui-sdk;\n${theme}\n@source "../components";\n@source "../reliability-browser.tsx";\n@source "../native-defaults-browser.tsx";\n@source "../custom-options-browser.tsx";\n@source "../indented-sections-browser.tsx";\n`
+        `@layer ui-sdk;\n${theme}\n@source "../components";\n@source "../reliability-browser.tsx";\n@source "../native-defaults-browser.tsx";\n@source "../custom-options-browser.tsx";\n@source "../indented-sections-browser.tsx";\n@source "../control-outlines-browser.tsx";\n`
       );
       await writeFile(
         join(fixture, 'index.html'),
