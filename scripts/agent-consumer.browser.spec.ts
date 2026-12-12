@@ -2,12 +2,12 @@ import { expect } from '@rstest/playwright';
 import type { Route } from 'playwright';
 import { verifyAgentWorkbench } from './agent-workbench-journey';
 import { reliabilityBaseURL } from './e2e-context';
-import { test } from './e2e-test';
+import { test as base } from './e2e-test';
 
 const sessionModule = '**/agent-workbench-session.tsx*';
-const withWebMcp = test.extend({ playwright: { launchOptions: { args: ['--enable-features=WebMCP'] } } });
+const test = base.extend({ playwright: { launchOptions: { args: ['--enable-features=WebMCP'] } } });
 
-withWebMcp('Chromium discovers and runs only the explicitly enabled session', async ({ page }) => {
+test('native Chromium tools require opt-in and disappear on stop', async ({ page }) => {
   await page.goto(`${reliabilityBaseURL}/agent.html`);
   const browserTools = (command: 'list' | 'requestApproval' = 'list') =>
     page.evaluate(async (operation) => {
