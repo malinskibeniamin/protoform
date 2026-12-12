@@ -7,13 +7,20 @@ import type { AgentWorkbenchSession, BrowserTools } from './agent-workbench-sess
 
 export const client = 'only';
 
+type Mode = 'local' | 'webmcp';
+
 type Workbench =
   | { status: 'off'; message?: string }
-  | { status: 'loading' }
+  | { status: 'loading'; mode: Mode }
   | { status: 'active'; Session: typeof AgentWorkbenchSession; browser: BrowserTools | undefined };
 
-function loadSession() {
-  return import('./agent-workbench-session');
+async function loadSession() {
+  try {
+    const { AgentWorkbenchSession: Session } = await import('./agent-workbench-session');
+    return Session;
+  } catch {
+    return null;
+  }
 }
 
 function supportsWebMcp(context: unknown): context is BrowserTools {
@@ -28,14 +35,22 @@ function supportsWebMcp(context: unknown): context is BrowserTools {
 export default function AgentWorkbench() {
   const [view, setView] = useState<Workbench>({ status: 'off' });
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const pendingRef = useRef<ReturnType<typeof loadSession> | null>(null);
   const stop = useCallback((message?: string) => {
+    pendingRef.current = null;
     setView(message === undefined ? { status: 'off' } : { status: 'off', message });
     headingRef.current?.focus();
   }, []);
 
-  async function enable(webMcp: boolean) {
+  const loading = view.status === 'loading' ? view.mode : null;
+
+  async function toggle(mode: Mode) {
+    if (loading === mode) {
+      stop();
+      return;
+    }
     let browser: BrowserTools | undefined;
-    if (webMcp) {
+    if (mode === 'webmcp') {
       const context = 'modelContext' in document ? document.modelContext : undefined;
       if (!supportsWebMcp(context)) {
         setView({ status: 'off', message: 'WebMCP is unavailable in this browser. Try the local agent instead.' });
@@ -43,13 +58,19 @@ export default function AgentWorkbench() {
       }
       browser = context;
     }
-    setView({ status: 'loading' });
-    try {
-      const { AgentWorkbenchSession: Session } = await loadSession();
-      setView({ status: 'active', Session, browser });
-    } catch {
-      stop('Could not load the agent. Check your connection and reload this page.');
+    setView({ status: 'loading', mode });
+    const request = loadSession();
+    pendingRef.current = request;
+    const Session = await request;
+    if (pendingRef.current !== request) {
+      return;
     }
+    pendingRef.current = null;
+    if (Session === null) {
+      stop('Could not load the agent. Check your connection and reload this page.');
+      return;
+    }
+    setView({ status: 'active', Session, browser });
   }
 
   return (
@@ -73,8 +94,8 @@ export default function AgentWorkbench() {
               <p className="grow text-muted-foreground">
                 Try the sample commands on this page. No tools are shared with your browser.
               </p>
-              <Button disabled={view.status === 'loading'} onClick={() => enable(false)} type="button">
-                Enable local agent
+              <Button disabled={loading === 'webmcp'} onClick={() => toggle('local')} type="button">
+                {loading === 'local' ? 'Cancel activation' : 'Enable local agent'}
               </Button>
             </section>
             <section className="flex flex-col items-start gap-3 rounded-xl border bg-card p-5">
@@ -84,8 +105,8 @@ export default function AgentWorkbench() {
                 Share snapshot, query and act with a WebMCP browser. It can read exposed UI SDK controls across the
                 page.
               </p>
-              <Button disabled={view.status === 'loading'} onClick={() => enable(true)} type="button" variant="outline">
-                Enable WebMCP agent
+              <Button disabled={loading === 'local'} onClick={() => toggle('webmcp')} type="button" variant="outline">
+                {loading === 'webmcp' ? 'Cancel activation' : 'Enable WebMCP agent'}
               </Button>
             </section>
           </div>

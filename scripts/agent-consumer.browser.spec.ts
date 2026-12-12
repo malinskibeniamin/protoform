@@ -1,8 +1,10 @@
 import { expect } from '@rstest/playwright';
+import type { Route } from 'playwright';
 import { verifyAgentWorkbench } from './agent-workbench-journey';
 import { reliabilityBaseURL } from './e2e-context';
 import { test } from './e2e-test';
 
+const sessionModule = '**/agent-workbench-session.tsx*';
 const withWebMcp = test.extend({ playwright: { launchOptions: { args: ['--enable-features=WebMCP'] } } });
 
 withWebMcp('Chromium discovers and runs only the explicitly enabled session', async ({ page }) => {
@@ -45,7 +47,7 @@ withWebMcp('Chromium discovers and runs only the explicitly enabled session', as
   await expect.poll(() => browserTools()).toStrictEqual([]);
 });
 
-test('installed SDK enhancement honors its opt-in safety boundary without registering WebMCP', async ({ page }) => {
+test('cancelled activation and local sessions never register WebMCP tools', async ({ page }) => {
   await page.addInitScript(() => {
     const registrations: string[] = [];
     Reflect.set(globalThis.window, 'agentTestRegistrations', registrations);
@@ -58,7 +60,22 @@ test('installed SDK enhancement honors its opt-in safety boundary without regist
       },
     });
   });
+  const download = Promise.withResolvers<Route>();
+  await page.route(sessionModule, (route) => download.resolve(route), { times: 1 });
   await page.goto(`${reliabilityBaseURL}/agent.html`);
+  await page.getByRole('button', { name: 'Enable WebMCP agent' }).click();
+  const blocked = await download.promise;
+  const status = page.getByRole('status', { name: 'Agent status' });
+  try {
+    await expect(status).toHaveText('Loading agent…');
+    const cancel = page.getByRole('button', { name: 'Cancel activation' });
+    await expect(cancel).toBeVisible();
+    await expect(cancel).toBeFocused();
+    await cancel.press('Enter');
+    await expect(status).toHaveText('Agent access is off.');
+  } finally {
+    await blocked.continue();
+  }
   await verifyAgentWorkbench(page);
   expect(await page.evaluate((): unknown => Reflect.get(globalThis.window, 'agentTestRegistrations'))).toStrictEqual(
     []
@@ -80,7 +97,6 @@ test('unsupported WebMCP stays off and the local agent is still usable', async (
 });
 
 test('the session loads only on request and a failed download leaves access off', async ({ page }) => {
-  const sessionModule = '**/agent-workbench-session.tsx*';
   let requested = false;
   await page.route(sessionModule, (route) => {
     requested = true;
