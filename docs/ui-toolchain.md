@@ -163,6 +163,9 @@ leaf override without overriding an owner's exact pin. The [collection-exhaustio
 was not reachable through the old default object/scalar config schemas; nevertheless the new artifact fixes the embedded runtime.
 Verification uses fixture config only, never real credentials, token refresh or deployment. New DPoP/affinity APIs are not adopted.
 
+Dependency probes resolve each tool through its consuming package. The same tests exercise
+Bun’s isolated local install and the hoisted CI install without relying on root-level transitive packages.
+
 Run the owner compatibility checks with
 `node scripts/run-tests.ts integration scripts/dependency-overrides.integration.test.ts scripts/deepmerge.integration.test.ts`.
 These targeted probes do not certify every third-party feature or platform. Keep frozen installation, security audit,

@@ -1,7 +1,6 @@
-import { createRequire } from 'node:module';
-import { resolve } from 'node:path';
 import { expect, test } from '@rstest/core';
 import { z } from 'zod';
+import { requireFrom } from './dependency-overrides.test-utils';
 
 interface MergeOptions {
   arrayMerge?: (target: unknown[], source: unknown[]) => unknown[];
@@ -15,9 +14,8 @@ interface Merge {
 }
 
 function loadMerge(consumer: string) {
-  const consumerRequire = createRequire(resolve('node_modules', consumer, 'package.json'));
-  const entry = consumerRequire.resolve('deepmerge');
-  const value: unknown = consumerRequire(entry);
+  const consumerRequire = consumer === '@shadcn/registry' ? requireFrom('shadcn', consumer) : requireFrom(consumer);
+  const value: unknown = consumerRequire('deepmerge');
   return z
     .custom<Merge>(
       (candidate) => typeof candidate === 'function' && 'all' in candidate && typeof candidate.all === 'function'

@@ -1,11 +1,11 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect, test } from '@rstest/core';
 import { z } from 'zod';
+import { packageManifest, requireFrom } from './dependency-overrides.test-utils';
 
 interface CssCompiler {
   compile: (
@@ -51,10 +51,8 @@ interface FileLists {
   };
 }
 
-const toolingRequire = createRequire(resolve('package.json'));
-
-function loadTool<T>(name: string, members: string[]) {
-  const loaded: unknown = toolingRequire(name);
+function loadTool<T>(owners: string[], name: string, members: string[]) {
+  const loaded: unknown = requireFrom(...owners)(name);
   return z
     .custom<T>(
       (candidate) =>
@@ -65,22 +63,24 @@ function loadTool<T>(name: string, members: string[]) {
     .parse(loaded);
 }
 
-const { compile } = loadTool<CssCompiler>('@tailwindcss/node', ['compile']);
-const { parseAuthFileConfig, parseGlobalConfig } = loadTool<VercelConfig>('@vercel/cli-config', [
-  'parseAuthFileConfig',
-  'parseGlobalConfig',
-]);
-const { nodeFileTrace } = loadTool<FileTracer>('@vercel/nft', ['nodeFileTrace']);
-const { convertRewrites, pathToRegexp } = loadTool<RoutingUtils>('@vercel/routing-utils', [
+const vercel = ['blume', '@astrojs/vercel'];
+const { compile } = loadTool<CssCompiler>(['blume', '@tailwindcss/vite'], '@tailwindcss/node', ['compile']);
+const { parseAuthFileConfig, parseGlobalConfig } = loadTool<VercelConfig>(
+  [...vercel, '@vercel/functions', '@vercel/oidc'],
+  '@vercel/cli-config',
+  ['parseAuthFileConfig', 'parseGlobalConfig']
+);
+const { nodeFileTrace } = loadTool<FileTracer>(vercel, '@vercel/nft', ['nodeFileTrace']);
+const { convertRewrites, pathToRegexp } = loadTool<RoutingUtils>(vercel, '@vercel/routing-utils', [
   'convertRewrites',
   'pathToRegexp',
 ]);
-const { ConfigArray } = loadTool<ConfigArrays>('@eslint/config-array', ['ConfigArray']);
-const { FileList } = loadTool<FileLists>('filelist', ['FileList']);
+const { ConfigArray } = loadTool<ConfigArrays>(['@shadcn/lint', 'eslint'], '@eslint/config-array', ['ConfigArray']);
+const { FileList } = loadTool<FileLists>(['blume', 'epub-gen-memory', 'ejs', 'jake'], 'filelist', ['FileList']);
 
 test('compiles prose selectors, excluded children and nested heading modifiers', async () => {
   const { build } = await compile('@import "tailwindcss"; @plugin "@tailwindcss/typography";', {
-    base: process.cwd(),
+    base: dirname(packageManifest('blume')),
     onDependency: () => undefined,
   });
   const css = build(['prose', 'prose-lg', 'prose-headings:text-red-500']);
@@ -175,7 +175,7 @@ test('compiles case-insensitive astral patterns under Unicode 18 case data for e
     'RE2JS.compile("(?i)" + astral);',
   ].join('\n');
   for (const owner of ['@bufbuild/protovalidate', '@bufbuild/cel']) {
-    const re2 = createRequire(toolingRequire.resolve(owner)).resolve('@bufbuild/re2');
+    const re2 = requireFrom(owner).resolve('@bufbuild/re2');
     const result = spawnSync(process.execPath, ['--input-type=module', '--eval', probe, pathToFileURL(re2).href], {
       encoding: 'utf8',
       timeout: 10_000,
