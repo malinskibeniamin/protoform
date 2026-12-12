@@ -1,5 +1,5 @@
 import { afterEach, expect, rs, test } from '@rstest/core';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { getDemoSchema } from '@/registry/base-nova/protoform/demo/runtime/demo-schemas';
 import { AutoForm } from '.';
@@ -24,9 +24,10 @@ test.each([
       withSubmit
     />
   );
-  const editor = await within(screen.getByTestId('autoform-field-scalar-or-nested-value-control')).findByRole(
-    'textbox'
-  );
+  await act(async () => {
+    await import('../json-field/json-code-editor');
+  });
+  const editor = within(screen.getByTestId('autoform-field-scalar-or-nested-value-control')).getByRole('textbox');
   expect(editor).toHaveTextContent(JSON.stringify(value));
   await user.clear(editor);
   await user.paste('{"nested":false}');

@@ -16,7 +16,7 @@ function runUnitTests() {
   const directory = mkdtempSync(join(tmpdir(), 'protoform-discovery-'));
   const report = join(directory, 'timings.json');
   try {
-    execFileSync('bun', ['run', 'test:unit', `--timings=${report}`, '--update-timings'], { stdio: 'inherit' });
+    execFileSync('bun', ['run', 'test:unit:ci', `--timings=${report}`, '--update-timings'], { stdio: 'inherit' });
     const { files } = z
       .object({ files: z.record(z.string(), z.number()) })
       .parse(JSON.parse(readFileSync(report, 'utf8')));

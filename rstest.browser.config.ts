@@ -21,5 +21,6 @@ export default defineConfig({
       },
     }),
   ],
+  pool: { maxWorkers: 1 },
   setupFiles: ['./rstest.setup.ts'],
 });
