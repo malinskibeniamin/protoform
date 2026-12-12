@@ -16,6 +16,17 @@ const configs = {
   dom: 'rstest.dom.config.ts',
 };
 
+function installedConsumer(cwd: string, url: string) {
+  return {
+    command: 'bun',
+    buildArgs: ['x', '--no-install', 'vite', 'build'],
+    args: ['x', '--no-install', 'vite', 'preview', '--strictPort', '--host', '127.0.0.1', '--port', new URL(url).port],
+    cwd,
+    url,
+    timeout: 60_000,
+  };
+}
+
 const [suite, ...args] = process.argv.slice(2);
 function isSuite(value: string | undefined): value is keyof typeof configs {
   return value !== undefined && Object.hasOwn(configs, value);
@@ -85,27 +96,9 @@ try {
             },
           ]
         : [
-            {
-              command: 'bun',
-              args: ['x', '--no-install', 'vite', '--host', '127.0.0.1', '--port', new URL(hostBaseURL).port],
-              cwd: '.tmp/host-consumer-fixture',
-              url: hostBaseURL,
-              timeout: 60_000,
-            },
-            {
-              command: 'bun',
-              args: ['x', '--no-install', 'vite', '--host', '127.0.0.1', '--port', new URL(reliabilityBaseURL).port],
-              cwd: '.tmp/consumer-fixture',
-              url: reliabilityBaseURL,
-              timeout: 60_000,
-            },
-            {
-              command: 'bun',
-              args: ['x', '--no-install', 'vite', '--host', '127.0.0.1', '--port', new URL(tanstackBaseURL).port],
-              cwd: '.tmp/tanstack-consumer-fixture',
-              url: tanstackBaseURL,
-              timeout: 60_000,
-            },
+            installedConsumer('.tmp/host-consumer-fixture', hostBaseURL),
+            installedConsumer('.tmp/consumer-fixture', reliabilityBaseURL),
+            installedConsumer('.tmp/tanstack-consumer-fixture', tanstackBaseURL),
           ],
       controller.signal
     );

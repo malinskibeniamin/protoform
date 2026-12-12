@@ -305,6 +305,11 @@ once. Both host viewports are required and count as one suite; compiler fixtures
 `verify` rebuilds the registry and fails on drift. In parallel, `docs` owns the built-site
 browser journeys and audit against the checked-in registry. `quality:gate` runs both locally.
 
+Installed consumers build each HTML entry before Vite serves it. Desktop and mobile tests
+share a two-worker pool. They check the optimized bundles without spending browser
+deadlines on compilation. The fixture leaves ring and error colors as host variables so
+the browser resolves the same color mix after minification.
+
 QuickJS execution uses Chromium's WebAssembly engine, not Bun's. The separate worker suite
 exercises the production worker boundary. Chromium uses one worker to keep page startup
 out of another test's form and tooltip timing budgets. Built-site and installed-consumer projects are independent.

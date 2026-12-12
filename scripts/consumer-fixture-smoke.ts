@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 
 import { existsSync } from 'node:fs';
-import { access, cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join, resolve as resolvePath } from 'node:path';
@@ -40,6 +40,23 @@ const contentTypes: Record<string, string> = {
   '.proto': 'text/plain; charset=utf-8',
   '.svg': 'image/svg+xml; charset=utf-8',
 };
+
+async function configureBrowserBuild(directory: string) {
+  const files = await readdir(directory);
+  const input = files.filter((file) => file.endsWith('.html')).toSorted();
+  await writeFile(
+    join(directory, 'vite.config.mjs'),
+    `import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+
+export default {
+  build: { rolldownOptions: { input: ${JSON.stringify(input)} } },
+  plugins: [react(), tailwindcss()],
+  resolve: { alias: { '@': import.meta.dirname } },
+};
+`
+  );
+}
 
 async function createFixture(target = fixture) {
   await rm(target, { force: true, recursive: true });
@@ -455,10 +472,7 @@ async function assertHostInstalled() {
     join(hostFixture, 'index.html'),
     '<html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Host-owned Protoform</title><link rel="stylesheet" href="/app/globals.css" /></head><body><div id="root"></div><script type="module" src="/browser-smoke.tsx"></script></body></html>'
   );
-  await writeFile(
-    join(hostFixture, 'vite.config.mjs'),
-    `import react from '@vitejs/plugin-react'; import tailwindcss from '@tailwindcss/vite'; export default { plugins: [react(), tailwindcss()], resolve: { alias: { '@': ${JSON.stringify(hostFixture)} } } };`
-  );
+  await configureBrowserBuild(hostFixture);
   await writeFile(
     join(hostFixture, 'browser-smoke.tsx'),
     [
@@ -574,10 +588,7 @@ async function assertTanStackInstalled() {
     join(tanstackFixture, 'index.html'),
     '<html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1" /><title>TanStack chart consumer</title><link rel="stylesheet" href="/app/globals.css" /></head><body><div id="root"></div><script type="module" src="/chart-browser.tsx"></script></body></html>'
   );
-  await writeFile(
-    join(tanstackFixture, 'vite.config.mjs'),
-    `import react from '@vitejs/plugin-react'; import tailwindcss from '@tailwindcss/vite'; export default { plugins: [react(), tailwindcss()], resolve: { alias: { '@': ${JSON.stringify(tanstackFixture)} } } };`
-  );
+  await configureBrowserBuild(tanstackFixture);
   await $`bun run --cwd ${tanstackFixture} typecheck`;
   console.log(`Full TanStack UI consumer installed and typechecked without Recharts: ${tanstackFixture}`);
 }
@@ -877,10 +888,7 @@ try {
         join(fixture, 'index.html'),
         '<html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Form reliability</title><link rel="stylesheet" href="/app/globals.css" /></head><body><div id="root"></div><script type="module" src="/reliability-browser.tsx"></script></body></html>'
       );
-      await writeFile(
-        join(fixture, 'vite.config.mjs'),
-        `import react from '@vitejs/plugin-react'; import tailwindcss from '@tailwindcss/vite'; export default { plugins: [react(), tailwindcss()], resolve: { alias: { '@': ${JSON.stringify(fixture)} } } };`
-      );
+      await configureBrowserBuild(fixture);
       await $`bun run --cwd ${fixture} typecheck`;
       console.log(`Registry-only consumer fixture passed: ${fixture}`);
       await assertSupportedVersionMatrix(['floor', 'current']);

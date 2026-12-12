@@ -4,6 +4,7 @@ import { hostBaseURL } from './scripts/e2e-context';
 
 export default defineConfig({
   expect: { poll: { timeout: 5000 } },
+  pool: { maxWorkers: 2 },
   projects: [
     { name: 'desktop', viewport: { height: 800, width: 1100 } },
     { name: 'mobile', viewport: { height: 844, width: 390 } },

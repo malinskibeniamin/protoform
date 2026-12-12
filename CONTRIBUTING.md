@@ -45,8 +45,8 @@ bun run quality:gate
 - `bun run test:e2e`: Rstest's Playwright integration against the built, running docs application
   and Connect server, not component mounts. Files use `.e2e.test.ts`. Chromium is the supported automated engine;
   Firefox and WebKit are intentionally no longer in the supported test matrix.
-- `bun run registry:host-browser`: desktop/mobile installed-consumer applications. First run
-  `bun run registry:consumer-smoke` to install the real source-copy fixtures.
+- `bun run registry:host-browser`: build the installed consumers and exercise the production
+  bundles on desktop and mobile. First run `bun run registry:consumer-smoke` to install the fixtures.
 - `bun run test:e2e:canary`: real-browser runner compatibility contracts.
 
 Use `scripts/run-tests.ts` through these scripts for app E2E: it builds the accessibility
