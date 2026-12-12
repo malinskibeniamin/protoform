@@ -1391,7 +1391,7 @@ const productionRequirements: readonly ReadinessRequirement[] = [
     'production',
     'production.react-hook-form',
     'React Hook Form integration',
-    'registry/base-nova/protoform/components/auto-form/index.test.tsx',
+    'registry/base-nova/protoform/components/auto-form/index.protobuf.browser.test.tsx',
     'renders registered descriptions and submits protobuf-shaped output'
   ),
   verified(
@@ -1419,7 +1419,7 @@ const productionRequirements: readonly ReadinessRequirement[] = [
     'production',
     'production.auto-form',
     'Descriptor-driven AutoForm',
-    'registry/base-nova/protoform/components/auto-form/index.test.tsx',
+    'registry/base-nova/protoform/components/auto-form/index.protobuf.browser.test.tsx',
     'shows protobuf field-level and message-level validation feedback'
   ),
   verified(

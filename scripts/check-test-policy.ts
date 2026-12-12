@@ -6,6 +6,8 @@ import { detachedTestOwner } from './test-policy-owners';
 
 const testPath = /\.(?:test|test-utils|fixture|setup)\.[cm]?[jt]sx?$/u;
 const rstestModule = /^@rstest\/(?:core|playwright)(?:\/|$)/u;
+const testingLibraryModule = /^@testing-library\/(?:react|dom)$/u;
+const mswModule = /^msw\/(?:node|browser)$/u;
 const fixtureModule = /(?:^|\/)e2e\.test-utils(?:\.[jt]s)?$/u;
 const caseNames = new Set(['test', 'it', 'describe']);
 const hiddenCases = new Set(['skip', 'skipIf', 'if', 'runIf', 'only', 'todo', 'fails', 'failing']);
@@ -56,6 +58,7 @@ function readBindings(source: ts.SourceFile) {
   const tests = bindingsFor(...caseNames, 'beforeEach', 'afterEach', 'beforeAll', 'afterAll', 'expect');
   tests.names.set('expect', 'expect');
   const fixtures = bindingsFor('withLocale');
+  const testingLibrary = bindingsFor('waitFor');
   const msw = bindingsFor('setupWorker', 'setupServer');
   const { statements } = source;
   for (const statement of statements) {
@@ -72,11 +75,13 @@ function readBindings(source: ts.SourceFile) {
     } else if (fixtureModule.test(module)) {
       registerBindings(statement.importClause, fixtures);
       registerBindings(statement.importClause, tests);
-    } else if (module === 'msw/node' || module === 'msw/browser') {
+    } else if (testingLibraryModule.test(module)) {
+      registerBindings(statement.importClause, testingLibrary);
+    } else if (mswModule.test(module)) {
       registerBindings(statement.importClause, msw);
     }
   }
-  return { rstest, bun, tests, fixtures, msw, servers: new Set<string>() };
+  return { rstest, bun, tests, fixtures, testingLibrary, msw, servers: new Set<string>() };
 }
 
 function member(node: ts.Expression) {
@@ -261,7 +266,7 @@ function observesRecorder(node: ts.Node, source: ts.SourceFile) {
   return inspect(node);
 }
 
-function rstestViolation(method: string, node: ts.CallExpression, source: ts.SourceFile) {
+function runnerViolation(method: string, node: ts.CallExpression, source: ts.SourceFile) {
   if (method === 'setConfig' && changesTestBudget(node.arguments[0])) {
     return 'do not set retry, testTimeout, or hookTimeout inside tests.';
   }
@@ -281,7 +286,10 @@ function getViolation(node: ts.CallExpression, source: ts.SourceFile, bindings: 
   const { rstest, bun } = bindings;
   const callee = member(node.expression);
   if (callee !== undefined && binding(callee.owner, rstest)) {
-    return rstestViolation(callee.name, node, source);
+    return runnerViolation(callee.name, node, source);
+  }
+  if (binding(node.expression, bindings.testingLibrary) === 'waitFor') {
+    return runnerViolation('waitFor', node, source);
   }
   const bunModule = callee?.name === 'module' && binding(callee.owner, bun);
   return bunModule || (hasImplementation(node) && binding(node.expression, bun))

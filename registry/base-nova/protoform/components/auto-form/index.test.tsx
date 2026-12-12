@@ -3,6 +3,7 @@ import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
 import { describe, expect, rs, test } from '@rstest/core';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { buildValidProtoDefaults } from './index.protobuf.fixture';
 import { observeCallback } from './index.test-utils';
 
 import '@/registry/base-nova/protoform/lib/protobuf-provider/auto-form-example-annotations';
@@ -20,9 +21,6 @@ const REMOVE_ITEM_BUTTON = /remove item/iu;
 const PREFERRED_CONTACT_LABEL = /preferred contact/iu;
 const PREFERRED_PHONE_LABEL = /preferred phone/iu;
 const SUBMIT_BUTTON = /submit/iu;
-const FIELD_ERROR_TEXT = /must be at least 3 characters/iu;
-const MESSAGE_ERROR_TEXT = /minimum threshold must be less than or equal to maximum threshold/iu;
-
 const hideOtherFields = (...visibleFields: string[]) =>
   Object.fromEntries(
     AutoFormExampleSchema.members
@@ -32,108 +30,13 @@ const hideOtherFields = (...visibleFields: string[]) =>
 
 const contactFieldConfig = hideOtherFields('preferredContact');
 const sourceFieldConfig = hideOtherFields('username', 'employeeNumber');
-
-const buildValidProtoDefaults = () => ({
-  accessTier: 3,
-  age: 34,
-  avatarBytes: 'AQIDBA==',
-  billingAddress: {
-    city: 'San Francisco',
-    country: 1,
-    lineOne: '500 Harbor Way',
-    postalCode: '94107',
-    state: 'CA',
-  },
-  bio: 'A protobuf-backed form with Buf reflection and Protovalidate.',
-  createdAt: '2026-03-17T09:00',
-  employeeNumber: '4001',
-  homepageUrl: 'https://protoform.com',
-  labels: [{ key: 'team', value: 'frontend' }],
-  maximumThreshold: 10,
-  minimumThreshold: 5,
-  officeLocations: [
-    {
-      key: 'hq',
-      value: {
-        city: 'San Francisco',
-        country: 1,
-        lineOne: '500 Harbor Way',
-        postalCode: '94107',
-        state: 'CA',
-      },
-    },
-  ],
-  preferredContact: {
-    case: 'preferredEmail',
-    value: 'forms@protoform.com',
-  },
-  primaryEmail: 'forms@protoform.com',
-  reminderInterval: '300s',
-  resourceId: '123e4567-e89b-12d3-a456-426614174000',
-  shippingAddress: {
-    city: 'San Francisco',
-    country: 1,
-    lineOne: '500 Harbor Way',
-    postalCode: '94107',
-    state: 'CA',
-  },
-  storageQuotaBytes: '4096',
-  tags: ['forms'],
-  username: 'protoform_admin',
-  writablePaths: ['profile'],
-});
+const tagsFieldConfig = hideOtherFields('tags');
 
 function wireFields(fields: MessageShape<typeof AutoFormExampleSchema>['$unknown']) {
   return Array.from(fields ?? [], ({ no, wireType, data }) => ({ no, wireType, data: [...data] }));
 }
 
 describe('autoForm – protobuf forms', () => {
-  test('renders registered descriptions and submits protobuf-shaped output', async () => {
-    const user = userEvent.setup();
-    const onSubmit = rs.fn<(message: MessageShape<typeof AutoFormExampleSchema>) => void>();
-    const onSubmitSignal = observeCallback(onSubmit);
-
-    render(
-      <AutoForm
-        defaultValues={buildValidProtoDefaults()}
-        formOptions={{ mode: 'all' }}
-        modes={['advanced']}
-        onSubmit={onSubmitSignal.handleCall}
-        schema={AutoFormExampleSchema}
-        withSubmit
-      />
-    );
-
-    expect(screen.getByText('Public handle shown in mentions and admin lists.')).toBeVisible();
-    expect(screen.getByText('Exactly one preferred contact route can be selected at a time.')).toBeVisible();
-    expect(screen.queryByText(/this field is required\./iu)).not.toBeInTheDocument();
-    expect(screen.queryByText(/use (?:2-40|0-0) characters\./iu)).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: SUBMIT_BUTTON }));
-
-    await onSubmitSignal.after(1);
-    expect(onSubmit).toHaveBeenCalledTimes(1);
-
-    const [submissionCall] = onSubmit.mock.calls;
-    if (!submissionCall) {
-      throw new Error('Expected a submitted protobuf value.');
-    }
-    const [submittedValue] = submissionCall;
-    expect(submittedValue.$typeName).toBe('protoform.v1.AutoFormExample');
-    expect(submittedValue.employeeNumber).toBe(4001n);
-    expect(submittedValue.storageQuotaBytes).toBe(4096n);
-    expect([...submittedValue.avatarBytes]).toStrictEqual([1, 2, 3, 4]);
-    expect(submittedValue.labels).toStrictEqual({ team: 'frontend' });
-    expect(submittedValue.officeLocations['hq']?.city).toBe('San Francisco');
-    expect(submittedValue.preferredContact).toStrictEqual({
-      case: 'preferredEmail',
-      value: 'forms@protoform.com',
-    });
-    expect(submittedValue.createdAt?.$typeName).toBe('google.protobuf.Timestamp');
-    expect(submittedValue.reminderInterval?.$typeName).toBe('google.protobuf.Duration');
-    expect(submittedValue.writablePaths?.paths).toStrictEqual(['profile']);
-  });
-
   test('shows the root compatibility error instead of submitting over an unrecognized stored branch', async () => {
     const user = userEvent.setup();
     const onSubmit = rs.fn();
@@ -159,10 +62,8 @@ describe('autoForm – protobuf forms', () => {
     await user.click(await screen.findByRole('option', { name: PREFERRED_PHONE_LABEL }));
     await user.type(await screen.findByLabelText(PREFERRED_PHONE_LABEL), '+14155550123');
     await user.click(screen.getByRole('button', { name: SUBMIT_BUTTON }));
-    await waitFor(() => {
-      expect(onSubmit).not.toHaveBeenCalled();
-      expect(screen.getByText(/unknown wire fields/u)).toBeVisible();
-    });
+    expect(await screen.findByText(/unknown wire fields/u)).toBeVisible();
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   test('hydrates and preserves the edit source message through the React Hook Form adapter', async () => {
@@ -245,37 +146,6 @@ describe('autoForm – protobuf forms', () => {
     expect(wireFields(normalized.$unknown)).toStrictEqual([{ no: 99, wireType: 0, data: [2] }]);
   });
 
-  test('shows protobuf field-level and message-level validation feedback', async () => {
-    const user = userEvent.setup();
-    const onSubmit = rs.fn<(message: MessageShape<typeof AutoFormExampleSchema>) => void>();
-
-    render(
-      <AutoForm
-        defaultValues={{
-          ...buildValidProtoDefaults(),
-          maximumThreshold: 4,
-          minimumThreshold: 12,
-          preferredContact: { case: 'preferredEmail', value: 'forms@protoform.com' },
-          username: 'rp',
-        }}
-        formOptions={{ mode: 'all' }}
-        modes={['advanced']}
-        onSubmit={onSubmit}
-        schema={AutoFormExampleSchema}
-        withSubmit
-      />
-    );
-
-    await user.click(screen.getByRole('button', { name: SUBMIT_BUTTON }));
-
-    await waitFor(() => {
-      expect(onSubmit).not.toHaveBeenCalled();
-    });
-
-    expect(screen.getByText(FIELD_ERROR_TEXT)).toBeVisible();
-    expect(screen.getByText(MESSAGE_ERROR_TEXT)).toBeVisible();
-  });
-
   test('switches protobuf oneof cases and submits the latest selection', async () => {
     const user = userEvent.setup();
     const onSubmit = rs.fn<(message: MessageShape<typeof AutoFormExampleSchema>) => void>();
@@ -284,6 +154,7 @@ describe('autoForm – protobuf forms', () => {
     render(
       <AutoForm
         defaultValues={buildValidProtoDefaults()}
+        fieldConfig={contactFieldConfig}
         formOptions={{ mode: 'all' }}
         modes={['advanced']}
         onSubmit={onSubmitSignal.handleCall}
@@ -315,17 +186,15 @@ describe('autoForm – protobuf forms', () => {
 
   test('updates protobuf collection values when rows are added and removed', async () => {
     const user = userEvent.setup();
+    const onSubmit = rs.fn<(message: MessageShape<typeof AutoFormExampleSchema>) => void>();
+    const onSubmitSignal = observeCallback(onSubmit);
 
     render(
       <AutoForm
-        defaultValues={{
-          ...buildValidProtoDefaults(),
-          labels: [],
-          officeLocations: [],
-          tags: ['forms'],
-        }}
+        defaultValues={buildValidProtoDefaults()}
+        fieldConfig={tagsFieldConfig}
         modes={['advanced']}
-        onSubmit={rs.fn()}
+        onSubmit={onSubmitSignal.handleCall}
         schema={AutoFormExampleSchema}
         testId="tags-form"
         withSubmit
@@ -342,14 +211,26 @@ describe('autoForm – protobuf forms', () => {
       expect(screen.getAllByRole('button', { name: REMOVE_ITEM_BUTTON })).toHaveLength(initialRemoveCount + 1);
     });
 
-    const addedRowRemoveButton = screen.getAllByRole('button', { name: REMOVE_ITEM_BUTTON }).at(initialRemoveCount);
-    if (!addedRowRemoveButton) {
-      throw new Error('Expected a remove button for the newly added row.');
+    const addedTag = screen.getAllByRole('textbox').at(1);
+    if (!addedTag) {
+      throw new Error('Expected an input for the newly added tag.');
     }
-    await user.click(addedRowRemoveButton);
+    await user.type(addedTag, 'billing');
+    await user.click(screen.getByRole('button', { name: SUBMIT_BUTTON }));
+    await onSubmitSignal.after(1);
+    expect(onSubmit.mock.calls[0]?.[0].tags).toStrictEqual(['forms', 'billing']);
+
+    const [removeOriginal] = screen.getAllByRole('button', { name: REMOVE_ITEM_BUTTON });
+    if (!removeOriginal) {
+      throw new Error('Expected a remove button for the first tag.');
+    }
+    await user.click(removeOriginal);
 
     await waitFor(() => {
       expect(screen.getAllByRole('button', { name: REMOVE_ITEM_BUTTON })).toHaveLength(initialRemoveCount);
     });
+    await user.click(screen.getByRole('button', { name: SUBMIT_BUTTON }));
+    await onSubmitSignal.after(2);
+    expect(onSubmit.mock.calls[1]?.[0].tags).toStrictEqual(['billing']);
   });
 });

@@ -19,7 +19,8 @@ function initializeFixture(cwd: string) {
 test('discovers test helpers and rejects native runner replacements, retries, and recorder polling', () => {
   const directory = mkdtempSync(join(tmpdir(), 'protoform-test-policy-'));
   const file = join(directory, 'e2e.test-utils.ts');
-  const imports = "import { rstest as runner } from '@rstest/core';\nimport { mock as recorder } from 'bun:test';";
+  const imports =
+    "import { rstest as runner } from '@rstest/core';\nimport { mock as recorder } from 'bun:test';\nimport { waitFor as eventually } from '@testing-library/react';";
   try {
     initializeFixture(directory);
     writeFileSync(
@@ -34,6 +35,7 @@ recorder(() => 'replacement');
 recorder.module('./dependency', () => ({}));
 runner.setConfig({ retry: 1, testTimeout: 60000 });
 runner.waitFor(() => expect(recorder.mock.calls).toHaveLength(1));
+eventually(() => expect(onSubmit).not.toHaveBeenCalled());
 `
     );
     const rejected = probe(directory);
@@ -41,7 +43,7 @@ runner.waitFor(() => expect(recorder.mock.calls).toHaveLength(1));
     expect(rejected.stderr).toContain('e2e.test-utils.ts');
     expect(rejected.stderr.match(/spies must only observe/gu)).toHaveLength(7);
     expect(rejected.stderr).toContain('do not set retry, testTimeout, or hookTimeout inside tests');
-    expect(rejected.stderr).toContain('instead of polling recorded calls');
+    expect(rejected.stderr.match(/instead of polling recorded calls/gu)).toHaveLength(2);
 
     writeFileSync(
       file,
@@ -52,6 +54,7 @@ runner.mock('./dependency', { spy: true });
 runner.mockObject(console, { spy: true });
 runner.spyOn(console, 'info');
 recorder();
+eventually(() => expect(input).toHaveAttribute('aria-invalid', 'true'));
 `
     );
     const accepted = probe(directory);
