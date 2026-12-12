@@ -30,7 +30,7 @@
     "docs:blume:validate": "blume validate",
     "docs:blume:validate:gate": "bun run scripts/check-blume-validation.ts",
     "doctor": "react-doctor . --yes --scope full --blocking warning --no-respect-inline-disables --no-score --no-supply-chain",
-    "doctor:strict": "bun run doctor",
+    "doctor:strict": "bun run scripts/check-react-doctor.ts",
     "e2e:screenshots": "bun run test:e2e",
     "examples:dev": "bun run --parallel examples:server dev",
     "examples:generate": "buf generate --template buf.gen.examples.yaml",

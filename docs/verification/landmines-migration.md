@@ -27,7 +27,7 @@ used by CI. See the [rule inventory and detection limits](../ui-toolchain.md#lan
 | Suite               | Before | After |
 | ------------------- | -----: | ----: |
 | Bun unit            |    375 |   253 |
-| Rstest integration  |    447 |   363 |
+| Rstest integration  |    447 |   364 |
 | Conformance         |    193 |   170 |
 | Chromium components |     55 |   120 |
 | Built docs          |    272 |   153 |

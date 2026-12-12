@@ -305,6 +305,11 @@ once. Both host viewports are required and count as one suite; compiler fixtures
 `verify` rebuilds the registry and fails on drift. In parallel, `docs` owns the built-site
 browser journeys and audit against the checked-in registry. `quality:gate` runs both locally.
 
+`doctor:strict` runs the same full, warning-blocking React Doctor command as `doctor`, once.
+It also checks the JSON report: a successful exit with skipped maintainability checks is
+not a clean scan. Every project must finish and scan files. The gate prints the reason
+for an incomplete run rather than retrying it or extending the analysis deadline.
+
 Installed consumers build each HTML entry before Vite serves it. Desktop and mobile tests
 share a two-worker pool. They check the optimized bundles without spending browser
 deadlines on compilation. The fixture leaves ring and error colors as host variables so

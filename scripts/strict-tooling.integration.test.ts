@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, test } from '@rstest/core';
@@ -182,6 +182,30 @@ test('invalid component', () => { expect(typeof Probe).toBe('function'); });
       expect(invalid.stdout + invalid.stderr).toContain('[ReactCompiler] Cannot reassign variables declared outside');
     } finally {
       rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
+  test('rejects a React Doctor scan that skips maintainability without reporting a lint error', () => {
+    mkdirSync('.tmp', { recursive: true });
+    const cwd = mkdtempSync(resolve('.tmp/doctor-probe-'));
+    try {
+      mkdirSync(resolve(cwd, 'scripts'));
+      for (const file of ['package.json', 'tsconfig.json', 'doctor.config.ts', 'scripts/check-react-doctor.ts']) {
+        copyFileSync(file, resolve(cwd, file));
+      }
+      writeFileSync(resolve(cwd, 'index.tsx'), 'export function Greeting() { return <span>Hello</span>; }\n');
+      execFileSync('git', ['init', '--quiet'], { cwd });
+      execFileSync('git', ['add', '.'], { cwd });
+      const result = spawnSync('bun', ['run', 'doctor:strict'], {
+        cwd,
+        encoding: 'utf8',
+        env: { ...process.env, REACT_DOCTOR_DEAD_CODE_PHASE_TIMEOUT_MS: '1' },
+      });
+      expect(result.status, result.stdout + result.stderr).toBe(1);
+      expect(result.stderr).toContain('dead-code');
+      expect(result.stderr).toContain('Maintainability analysis');
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
     }
   });
 
