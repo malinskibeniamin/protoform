@@ -3,20 +3,21 @@
 Run `bun run lint:fix` and `bun run type:check` before submitting changes. CI also runs component,
 conformance, browser, registry-consumer and documentation tests.
 
-## Reviewed versions (updated 2026-12-06)
+## Reviewed versions (updated 2026-12-13)
 
-| Tool         | Version          | Responsibility                                      |
-| ------------ | ---------------- | --------------------------------------------------- |
-| Bun          | 1.4.4            | Package manager; pinned across workflows            |
-| Blume        | 2.2.7            | Astro/MDX checking, builds and audits               |
-| Ultracite    | 8.3.2            | Shared conventions and safe edit hooks              |
-| Landmines    | 0.1.1            | Tests, module boundaries, comments and inference    |
-| Biome        | 2.6.10           | General linting and source formatting               |
-| Oxlint       | 1.96.0           | Additional syntax, import, promise and test checks  |
-| tsrs         | 7.1.0-beta.tsrs8 | Strict source/test checks; type-aware Oxlint runner |
-| Oxfmt        | 0.81.0           | Astro/Markdown/YAML formatting                      |
-| React Doctor | 0.9.23           | Full warning-blocking component/design audit        |
-| React Scan   | 0.5.7            | Interactive profiling: `bun run scan:react`         |
+| Tool         | Version          | Responsibility                                       |
+| ------------ | ---------------- | ---------------------------------------------------- |
+| Bun          | 1.4.4            | Package manager; pinned across workflows             |
+| Blume        | 2.2.7            | Astro/MDX checking, builds and audits                |
+| Ultracite    | 8.3.2            | Shared conventions and safe edit hooks               |
+| Landmines    | 0.1.1            | Tests, module boundaries, comments and inference     |
+| Lintmax      | 0.1.109 profile  | Selected checks enforced in the existing Oxlint pass |
+| Biome        | 2.6.10           | General linting and source formatting                |
+| Oxlint       | 1.96.0           | Additional syntax, import, promise and test checks   |
+| tsrs         | 7.1.0-beta.tsrs8 | Strict source/test checks; type-aware Oxlint runner  |
+| Oxfmt        | 0.81.0           | Astro/Markdown/YAML formatting                       |
+| React Doctor | 0.9.23           | Full warning-blocking component/design audit         |
+| React Scan   | 0.5.7            | Interactive profiling: `bun run scan:react`          |
 
 Source, test, and authored-file coverage checks use the exactly pinned Rust compiler, `tsrs`.
 This release targets TypeScript 7.1 beta and uses upstream checker defaults. It supports macOS
@@ -254,8 +255,11 @@ instead of coercing narrowed values or unpinning declarations.
 consistently recognize Rstest or Bun. `lint:tests` adds checks for direct Rstest module/global
 replacements and function-double factories, and Bun's `mock(implementation)` and `mock.module`.
 The supplement also checks direct Rstest retry/timeout configuration and polling on recorders
-through `rs.waitFor`. Its CLI regression exercises actual runner import names, aliases, helper
-discovery and accepted observation calls. It is not a whole-program data-flow analyzer.
+through `rs.waitFor`. Keep test, hook, and assertion calls under their original names. A fixture
+can extend `test as base` but must register cases as `test(...)`. A bare `expect(value)` is
+not an assertion. MSW 2 listeners and workers must explicitly set `onUnhandledRequest: 'error'`;
+allow real traffic with individual passthrough handlers. These are local AST checks, not
+whole-program data-flow analysis.
 
 Landmines' colocation rule resolves imports into conventional package `src/` roots. The local
 check also resolves runtime imports using the repository's TypeScript configuration and requires
@@ -275,6 +279,26 @@ still fails. No file is excluded from these rules.
 the same rules. CI runs the same checked-in commands for all contributors: neither an AI-specific
 hook nor an editor extension is necessary for enforcement. See the
 [adoption and coverage record](verification/landmines-migration.md).
+
+### Lintmax profile
+
+The [Lintmax 0.1.109 package](https://www.npmjs.com/package/lintmax/v/0.1.109) supplies the policy,
+not a second formatter. We enabled 78 more errors from its `oxlintrc.json` in the pinned
+Oxlint pass: 30 accessibility, 24 React, 21 test, two import and one TypeScript rule. For example,
+empty anchors, children on void elements and expectations without matchers now fail checks.
+The Vitest plugin does not recognize every Bun or Rstest binding; `lint:tests` covers the latter.
+
+Review upgrades against the published package's Oxlint categories, plugin list and explicit
+exceptions. Keep Biome and Oxfmt as the formatters. Running Lintmax's self-updating CLI in CI
+would give the same commit different tools over time and conflict with this project's style.
+
+### Suite discovery and CI ownership
+
+`bun run test:discovery` runs the unit suite with a fresh Bun timings report, then asks each
+Rstest suite for its files without starting servers. Each authored runtime test must appear
+once. Both host viewports are required and count as one suite; compiler fixtures are separate.
+`verify` rebuilds the registry and fails on drift. In parallel, `docs` owns the built-site
+browser journeys and audit against the checked-in registry. `quality:gate` runs both locally.
 
 ### Cloudflare Oxlint preset review
 
@@ -559,6 +583,8 @@ The scanner parses comments, including those after interpolated templates, rathe
 strings that merely document directives. Alternate/nested quality configs are rejected.
 
 `lint:coverage` verifies actual Biome/Oxlint file discovery, including Markdown, YAML and SCSS.
+It reads the file list from the same warning-blocking Biome check that enforces formatting,
+imports, and lint rules. A linter-only file filter or disabled linter would break this guarantee.
 The authored `buf.gen.*.yaml` configs are explicitly included after Ultracite's generated-file
 ignore; their names do not make them generated outputs.
 `typecheck:coverage` verifies native

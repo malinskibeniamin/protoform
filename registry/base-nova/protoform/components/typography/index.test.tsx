@@ -5,8 +5,12 @@ import { createRef } from 'react';
 
 import { Heading, Link, Text } from '.';
 
-function CustomLink({ destination, ...props }: ComponentPropsWithRef<'a'> & { destination: string }) {
-  return <a {...props} href={destination} />;
+function CustomLink({ children, destination, ...props }: ComponentPropsWithRef<'a'> & { destination: string }) {
+  return (
+    <a {...props} href={destination}>
+      {children}
+    </a>
+  );
 }
 
 afterEach(cleanup);

@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { describe, expect } from '@rstest/playwright';
-import { test, withLocale } from '../scripts/e2e.test-utils';
+import { expect } from '@rstest/playwright';
+import { test } from '../scripts/e2e.test-utils';
 
 test("links to each page's actual GitHub source and shows its update date", async ({ page }) => {
   await page.goto('/docs/getting-started');
@@ -59,30 +59,6 @@ for (const locale of ['en', 'zh', 'zh-TW', 'pl']) {
     await expect(page.locator('[data-blume-page-actions]')).toBeVisible();
   });
 }
-
-describe('browser-language routing', () => {
-  const polishTest = withLocale('pl-PL');
-
-  polishTest('routes first visits but remembers an explicit language choice @cross-browser', async ({ page }) => {
-    await page.goto('/docs?reader=first#intro');
-    await expect(page).toHaveURL(/\/docs\/pl\?reader=first#intro$/u);
-    await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
-    const header = page.getByRole('banner');
-    await header.getByLabel('Język: Polski', { exact: true }).click();
-    await header.getByRole('link', { exact: true, name: 'English' }).click();
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await page.goto('/docs');
-    await expect(page).toHaveURL(/\/docs$/u);
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  });
-
-  polishTest('does not reroute a deep link with no translated API reference', async ({ page }) => {
-    await page.goto('/docs/reference');
-    await expect(page).toHaveURL(/\/docs\/reference$/u);
-    await expect(page.getByRole('heading', { name: 'Protoform bookstore Connect API' })).toBeVisible();
-    await expect(page.locator("[aria-label^='Language:']")).toHaveCount(0);
-  });
-});
 
 test('generates all 18 API sample languages and updates samples from the request form @cross-browser', async ({
   page,

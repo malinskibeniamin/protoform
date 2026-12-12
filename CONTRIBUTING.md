@@ -30,6 +30,9 @@ bun run quality:gate
 - `bun test` or `bun run test:unit`: pure unit contracts in isolated Bun workers. `bunfig.toml`
   excludes DOM, process/network integration, conformance, and browser suites. Compiler-only
   `.typecheck.ts` fixtures run in `bun run type:check`, not in Bun.
+- `bun run test:discovery`: run the full Bun unit suite and compare its per-file report with
+  Rstest discovery. Each authored runtime test needs exactly one suite. Do not alias test or hook
+  calls: Landmines uses their names to recognize callbacks.
 - `bun run test:integration`: Rstest Node integration and DOM rendering projects. Most UI tests use Happy DOM;
   JSDOM runs cases that need Node Fetch interoperability or hit Happy DOM's animation
   cancellation bug. The setup registers matchers without overriding browser globals.

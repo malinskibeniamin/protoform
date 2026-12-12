@@ -27,9 +27,8 @@ if (!config) {
   console.error(`Unknown test suite: ${suite ?? 'missing'}.`);
   process.exit(1);
 }
-const needsServers =
-  (suite === 'e2e' || suite === 'host' || suite === 'quickjs') &&
-  args.every((arg) => !['--help', '-h', 'list'].includes(arg));
+const running = args.every((arg) => !['--help', '-h', 'list'].includes(arg));
+const needsServers = running && (suite === 'e2e' || suite === 'host' || suite === 'quickjs');
 if (args.includes('--update') || args.includes('-u')) {
   process.env['PROTOFORM_UPDATE_SCREENSHOTS'] = 'true';
 }
@@ -44,7 +43,7 @@ const handleSignal = (signal: NodeJS.Signals) => {
 process.once('SIGINT', handleSignal);
 process.once('SIGTERM', handleSignal);
 try {
-  if ((needsServers && suite !== 'quickjs') || suite === 'canary') {
+  if ((needsServers && suite !== 'quickjs') || (running && suite === 'canary')) {
     const build = spawnSync(
       'bun',
       ['build', 'scripts/e2e-accessibility.ts', '--target=browser', '--outfile=.tmp/e2e/accessibility.js'],

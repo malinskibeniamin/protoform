@@ -3,7 +3,8 @@
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) and [REVIEW.md](REVIEW.md) before editing.
   Use the repository's pinned Bun and Node versions and install with `bun install --frozen-lockfile`.
 - Run `bun run lint:fix` and `bun run type:check`. CI applies the same
-  [Ultracite and Landmines policy](docs/ui-toolchain.md) to changes from every agent and human contributor.
+  [Ultracite, Landmines, and Lintmax rules](docs/ui-toolchain.md) to every contributor.
+  Use the pinned project commands, not a self-updating formatter.
   Fix the reported source; do not add lint suppressions or rule allowances.
 - Keep tests beside the implementation they exercise, using `.test.ts` or `.test.tsx`
   and a runtime infix if needed. Exercise real implementations; use strict MSW at HTTP

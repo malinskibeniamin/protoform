@@ -6,14 +6,19 @@ import { detachedTestOwner } from './test-policy-owners';
 
 const testPath = /\.(?:test|test-utils|fixture|setup)\.[cm]?[jt]sx?$/u;
 const rstestModule = /^@rstest\/(?:core|playwright)(?:\/|$)/u;
+const fixtureModule = /(?:^|\/)e2e\.test-utils(?:\.[jt]s)?$/u;
 const spyCapable = new Set(['mock', 'doMock', 'mockRequire', 'doMockRequire', 'mockObject']);
 const recorderExpectation = /^expect\([\w.]+\)/u;
 const rstestReplacements = new Set(['stubGlobal', 'importMock', 'requireMock']);
 
 interface RunnerBindings {
   exports: string[];
-  names: Set<string>;
+  names: Map<string, string>;
   namespaces: Set<string>;
+}
+
+function bindingsFor(...exports: string[]) {
+  return { exports, names: new Map<string, string>(), namespaces: new Set<string>() };
 }
 
 function registerBindings(importClause: ts.ImportClause | undefined, runner: RunnerBindings) {
@@ -27,15 +32,22 @@ function registerBindings(importClause: ts.ImportClause | undefined, runner: Run
   }
   const { elements } = bindings;
   for (const element of elements) {
-    if (!element.isTypeOnly && runner.exports.includes(element.propertyName?.text ?? element.name.text)) {
-      runner.names.add(element.name.text);
+    const imported = element.propertyName?.text ?? element.name.text;
+    if (!element.isTypeOnly && runner.exports.includes(imported)) {
+      runner.names.set(element.name.text, imported);
     }
   }
 }
 
 function readBindings(source: ts.SourceFile) {
-  const rstest: RunnerBindings = { names: new Set(['rstest', 'rs']), namespaces: new Set(), exports: ['rstest', 'rs'] };
-  const bun: RunnerBindings = { names: new Set(), namespaces: new Set(), exports: ['mock'] };
+  const rstest = bindingsFor('rstest', 'rs');
+  rstest.names.set('rstest', 'rstest');
+  rstest.names.set('rs', 'rs');
+  const bun = bindingsFor('mock');
+  const tests = bindingsFor('test', 'it', 'describe', 'beforeEach', 'afterEach', 'beforeAll', 'afterAll', 'expect');
+  tests.names.set('expect', 'expect');
+  const fixtures = bindingsFor('withLocale');
+  const msw = bindingsFor('setupWorker', 'setupServer');
   const { statements } = source;
   for (const statement of statements) {
     if (!(ts.isImportDeclaration(statement) && ts.isStringLiteral(statement.moduleSpecifier))) {
@@ -44,11 +56,18 @@ function readBindings(source: ts.SourceFile) {
     const module = statement.moduleSpecifier.text;
     if (rstestModule.test(module)) {
       registerBindings(statement.importClause, rstest);
+      registerBindings(statement.importClause, tests);
     } else if (module === 'bun:test') {
       registerBindings(statement.importClause, bun);
+      registerBindings(statement.importClause, tests);
+    } else if (fixtureModule.test(module)) {
+      registerBindings(statement.importClause, fixtures);
+      registerBindings(statement.importClause, tests);
+    } else if (module === 'msw/node' || module === 'msw/browser') {
+      registerBindings(statement.importClause, msw);
     }
   }
-  return { rstest, bun };
+  return { rstest, bun, tests, fixtures, msw, servers: new Set<string>() };
 }
 
 function member(node: ts.Expression) {
@@ -60,17 +79,102 @@ function member(node: ts.Expression) {
     : undefined;
 }
 
-function isRunnerBinding(node: ts.Expression, runner: RunnerBindings) {
+function binding(node: ts.Expression, runner: RunnerBindings) {
   if (ts.isIdentifier(node)) {
-    return runner.names.has(node.text);
+    return runner.names.get(node.text);
   }
   const path = member(node);
-  return (
-    path !== undefined &&
+  return path !== undefined &&
     runner.exports.includes(path.name) &&
     ts.isIdentifier(path.owner) &&
     runner.namespaces.has(path.owner.text)
+    ? path.name
+    : undefined;
+}
+
+type Bindings = ReturnType<typeof readBindings>;
+
+function recordBinding(node: ts.VariableDeclaration, bindings: Bindings) {
+  const { initializer, name } = node;
+  if (!(ts.isIdentifier(name) && initializer)) {
+    return;
+  }
+  const method = binding(initializer, bindings.tests);
+  if (method !== undefined) {
+    bindings.tests.names.set(name.text, method);
+  }
+  if (!ts.isCallExpression(initializer)) {
+    return;
+  }
+  const callee = member(initializer.expression);
+  if (binding(initializer.expression, bindings.msw)) {
+    bindings.servers.add(name.text);
+  } else if (
+    binding(initializer.expression, bindings.fixtures) ||
+    (callee?.name === 'extend' && binding(callee.owner, bindings.tests) === 'test')
+  ) {
+    bindings.tests.names.set(name.text, 'test');
+  }
+}
+
+function requiresStrictMsw(node: ts.Expression | undefined) {
+  if (node === undefined || !ts.isObjectLiteralExpression(node)) {
+    return true;
+  }
+  const option = node.properties.findLast(
+    (property) =>
+      ts.isSpreadAssignment(property) ||
+      ts.isComputedPropertyName(property.name) ||
+      property.name.text === 'onUnhandledRequest'
   );
+  return (
+    !(option && ts.isPropertyAssignment(option)) ||
+    ts.isComputedPropertyName(option.name) ||
+    !ts.isStringLiteralLike(option.initializer) ||
+    option.initializer.text !== 'error'
+  );
+}
+
+function missingMatcher(node: ts.CallExpression) {
+  let current: ts.Node = node;
+  while (
+    ts.isPropertyAccessExpression(current.parent) ||
+    ts.isElementAccessExpression(current.parent) ||
+    ts.isParenthesizedExpression(current.parent) ||
+    ts.isAwaitExpression(current.parent)
+  ) {
+    current = current.parent;
+  }
+  return (
+    ts.isExpressionStatement(current.parent) ||
+    ts.isArrowFunction(current.parent) ||
+    ts.isReturnStatement(current.parent)
+  );
+}
+
+function harnessViolation(node: ts.CallExpression, bindings: Bindings) {
+  const callee = member(node.expression);
+  const direct = binding(node.expression, bindings.tests);
+  if (direct === 'expect' && missingMatcher(node)) {
+    return 'call a matcher on expect(...); an assertion without a matcher cannot fail.';
+  }
+  const target = direct === undefined && callee ? callee.owner : node.expression;
+  const method = binding(target, bindings.tests);
+  if (method && callee?.name !== 'extend' && !(ts.isIdentifier(target) && target.text === method)) {
+    return `call ${method} by its original name to keep it visible to Landmines.`;
+  }
+  return callee && (callee.name === 'listen' || callee.name === 'start')
+    ? mswViolation(callee.owner, node.arguments[0], bindings)
+    : undefined;
+}
+
+function mswViolation(owner: ts.Expression, options: ts.Expression | undefined, bindings: Bindings) {
+  const msw = ts.isCallExpression(owner)
+    ? binding(owner.expression, bindings.msw)
+    : ts.isIdentifier(owner) && bindings.servers.has(owner.text);
+  return msw && requiresStrictMsw(options)
+    ? "start MSW with { onUnhandledRequest: 'error' }; declare intentional passthroughs as handlers."
+    : undefined;
 }
 
 function isObservationOptions(node: ts.Expression | undefined) {
@@ -104,7 +208,7 @@ function changesTestBudget(node: ts.Expression | undefined) {
     return (
       name !== undefined &&
       (ts.isIdentifier(name) || ts.isStringLiteral(name)) &&
-      ['testTimeout', 'retry'].includes(name.text)
+      ['testTimeout', 'hookTimeout', 'retry'].includes(name.text)
     );
   });
 }
@@ -131,7 +235,7 @@ function observesRecorder(node: ts.Node, source: ts.SourceFile) {
 
 function rstestViolation(method: string, node: ts.CallExpression, source: ts.SourceFile) {
   if (method === 'setConfig' && changesTestBudget(node.arguments[0])) {
-    return 'do not set retry or testTimeout inside tests.';
+    return 'do not set retry, testTimeout, or hookTimeout inside tests.';
   }
   const [callback] = node.arguments;
   if (method === 'waitFor' && callback !== undefined && observesRecorder(callback, source)) {
@@ -145,25 +249,28 @@ function rstestViolation(method: string, node: ts.CallExpression, source: ts.Sou
     : undefined;
 }
 
-function getViolation(node: ts.CallExpression, source: ts.SourceFile, rstest: RunnerBindings, bun: RunnerBindings) {
+function getViolation(node: ts.CallExpression, source: ts.SourceFile, bindings: Bindings) {
+  const { rstest, bun } = bindings;
   const callee = member(node.expression);
-  if (callee !== undefined && isRunnerBinding(callee.owner, rstest)) {
+  if (callee !== undefined && binding(callee.owner, rstest)) {
     return rstestViolation(callee.name, node, source);
   }
-  const bunModule = callee?.name === 'module' && isRunnerBinding(callee.owner, bun);
-  return bunModule || (hasImplementation(node) && isRunnerBinding(node.expression, bun))
+  const bunModule = callee?.name === 'module' && binding(callee.owner, bun);
+  return bunModule || (hasImplementation(node) && binding(node.expression, bun))
     ? 'use the real dependency or a host callback; spies must only observe.'
-    : undefined;
+    : harnessViolation(node, bindings);
 }
 
-function callsReplacingDependencies(file: string) {
+function checkTestFile(file: string) {
   const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
-  const { rstest, bun } = readBindings(source);
+  const bindings = readBindings(source);
   const diagnostics: string[] = [];
 
   function visit(node: ts.Node) {
-    if (ts.isCallExpression(node)) {
-      const violation = getViolation(node, source, rstest, bun);
+    if (ts.isVariableDeclaration(node)) {
+      recordBinding(node, bindings);
+    } else if (ts.isCallExpression(node)) {
+      const violation = getViolation(node, source, bindings);
       if (violation !== undefined) {
         const { line, character } = source.getLineAndCharacterOfPosition(node.getStart(source));
         diagnostics.push(`${file}:${line + 1}:${character + 1}: ${violation}`);
@@ -181,7 +288,7 @@ function callsReplacingDependencies(file: string) {
 }
 
 const files = process.argv.length > 2 ? process.argv.slice(2) : authoredFiles().filter((file) => testPath.test(file));
-const diagnostics = files.flatMap(callsReplacingDependencies);
+const diagnostics = files.flatMap(checkTestFile);
 if (diagnostics.length > 0) {
   console.error(diagnostics.join('\n'));
   process.exitCode = 1;

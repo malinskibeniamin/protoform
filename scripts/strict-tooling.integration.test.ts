@@ -111,6 +111,25 @@ export function Field() {
     }
   });
 
+  test('rejects empty links and hidden children with the Lintmax Oxlint profile', () => {
+    mkdirSync('.tmp', { recursive: true });
+    const directory = mkdtempSync(resolve('.tmp/lintmax-probe-'));
+    const fixture = resolve(directory, 'links.tsx');
+    try {
+      writeFileSync(fixture, 'export function Links() { return <><a href="/docs" /><input>Hidden</input></>; }\n');
+      const result = spawnSync(resolve('node_modules/.bin/oxlint'), ['--config', '.oxlintrc.jsonc', fixture], {
+        encoding: 'utf8',
+        env: { ...process.env, OXLINT_TSGOLINT_PATH: resolve('node_modules/.bin/tsrs-lint') },
+      });
+      const diagnostics = result.stdout + result.stderr;
+      expect(result.status, diagnostics).toBe(1);
+      expect(diagnostics).toContain('jsx-a11y(anchor-has-content)');
+      expect(diagnostics).toContain('react(void-dom-elements-no-children)');
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
   test('formats Astro templates with Oxfmt and remains idempotent', () => {
     const formatter = resolve('node_modules/.bin/oxfmt');
     const args = ['--stdin-filepath', 'probe.astro'];

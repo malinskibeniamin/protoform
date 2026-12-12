@@ -17,7 +17,7 @@ const domConfig = defineConfig({
     'registry/base-nova/protoform/hooks/use-proto-form/use-proto-form.test.ts',
     'components/**/*.test.tsx',
     'examples/**/*.test.tsx',
-    'islands/**/*.dom.test.ts',
+    '{components,examples,islands,lib,readiness,registry,scripts}/**/*.dom.test.ts',
     'registry/**/*.test.tsx',
     'scripts/**/*.test.tsx',
   ],

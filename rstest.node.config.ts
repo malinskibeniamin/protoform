@@ -6,12 +6,7 @@ export default defineConfig({
   name: 'node',
   extends: rsdoctorConfig('node'),
   globals: true,
-  include: [
-    'registry/**/*.integration.test.ts',
-    'examples/**/*.integration.test.ts',
-    'readiness/**/*.integration.test.ts',
-    'scripts/**/*.integration.test.ts',
-  ],
+  include: ['{components,examples,islands,lib,readiness,registry,scripts}/**/*.integration.test.ts'],
   plugins: [pluginReact()],
   testEnvironment: 'node',
   tools: {

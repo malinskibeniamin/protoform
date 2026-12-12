@@ -40,7 +40,7 @@ runner.waitFor(() => expect(recorder.mock.calls).toHaveLength(1));
     expect(rejected.status, rejected.stderr).toBe(1);
     expect(rejected.stderr).toContain('e2e.test-utils.ts');
     expect(rejected.stderr.match(/spies must only observe/gu)).toHaveLength(7);
-    expect(rejected.stderr).toContain('do not set retry or testTimeout inside tests');
+    expect(rejected.stderr).toContain('do not set retry, testTimeout, or hookTimeout inside tests');
     expect(rejected.stderr).toContain('instead of polling recorded calls');
 
     writeFileSync(
@@ -77,6 +77,81 @@ test('requires a clear implementation owner outside package src directories', ()
 
     renameSync(detached, colocated);
     writeFileSync(colocated, "import { value } from './subject';\nexport const checked = value;\n");
+    const accepted = probe(directory);
+    expect(accepted.status, accepted.stderr).toBe(0);
+  } finally {
+    rmSync(directory, { force: true, recursive: true });
+  }
+});
+
+test('keeps tests and hooks visible to Landmines and rejects assertions without a matcher', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'protoform-runner-bindings-'));
+  const file = join(directory, 'subject.test.ts');
+  try {
+    initializeFixture(directory);
+    writeFileSync(
+      file,
+      `import { beforeEach as prepare, test as check, expect } from '@rstest/core';
+import * as bun from 'bun:test';
+import { test as scenario } from './e2e.test-utils';
+prepare(() => Promise.resolve());
+check('does not retry', { retry: 1, timeout: 20000 }, async () => {
+  await new Promise(resolve => setTimeout(resolve, 100));
+});
+bun.test.skip('ignored', () => {});
+scenario.only('focused', () => {});
+expect(1);
+expect(2).not.toBe;
+`
+    );
+    const rejected = probe(directory);
+    expect(rejected.status, rejected.stderr).toBe(1);
+    expect(rejected.stderr.match(/visible to Landmines/gu)).toHaveLength(4);
+    expect(rejected.stderr.match(/call a matcher/gu)).toHaveLength(2);
+
+    writeFileSync(
+      file,
+      `import { test as base, expect } from '@rstest/playwright';
+const test = base.extend({ browserName: 'chromium' });
+test('renders the title', async ({ page }) => {
+  await expect(page).toHaveTitle('Protoform');
+  expect([1]).toContainEqual(expect.any(Number));
+});
+const check = new RegExp('title');
+check.test('title');
+`
+    );
+    const accepted = probe(directory);
+    expect(accepted.status, accepted.stderr).toBe(0);
+  } finally {
+    rmSync(directory, { force: true, recursive: true });
+  }
+});
+
+test('requires MSW to reject unmatched requests without restricting other servers', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'protoform-msw-policy-'));
+  const file = join(directory, 'api.test.ts');
+  const imports = `import { setupServer as setup } from 'msw/node';
+import { setupWorker } from 'msw/browser';
+const server = setup();`;
+  try {
+    initializeFixture(directory);
+    writeFileSync(
+      file,
+      `${imports}
+server.listen({ onUnhandledRequest: () => undefined });
+setupWorker().start({ onUnhandledRequest: 'error', ...options });`
+    );
+    const rejected = probe(directory);
+    expect(rejected.status, rejected.stderr).toBe(1);
+    expect(rejected.stderr.match(/onUnhandledRequest: 'error'/gu)).toHaveLength(2);
+    writeFileSync(
+      file,
+      `${imports}
+server.listen({ onUnhandledRequest: 'error' });
+setupWorker().start({ ...options, onUnhandledRequest: 'error' });
+httpServer.listen({ port: 0 });`
+    );
     const accepted = probe(directory);
     expect(accepted.status, accepted.stderr).toBe(0);
   } finally {

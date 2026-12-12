@@ -64,6 +64,12 @@ const biome = readConfig('biome.jsonc');
 if (object(biome['linter'])['enabled'] !== true || object(biome['formatter'])['enabled'] !== true) {
   throw new Error('Biome linting and formatting must both remain enabled.');
 }
+for (const config of [biome, ...z.array(objectSchema).parse(biome['overrides'])]) {
+  const linter = object(config['linter'] ?? {});
+  if (linter['enabled'] === false || Object.hasOwn(linter, 'includes')) {
+    throw new Error('Biome lint coverage must match file discovery; do not disable or filter the linter.');
+  }
+}
 const definitions = object(readConfig('node_modules/@biomejs/biome/configuration_schema.json')['$defs']);
 const biomeRules = object(object(biome['linter'])['rules']);
 for (const group of groups) {
@@ -78,6 +84,12 @@ const availableOxlint = z
   .parse(JSON.parse(execFileSync('oxlint', ['--rules', '--format', 'json'], { encoding: 'utf8' })));
 const oxlint = readConfig('.oxlintrc.jsonc');
 const oxlintRules = object(oxlint['rules']);
+const plugins = new Set(z.array(z.string()).parse(oxlint['plugins']));
+for (const plugin of ['import', 'jsx-a11y', 'react', 'typescript', 'vitest']) {
+  if (!plugins.has(plugin)) {
+    throw new Error(`The Lintmax profile requires the Oxlint ${plugin} plugin.`);
+  }
+}
 const landminesRules = Object.fromEntries(
   Object.entries(oxlintRules).filter(([rule]) => rule.startsWith('landmines-'))
 );
