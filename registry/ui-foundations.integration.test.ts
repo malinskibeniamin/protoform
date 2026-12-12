@@ -33,6 +33,15 @@ test('default AutoForm bundles Base UI but not UI SDK', () => {
   expect(files.some((file) => file.includes('node_modules/@base-ui/'))).toBe(true);
   expect(files.some((file) => file.includes('node_modules/@ui-sdk/'))).toBe(false);
 });
+test('standalone agent installs and bundles SDK core without either React adapter', () => {
+  const agent = z
+    .object({ dependencies: z.array(z.string()) })
+    .parse(JSON.parse(readFileSync('public/r/protoform-ui-sdk-agent.json', 'utf8')));
+  expect(agent.dependencies).toStrictEqual([expect.stringMatching(/^@ui-sdk\/core@/u)]);
+  const files = packagesFor('registry/base-nova/protoform/lib/ui-sdk/session.ts');
+  expect(files.some((file) => file.includes('node_modules/@ui-sdk/core/'))).toBe(true);
+  expect(files.filter((file) => /node_modules\/(?:react\/|@ui-sdk\/react\/|@base-ui\/)/u.test(file))).toStrictEqual([]);
+});
 test('the entire standard control catalog bundles no SDK runtime', () => {
   const root = 'registry/base-nova/protoform/components';
   const entries = readdirSync(root, { withFileTypes: true })

@@ -1,7 +1,7 @@
-import type { ObservedChange } from '@ui-sdk/react/agent';
-import { createAgent } from '@ui-sdk/react/agent';
-import type { HistoryOptions } from '@ui-sdk/react/history';
-import { createHistory } from '@ui-sdk/react/history';
+import type { ObservedChange } from '@ui-sdk/core/agent';
+import { createAgent } from '@ui-sdk/core/agent';
+import type { HistoryOptions } from '@ui-sdk/core/history';
+import { createHistory } from '@ui-sdk/core/history';
 
 type AgentOptions = NonNullable<Parameters<typeof createAgent>[0]>;
 type AgentPolicy = NonNullable<AgentOptions['allow']>;
@@ -19,7 +19,7 @@ export function createAgentSession(options: AgentSessionOptions) {
     ...(options.timeout === undefined ? {} : { timeout: options.timeout }),
     allow: async (step, context) => {
       const signal = AbortSignal.any([context.signal, lifetime.signal]);
-      if (signal.aborted || !(await options.allow(step, { signal }))) {
+      if (signal.aborted || (await options.allow(step, { signal })) !== true) {
         return false;
       }
       if (signal.aborted) {
@@ -45,6 +45,9 @@ export function createAgentSession(options: AgentSessionOptions) {
     history,
     signal: lifetime.signal,
     dispose() {
+      if (lifetime.signal.aborted) {
+        return;
+      }
       lifetime.abort();
       stop?.();
       history.destroy();
