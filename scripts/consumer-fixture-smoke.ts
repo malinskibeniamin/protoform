@@ -154,7 +154,15 @@ function servePublic() {
   });
 }
 
+async function assertNoSdk(target: string) {
+  const lock = await readFile(join(target, 'bun.lock'), 'utf8');
+  if (lock.includes('@ui-sdk/')) {
+    throw new Error(`Standard UI must not install UI SDK: ${target}`);
+  }
+}
+
 async function assertInstalled() {
+  await assertNoSdk(fixture);
   const expected = [
     'components/protoform-bookstore/bookstore-demo.tsx',
     'components/protoform-bookstore/create-book-form.tsx',
@@ -547,6 +555,7 @@ async function assertTanStackInstalled() {
   await $`bun install --cwd ${tanstackFixture}`;
   await $`bunx --no-install shadcn add @protoform/protoform-shadcn-tanstack --cwd ${tanstackFixture} --yes --overwrite`;
   const graph = await $`bun pm --cwd ${tanstackFixture} ls --all`.quiet().text();
+  await assertNoSdk(tanstackFixture);
   if (rechartsPackage.test(graph)) {
     throw new Error('TanStack-only consumer resolved Recharts');
   }
@@ -800,6 +809,8 @@ try {
       await $`bunx --no-install shadcn add @protoform/auto-form-tanstack-v2 --cwd ${fixture} --yes --overwrite`;
       await $`bunx --no-install shadcn add @protoform/auto-form-formisch @protoform/use-proto-form-formisch --cwd ${fixture} --yes --overwrite`;
       await assertInstalled();
+      const utils = join(fixture, 'lib/utils/index.tsx');
+      await writeFile(utils, `${await readFile(utils, 'utf8')}\nexport const hostCustomization = true;\n`);
       const canonicalPaths = [
         ...(await Array.fromAsync(new Glob('components/ui/**/*').scan({ cwd: fixture, onlyFiles: true }))),
         ...(await Array.fromAsync(new Glob('components/auto-form/**/*').scan({ cwd: fixture, onlyFiles: true }))),
@@ -808,7 +819,13 @@ try {
       const canonicalSources = await Promise.all(
         canonicalPaths.map(async (path) => ({ path, content: await readFile(join(fixture, path), 'utf8') }))
       );
-      await $`bunx --no-install shadcn add @protoform/ui-sdk-agent-workbench @protoform/ui-sdk-hooks --cwd ${fixture} --yes`;
+      await $`bunx --no-install shadcn add @protoform/ui-sdk-hooks --cwd ${fixture} --yes --overwrite`;
+      const sessionPath = join(fixture, 'lib/ui-sdk/session.ts');
+      if (existsSync(sessionPath)) {
+        throw new Error('Installing SDK hooks must not copy the agent bridge');
+      }
+      await $`bunx --no-install shadcn add @protoform/ui-sdk-agent-workbench --cwd ${fixture} --yes --overwrite`;
+      await access(sessionPath);
       await Promise.all(
         canonicalSources.map(async ({ path, content }) => {
           if ((await readFile(join(fixture, path), 'utf8')) !== content) {
@@ -823,7 +840,7 @@ try {
         ].map(async ({ name, component }) => {
           await writeFile(
             join(fixture, `${name}-browser.tsx`),
-            `import { createRoot } from 'react-dom/client'; import Example from '${component}'; const root = document.getElementById('root'); if (!root) throw new Error('Missing root'); createRoot(root).render(<Example />);`
+            `import { StrictMode } from 'react'; import { createRoot } from 'react-dom/client'; import Example from '${component}'; const root = document.getElementById('root'); if (!root) throw new Error('Missing root'); createRoot(root).render(<StrictMode><Example /></StrictMode>);`
           );
           await writeFile(
             join(fixture, `${name}.html`),

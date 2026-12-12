@@ -7,7 +7,7 @@ source snapshots.
 
 ### Added
 
-- Opt-in UI SDK beta.13 Rating, async option loading, explicit saved preferences, and an application-policy agent helper. Existing Base UI controls and form contracts are preserved.
+- Opt-in UI SDK Rating, async option loading, explicit saved preferences, and an application-policy agent helper. Existing Base UI controls and form contracts are preserved.
 
 - Fail-closed dependency audit and installed-consumer browser checks in CI and release gates.
 - Real AutoForm browser budgets for 50, 200, and 500 controls, including typing, submit validation, and step transitions.
@@ -31,6 +31,7 @@ source snapshots.
 
 ### Changed
 
+- UI SDK beta.25: enhancements no longer copy the agent bridge or replace host utilities. Install `@protoform/protoform-ui-sdk-agent` explicitly if you use `createAgentSession`. The workbench loads the agent on demand and shows the proposed value before approval.
 - AutoForm core, its runtime provider, object sections, and string inputs compile under React Compiler without `"use no memo"`.
 - The bookstore demo shows field errors with React Hook Form's built-in `ErrorMessage` bound to `control`, so it no longer installs `@hookform/error-message`.
 - Stable React Hook Form items require `7.92.0`; the tested resolver version is `7.0.6`.

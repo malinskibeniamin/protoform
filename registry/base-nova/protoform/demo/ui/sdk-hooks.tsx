@@ -1,3 +1,5 @@
+'use client';
+
 import { usePreference } from '@ui-sdk/react/preferences';
 import { useShortcut, useShortcutHint } from '@ui-sdk/react/shortcuts';
 import { useId, useMemo, useRef, useState } from 'react';

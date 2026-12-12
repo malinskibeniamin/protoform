@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { describe, expect, test } from '@rstest/core';
+import { describe, expect, rs, test } from '@rstest/core';
 
 const external = [
   '@bufbuild/*',
@@ -41,8 +41,27 @@ const entries = [
 ] as const;
 
 const consumerEntries = [
-  { asyncBudget: 0, entry: 'host.tsx', initialBudget: 215_000, name: 'host', totalBudget: 215_000 },
-  { asyncBudget: 185_000, entry: 'index.tsx', initialBudget: 355_000, name: 'default UI', totalBudget: 535_000 },
+  {
+    asyncBudget: 0,
+    entry: 'components/auto-form/host.tsx',
+    initialBudget: 215_000,
+    name: 'host',
+    totalBudget: 215_000,
+  },
+  {
+    asyncBudget: 185_000,
+    entry: 'components/auto-form/index.tsx',
+    initialBudget: 355_000,
+    name: 'default UI',
+    totalBudget: 535_000,
+  },
+  {
+    asyncBudget: 76_000,
+    entry: 'demo/ui/agent-workbench.tsx',
+    initialBudget: 30_000,
+    name: 'agent workbench',
+    totalBudget: 98_500,
+  },
 ] as const;
 
 describe('bundle budgets', () => {
@@ -59,17 +78,23 @@ describe('bundle budgets', () => {
       modules: string[];
       name: string;
     }[] = [];
+    const workbench = entry.name === 'agent workbench';
+    const target = resolve('registry/base-nova/protoform', entry.entry);
     writeFileSync(
       fixture,
-      `export { AutoForm } from ${JSON.stringify(resolve('registry/base-nova/protoform/components/auto-form', entry.entry))};`
+      `export { ${workbench ? 'default as AgentWorkbench' : 'AutoForm'} } from ${JSON.stringify(target)};`
     );
     try {
+      if (workbench) {
+        rs.stubEnv('NODE_ENV', 'production');
+      }
       await build({
         configFile: false,
         define: { 'process.env.NODE_ENV': '"production"' },
         logLevel: 'silent',
         resolve: {
           alias: [
+            { find: '@/components/ui/sdk', replacement: resolve('registry/ui-sdk/protoform/components') },
             { find: '@/components/ui', replacement: resolve('registry/base-nova/protoform/components') },
             { find: '@', replacement: resolve('.') },
           ],
@@ -104,6 +129,9 @@ describe('bundle budgets', () => {
         },
       });
     } finally {
+      if (workbench) {
+        rs.unstubAllEnvs();
+      }
       rmSync(directory, { force: true, recursive: true });
     }
     const initialChunks = new Set<string>();
@@ -134,10 +162,12 @@ describe('bundle budgets', () => {
         .flatMap((chunk) => [...chunk.imports, ...chunk.dynamicImports])
         .filter((name) => chunks.every((chunk) => chunk.name !== name))
     ).toStrictEqual([]);
-    expect(initial.some((chunk) => chunk.modules.some((file) => file.endsWith(`/auto-form/${entry.entry}`)))).toBe(
-      true
-    );
+    expect(initialModules).toContain(target);
     expect(initialModules.some((file) => file.includes('/node_modules/react/'))).toBe(true);
+    expect(initialModules.filter((file) => file.includes('/node_modules/@ui-sdk/'))).toStrictEqual([]);
+    expect(deferred.some((chunk) => chunk.modules.some((file) => file.includes('/node_modules/@ui-sdk/')))).toBe(
+      workbench
+    );
     const allModules = chunks.flatMap((chunk) => chunk.modules);
     expect(allModules.some((file) => /\/react-hook-form\/dist\/devtools(?:[/.]|$)/u.test(file))).toBe(false);
     expect(
