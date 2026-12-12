@@ -1,6 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect } from '@rstest/playwright';
-import type { Page } from 'playwright';
+import type { Locator, Page } from 'playwright';
 import { test } from '../scripts/e2e.test-utils';
 
 const pageErrors: string[] = [];
@@ -74,16 +74,16 @@ test('catalog overlays allow cancellation, recovery and keyboard actions @cross-
   await page.getByRole('button', { name: 'Restore sample' }).click();
   await page.getByRole('button', { name: 'Advanced validation', exact: true }).click();
   await expect(page.getByText('Validation remains owned by your form schema.')).toBeVisible();
-  await page.getByRole('region', { name: 'Advanced validation', exact: true }).evaluate(async (panel) => {
-    await Promise.all(panel.getAnimations({ subtree: true }).map((animation) => animation.finished));
-  });
+  await finishOpening(page.getByRole('region', { name: 'Advanced validation', exact: true }));
   await exerciseOverlay(page, 'Open field sheet', 'Field details', 'Close field sheet');
   await exerciseOverlay(page, 'Open form drawer', 'Form preview', 'Close form drawer');
   const actions = page.getByRole('button', { name: 'Schema actions', exact: true });
-  await actions.evaluate((trigger) => trigger.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await actions.focus();
-  await page.keyboard.press('ArrowDown');
+  await actions.press('ArrowDown');
+  await expect(page.getByRole('menuitem', { name: 'Duplicate schema', exact: true })).toBeFocused();
   const metadata = page.getByRole('menuitemcheckbox', { name: 'Show metadata' });
+  await finishOpening(page.getByRole('menu').filter({ has: metadata }));
+  await expect(metadata).toBeInViewport({ ratio: 1 });
+  await expect(metadata).toHaveAttribute('aria-checked', 'false');
   await metadata.click();
   await expect(metadata).toHaveAttribute('aria-checked', 'true');
   await page.keyboard.press('Escape');
@@ -207,6 +207,12 @@ for (const name of ['Basics', 'Overlays', 'Layout', 'Messages', 'Recipes']) {
 
     const result = await new AxeBuilder({ page }).include('[data-testid="shadcn-parity-example"]').analyze();
     expect(result.violations).toStrictEqual([]);
+  });
+}
+
+async function finishOpening(locator: Locator) {
+  await locator.evaluate(async (element) => {
+    await Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished));
   });
 }
 
