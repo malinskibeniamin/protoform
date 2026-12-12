@@ -1,10 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { z } from 'zod';
 import type { DemoCatalogEntry } from '../examples/catalog/demo-catalog.js';
 import { demoCatalog } from '../examples/catalog/demo-catalog.js';
 import { demoHubs, demosForHub } from '../examples/catalog/demo-docs.js';
+import { reconcileWrappers, wrapperDigests } from './demo-wrappers.js';
+import previousWrappers from './generated-demo-wrappers.json' with { type: 'json' };
 import { synchronizeRegistryDependencies } from './registry-dependencies.js';
 
 const root = new URL('../', import.meta.url).pathname;
@@ -14,7 +16,7 @@ const registryDemoFolder = 'registry/base-nova/protoform/demo/catalog';
 const registryDemoDirectory = join(root, registryDemoFolder);
 const registryRuntimeDirectory = join(root, 'registry/base-nova/protoform/demo/runtime');
 
-const wrapperFilename = /^[a-z0-9-]+\.tsx$/u;
+const wrapperFiles = demoCatalog.map((demo) => `${demo.slug}.tsx`);
 const demoWrapperFile = z.object({ path: z.string(), target: z.string(), type: z.literal('registry:component') });
 const demoSchemaKeyImport =
   /import (?:type \{ DemoSchemaKey \}|\{ type DemoSchemaKey \}) from '\.\/demo-catalog\.js';/u;
@@ -36,7 +38,7 @@ function removeGeneratedFiles(directory: string, extension: string) {
   mkdirSync(directory, { recursive: true });
   for (const file of readdirSync(directory)) {
     const path = join(directory, file);
-    if (file.endsWith(extension) && readFileSync(path, 'utf8').includes('generate-demo-catalog.ts')) {
+    if (file.endsWith(extension) && readFileSync(path, 'utf8').includes(generatedHeader)) {
       unlinkSync(path);
     }
   }
@@ -518,23 +520,12 @@ function generatedDemoPaths(item: Record<string, unknown>) {
     }
     const { path, target } = parsed.data;
     const filename = basename(path);
-    return wrapperFilename.test(filename) &&
+    return Object.hasOwn(previousWrappers, filename) &&
       path === `${registryDemoFolder}/${filename}` &&
       target === `~/components/protoform-examples/${filename}`
       ? [path]
       : [];
   });
-}
-
-function removeObsoleteDemoWrappers(paths: string[]) {
-  const current = new Set(demoCatalog.map((demo) => `${registryDemoFolder}/${demo.slug}.tsx`));
-  const obsolete = new Set(paths.filter((path) => !current.has(path)));
-  for (const path of obsolete) {
-    const file = join(root, path);
-    if (existsSync(file)) {
-      unlinkSync(file);
-    }
-  }
 }
 
 function generateRegistry() {
@@ -549,7 +540,6 @@ function generateRegistry() {
     'protoform-demo-runtime',
     ...demoCatalog.map((demo) => demo.registryName),
   ]);
-  const previousWrappers = registry.items.flatMap(generatedDemoPaths);
   const items = registry.items.filter(
     (item) => !generatedNames.has(item.name) && generatedDemoPaths(item).length === 0
   );
@@ -567,7 +557,10 @@ function generateRegistry() {
   }
   const runtimeFiles = generateRegistryRuntime();
 
-  items.push(
+  const position = registry.items.findIndex((item) => item.name === 'protoform-demo-fixtures');
+  items.splice(
+    position === -1 ? items.length : position,
+    0,
     {
       dependencies: ['@bufbuild/protobuf'],
       description: 'Shared fixture descriptors and generated compatibility contracts for focused Protoform demos.',
@@ -626,7 +619,6 @@ function generateRegistry() {
       };
     })
   );
-  removeObsoleteDemoWrappers(previousWrappers);
   registry.items = items;
   const manifest = z
     .looseObject({
@@ -639,9 +631,14 @@ function generateRegistry() {
   writtenPaths.push(registryPath);
 }
 
+reconcileWrappers(registryDemoDirectory, previousWrappers, wrapperFiles);
 generateDocs();
 generateRegistry();
 execFileSync('bunx', ['biome', 'check', '--write', '--no-errors-on-unmatched', ...writtenPaths], {
   cwd: root,
   stdio: 'inherit',
 });
+writeFileSync(
+  join(root, 'scripts/generated-demo-wrappers.json'),
+  `${JSON.stringify(wrapperDigests(registryDemoDirectory, wrapperFiles), null, 2)}\n`
+);

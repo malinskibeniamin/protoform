@@ -134,6 +134,9 @@ feedback remain unconfigured. Default Markdown, JSON, search, and agent-skill ou
 - Use failing-test-first development for behavior changes.
 - Co-locate unit and integration tests with their source.
 - Do not edit generated files independently. Run `bun run proto:generate` or `bun run registry:build`.
+  For catalog changes, run `bun run demos:generate` first. It records the formatted wrappers in
+  `scripts/generated-demo-wrappers.json`. Move local edits aside if generation stops: the generator
+  will not overwrite or delete a wrapper that no longer matches its recorded digest.
 - Keep public protobuf changes compatible with `bun run proto:breaking -- --against '.git#ref=origin/main'`.
 - Use `type(scope): description` commit messages.
 - Do not add source comments or inline lint suppressions; name code so it explains itself. New or broadened rule

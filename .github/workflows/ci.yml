@@ -56,10 +56,11 @@ jobs:
           fi
       - name: Rebuild and verify the registry used by the docs job
         run: |
+          bun run demos:generate
           bun run registry:build
-          changes=$(git status --porcelain --untracked-files=all -- registry.json public/r)
+          changes=$(git status --porcelain --untracked-files=all -- content/docs registry registry.json public/r scripts/generated-demo-wrappers.json)
           if [ -n "$changes" ]; then
-            printf 'Run bun run registry:build and commit the generated registry:\n%s\n' "$changes"
+            printf 'Run bun run demos:generate and bun run registry:build, then commit the generated changes:\n%s\n' "$changes"
             exit 1
           fi
       - run: bun run test:discovery
