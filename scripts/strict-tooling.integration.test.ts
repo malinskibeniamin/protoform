@@ -1,17 +1,32 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, test } from '@rstest/core';
 
+function lintWithBiome(filename: string, source: string) {
+  mkdirSync('.tmp', { recursive: true });
+  const directory = mkdtempSync(resolve('.tmp/biome-rule-probe-'));
+  try {
+    copyFileSync('biome.jsonc', resolve(directory, 'biome.jsonc'));
+    copyFileSync('theme.css', resolve(directory, 'theme.css'));
+    writeFileSync(resolve(directory, filename), source);
+    const result = spawnSync(
+      resolve('node_modules/.bin/biome'),
+      ['lint', filename, '--colors=off', '--vcs-enabled=false', '--max-diagnostics=none'],
+      { cwd: directory, encoding: 'utf8', timeout: 10_000 }
+    );
+    expect(result.error).toBeUndefined();
+    return { diagnostics: result.stdout + result.stderr, status: result.status };
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}
+
 describe('strict React tooling', () => {
   test('rejects unsafe and redundant patterns with the configured Biome 2.6 rules', () => {
-    mkdirSync('.tmp', { recursive: true });
-    const directory = mkdtempSync(resolve('.tmp/biome-rule-probe-'));
-    const fixture = resolve(directory, 'probe.test.ts');
-    try {
-      writeFileSync(
-        fixture,
-        `
+    const invalid = lintWithBiome(
+      'probe.test.ts',
+      `
 export function isPositive(value: number) {
   if (value > 0) {
     return true;
@@ -32,83 +47,53 @@ export function order(values: number[]) {
 }
 const {} = {};
 `
-      );
-      const result = spawnSync(
-        resolve('node_modules/.bin/biome'),
-        ['lint', fixture, '--colors=off', '--vcs-enabled=false', '--max-diagnostics=none'],
-        {
-          encoding: 'utf8',
-        }
-      );
+    );
 
-      expect(result.error).toBeUndefined();
-      expect(result.status).toBe(1);
-      const diagnostics = result.stdout + result.stderr;
-      for (const rule of [
-        'useSimplifiedBooleanReturn',
-        'noUselessDateGetTime',
-        'useUnaryMinus',
-        'noUselessCall',
-        'noBooleanSortComparator',
-      ]) {
-        expect(diagnostics).toContain(`lint/nursery/${rule}`);
-      }
-      expect(diagnostics).toContain('lint/correctness/noEmptyPattern');
-
-      writeFileSync(
-        fixture,
-        'export function order(values: number[]) { return values.toSorted((left, right) => left - right); }\n'
-      );
-      const valid = spawnSync(
-        resolve('node_modules/.bin/biome'),
-        ['lint', fixture, '--only=nursery/noBooleanSortComparator', '--vcs-enabled=false'],
-        { encoding: 'utf8', timeout: 10_000 }
-      );
-      expect(valid.error).toBeUndefined();
-      expect(valid.status).toBe(0);
-    } finally {
-      rmSync(directory, { recursive: true, force: true });
+    expect(invalid.status, invalid.diagnostics).toBe(1);
+    for (const rule of [
+      'useSimplifiedBooleanReturn',
+      'noUselessDateGetTime',
+      'useUnaryMinus',
+      'noUselessCall',
+      'noBooleanSortComparator',
+    ]) {
+      expect(invalid.diagnostics).toContain(`lint/nursery/${rule}`);
     }
+    expect(invalid.diagnostics).toContain('lint/correctness/noEmptyPattern');
+
+    const valid = lintWithBiome(
+      'probe.test.ts',
+      'export function order(values: number[]) { return values.toSorted((left, right) => left - right); }\n'
+    );
+    expect(valid.status, valid.diagnostics).toBe(0);
   });
 
   test('enforces Ultracite label associations for shadcn controls', () => {
-    mkdirSync('.tmp', { recursive: true });
-    const directory = mkdtempSync(resolve('.tmp/ultracite-label-probe-'));
-    const fixture = resolve(directory, 'probe.tsx');
     const imports = `
 import { Input } from '@/registry/base-nova/protoform/components/input';
 import { Label } from '@/registry/base-nova/protoform/components/label';
 `;
-    const args = ['lint', fixture, '--colors=off', '--vcs-enabled=false'];
-    try {
-      writeFileSync(
-        fixture,
-        `${imports}
+    const invalid = lintWithBiome(
+      'probe.tsx',
+      `${imports}
 export function Field() {
   return <><Label>Name</Label><Input aria-label="Name" /></>;
 }
 `
-      );
-      const invalid = spawnSync(resolve('node_modules/.bin/biome'), args, { encoding: 'utf8', timeout: 10_000 });
-      expect(invalid.error).toBeUndefined();
-      expect(invalid.status).toBe(1);
-      expect(invalid.stdout + invalid.stderr).toContain('lint/a11y/noLabelWithoutControl');
+    );
+    expect(invalid.status, invalid.diagnostics).toBe(1);
+    expect(invalid.diagnostics).toContain('lint/a11y/noLabelWithoutControl');
 
-      writeFileSync(
-        fixture,
-        `${imports}
+    const valid = lintWithBiome(
+      'probe.tsx',
+      `${imports}
 export function Field() {
   return <Label>Name<Input aria-label="Name" /></Label>;
 }
 `
-      );
-      const valid = spawnSync(resolve('node_modules/.bin/biome'), args, { encoding: 'utf8', timeout: 10_000 });
-      expect(valid.error).toBeUndefined();
-      expect(valid.stdout + valid.stderr).not.toContain('lint/a11y/noLabelWithoutControl');
-      expect(valid.status).toBe(0);
-    } finally {
-      rmSync(directory, { recursive: true, force: true });
-    }
+    );
+    expect(valid.status, valid.diagnostics).toBe(0);
+    expect(valid.diagnostics).not.toContain('lint/a11y/noLabelWithoutControl');
   });
 
   test('rejects empty links and hidden children with the Lintmax Oxlint profile', () => {
