@@ -4,6 +4,16 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startTestServers } from './test-servers.ts';
 
+function consumerServer(cwd: string, baseURL: string) {
+  return {
+    command: 'bun',
+    args: ['x', '--no-install', 'vite', '--host', '127.0.0.1', '--port', new URL(baseURL).port, '--strictPort'],
+    cwd,
+    url: `${baseURL}/app/globals.css?direct`,
+    timeout: 60_000,
+  };
+}
+
 const configs = {
   browser: 'rstest.browser.config.ts',
   e2e: 'rstest.e2e.config.ts',
@@ -80,27 +90,9 @@ try {
             },
           ]
         : [
-            {
-              command: 'bun',
-              args: ['x', '--no-install', 'vite', '--host', '127.0.0.1', '--port', new URL(hostBaseURL).port],
-              cwd: '.tmp/host-consumer-fixture',
-              url: hostBaseURL,
-              timeout: 60_000,
-            },
-            {
-              command: 'bun',
-              args: ['x', '--no-install', 'vite', '--host', '127.0.0.1', '--port', new URL(reliabilityBaseURL).port],
-              cwd: '.tmp/consumer-fixture',
-              url: reliabilityBaseURL,
-              timeout: 60_000,
-            },
-            {
-              command: 'bun',
-              args: ['x', '--no-install', 'vite', '--host', '127.0.0.1', '--port', new URL(tanstackBaseURL).port],
-              cwd: '.tmp/tanstack-consumer-fixture',
-              url: tanstackBaseURL,
-              timeout: 60_000,
-            },
+            consumerServer('.tmp/host-consumer-fixture', hostBaseURL),
+            consumerServer('.tmp/consumer-fixture', reliabilityBaseURL),
+            consumerServer('.tmp/tanstack-consumer-fixture', tanstackBaseURL),
           ],
       controller.signal
     );
