@@ -50,7 +50,8 @@ callback, the ordinary number field keeps its existing behavior and has no SDK i
 Create the session before mounting the controls and dispose it when disabling access.
 No import starts a session, registers WebMCP tools, or connects an LLM.
 
-The workbench loads its session on demand. **Enable local agent** keeps the tools in-page.
+The workbench loads its session on demand. **Cancel activation** keeps access off even if
+the download finishes later. **Enable local agent** keeps the tools in-page.
 **Enable WebMCP agent** requests registration of snapshot, query, and act in a supported
 browser. The workbench registers the SDK's tool schemas with one abort signal. It waits for
 all three registrations before accepting calls. If any fails, it revokes the rest and stays
