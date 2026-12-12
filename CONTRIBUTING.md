@@ -38,6 +38,8 @@ bun run quality:gate
   cancellation bug. The setup registers matchers without overriding browser globals.
   The `.integration.test.ts` suffix identifies process, artifact, and network contracts;
   the hook-rendering `use-proto-form.test.ts` is explicitly assigned to the DOM project.
+  On a busy machine, use `PROTOFORM_SERIAL_INTEGRATION=1 bun run quality:gate` to run
+  integration files one at a time. This keeps the same tests and deadlines. CI uses four workers.
 - `bun run test:conformance`: schema/CEL/Protobuf and form-adapter conformance in Happy DOM.
 - `bun run test:browser`: real Chromium component tests, including native keyboard/focus,
   timestamp precision, QuickJS WASM execution and large-form interactions. Use

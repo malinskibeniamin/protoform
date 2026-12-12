@@ -185,20 +185,25 @@ test('invalid component', () => { expect(typeof Probe).toBe('function'); });
     }
   });
 
-  test('rejects invalid authored tests through the primary strict compiler program', () => {
-    const directory = mkdtempSync(resolve('scripts/typecheck-probe-'));
-    const fixture = resolve(directory, 'probe.test.ts');
+  test('rejects null assignments in authored tests through the primary strict compiler program', () => {
+    mkdirSync('.tmp', { recursive: true });
+    const directory = mkdtempSync(resolve('.tmp/typecheck-probe-'));
+    const fixture = resolve(directory, 'scripts/probe.test.ts');
     const run = () =>
       spawnSync('bun', ['run', 'typecheck:source', '--incremental', 'false', '--pretty', 'false'], {
+        cwd: directory,
         encoding: 'utf8',
         timeout: 20_000,
       });
     try {
-      writeFileSync(fixture, 'export const value: string = 123;\n');
+      copyFileSync('package.json', resolve(directory, 'package.json'));
+      copyFileSync('tsconfig.json', resolve(directory, 'tsconfig.json'));
+      mkdirSync(resolve(directory, 'scripts'));
+      writeFileSync(fixture, 'export const value: string = null;\n');
       const primary = run();
       expect(primary.error).toBeUndefined();
       expect(primary.status).toBe(2);
-      expect(primary.stdout + primary.stderr).toContain('TS2322');
+      expect(primary.stdout + primary.stderr).toMatch(/probe\.test\.ts.*error TS2322/u);
 
       writeFileSync(fixture, "export const value: string = 'valid';\n");
       const valid = run();
