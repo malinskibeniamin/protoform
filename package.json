@@ -27,7 +27,7 @@
     "docs:blume:test": "node scripts/run-tests.ts e2e e2e/docs-contract.e2e.test.ts e2e/demo-catalog.e2e.test.ts e2e/form-resilience.e2e.test.ts",
     "docs:blume:translate": "bun run scripts/translate-docs.ts",
     "docs:blume:translate:check": "blume translate --check",
-    "docs:blume:validate": "blume validate",
+    "docs:blume:validate": "bun --bun run blume validate",
     "docs:blume:validate:gate": "bun run scripts/check-blume-validation.ts",
     "doctor": "react-doctor . --yes --scope full --blocking warning --no-respect-inline-disables --no-score --no-supply-chain",
     "doctor:strict": "bun run scripts/check-react-doctor.ts",
