@@ -139,10 +139,11 @@ readiness guidance instant. Motion is owned by these variants, not the former Mo
 
 ### Optional UI SDK enhancements
 
-Keep the existing Base UI bundle and AutoForm. After installing either canonical UI bundle,
-add `@protoform/protoform-sdk-enhancements` for Rating, asynchronous options, and explicit saved
-preferences. These are additions, not replacement controls. The agent bridge is opt-in and
-never registers WebMCP tools automatically. See the [install and safety guide](registry/base-nova/protoform/UI_SDK_COMPONENTS.md).
+Keep the existing Base UI bundle and AutoForm. Add `@protoform/protoform-sdk-enhancements`
+for Rating, asynchronous options, localized number stepping, and opt-in saved preferences.
+These controls don't install the agent bridge. Add `@protoform/protoform-ui-sdk-agent` separately,
+or try `@protoform/ui-sdk-agent-workbench`. The workbench loads the agent only when you enable it.
+WebMCP requires a separate choice. See the [install and safety guide](registry/base-nova/protoform/UI_SDK_COMPONENTS.md).
 
 ## Flagship example
 
