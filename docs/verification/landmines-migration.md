@@ -18,7 +18,8 @@ used by CI. See the [rule inventory and detection limits](../ui-toolchain.md#lan
   docs pages. They now run once per workflow, in `docs`. The local quality gate still runs both
   sets of checks. Biome's coverage report and diagnostics now come from one check.
 - The runner finishes the docs build before starting the preview readiness clock. Installed
-  control tests wait for real CSS transitions and read the focus ring and its owner together.
+  consumers run from production Vite builds, not on-demand transforms. Control tests wait
+  for real CSS transitions and read the focus ring and its owner together.
   No test deadlines or screenshot tolerances were raised.
 
 ## Which tests stayed
@@ -29,7 +30,7 @@ used by CI. See the [rule inventory and detection limits](../ui-toolchain.md#lan
 | Rstest integration  |    447 |   363 |
 | Conformance         |    193 |   170 |
 | Chromium components |     55 |   120 |
-| Built docs          |    272 |   152 |
+| Built docs          |    272 |   153 |
 
 These are runner case counts, not a coverage percentage. Baseline counts include discovered
 cases, not just passes. Moving, splitting and renaming files do not themselves remove behavior.
@@ -37,9 +38,10 @@ The browser canary, installed consumers and QuickJS worker suite run separately.
 
 - Removed captures without comparisons, repeated navigation and full copies of the sidebar.
   Kept route contracts, keyboard navigation, accessible errors, code-tab source checks and
-  image comparisons. The built page tests live DevTools updates, focus restoration and edit preservation instead
-  of duplicating the same panel journey in an emulated DOM. Chromium also exercises native
-  WebMCP registration in the installed consumer.
+  image comparisons. The built site checks live DevTools updates, focus restoration and
+  edit preservation instead of repeating that journey in an emulated DOM. One new case
+  follows the Formisch link and checks the AutoForm install command is in view, not the
+  native hook. Chromium also checks native WebMCP registration in the installed consumer.
 - Kept real form submissions. A custom provider rejects before any HTTP request. Strict MSW
   verifies a single request per attempt on recovery. Protobuf validation and payload conversion
   still have separate budgets at 50, 200 and 500 fields. The full form runs in Chromium because

@@ -90,6 +90,14 @@ test('publishes a discoverable site skill with canonical documentation links', a
   expect(await guidance.text()).toContain(`https://protoform.pages.dev${canonicalPath}`);
 });
 
+test('takes mobile AutoForm readers straight to the Formisch adapter install command', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/docs/auto-form');
+  await page.getByRole('link', { name: 'Formisch guide', exact: true }).click();
+  const install = page.locator('pre').filter({ hasText: '@protoform/protoform-shadcn-tanstack' });
+  await expect(install.getByText('@protoform/auto-form-formisch', { exact: true })).toBeInViewport({ ratio: 1 });
+});
+
 test('finds identifiers that appear inside code blocks', async ({ page }) => {
   await page.goto('/docs/getting-started');
   await page.getByRole('button', { exact: true, name: 'Search' }).click();
