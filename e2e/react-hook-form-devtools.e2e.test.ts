@@ -30,6 +30,7 @@ for (const width of [1280, 390]) {
       await expect(panel.getByText('"ada@example.com"', { exact: true })).toBeVisible();
 
       await email.fill('not-an-email');
+      await expect(panel.getByText('"not-an-email"', { exact: true })).toBeVisible();
       await email.blur();
       await expect(email).toHaveAttribute('aria-invalid', 'true');
       await expect(panel.getByText('Message', { exact: true })).toBeVisible();
@@ -64,6 +65,7 @@ for (const width of [1280, 390]) {
 
       await panel.getByRole('button', { name: 'Close dev panel' }).click();
       await expect(page.getByRole('button', { name: 'Show dev panel' })).toBeFocused();
+      await expect(email).toHaveValue('not-an-email');
       await email.fill('grace@example.com');
       await email.blur();
       await expect(email).toHaveAttribute('aria-invalid', 'false');
