@@ -91,7 +91,7 @@ test('keeps tests and hooks visible to Landmines and rejects assertions without 
     initializeFixture(directory);
     writeFileSync(
       file,
-      `import { beforeEach as prepare, test as check, expect } from '@rstest/core';
+      `import { beforeEach as prepare, describe, test as check, expect } from '@rstest/core';
 import * as bun from 'bun:test';
 import { test as scenario } from './e2e.test-utils';
 prepare(() => Promise.resolve());
@@ -100,6 +100,14 @@ check('does not retry', { retry: 1, timeout: 20000 }, async () => {
 });
 bun.test.skip('ignored', () => {});
 scenario.only('focused', () => {});
+declare const { it }: typeof import('bun:test');
+it.if(false)('filtered out', () => {});
+describe.skipIf(true)('skipped suite', () => {});
+const test = check.extend({});
+test.runIf(false)('not run', () => {});
+test.todo('not implemented');
+test.skip('skipped', () => {});
+test.fails('any failure', () => {});
 expect(1);
 expect(2).not.toBe;
 `
@@ -108,6 +116,7 @@ expect(2).not.toBe;
     expect(rejected.status, rejected.stderr).toBe(1);
     expect(rejected.stderr.match(/visible to Landmines/gu)).toHaveLength(4);
     expect(rejected.stderr.match(/call a matcher/gu)).toHaveLength(2);
+    expect(rejected.stderr.match(/unconditional case/gu)).toHaveLength(6);
 
     writeFileSync(
       file,
@@ -119,6 +128,8 @@ test('renders the title', async ({ page }) => {
 });
 const check = new RegExp('title');
 check.test('title');
+const parser = { skipIf: Boolean };
+parser.skipIf('title');
 `
     );
     const accepted = probe(directory);

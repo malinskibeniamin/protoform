@@ -256,8 +256,10 @@ consistently recognize Rstest or Bun. `lint:tests` adds checks for direct Rstest
 replacements and function-double factories, and Bun's `mock(implementation)` and `mock.module`.
 The supplement also checks direct Rstest retry/timeout configuration and polling on recorders
 through `rs.waitFor`. Keep test, hook, and assertion calls under their original names. A fixture
-can extend `test as base` but must register cases as `test(...)`. A bare `expect(value)` is
-not an assertion. MSW 2 listeners and workers must explicitly set `onUnhandledRequest: 'error'`;
+can extend `test as base` but must register cases as `test(...)`. Skips, focused cases, conditional
+registration and expected-failure modifiers can hide a regression. They are rejected for runner
+imports, fixtures and Bun's typed globals. Assert the specific failure instead. A bare
+`expect(value)` is not an assertion. MSW 2 listeners and workers must explicitly set `onUnhandledRequest: 'error'`;
 allow real traffic with individual passthrough handlers. These are local AST checks, not
 whole-program data-flow analysis.
 

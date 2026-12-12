@@ -7,6 +7,8 @@ import { detachedTestOwner } from './test-policy-owners';
 const testPath = /\.(?:test|test-utils|fixture|setup)\.[cm]?[jt]sx?$/u;
 const rstestModule = /^@rstest\/(?:core|playwright)(?:\/|$)/u;
 const fixtureModule = /(?:^|\/)e2e\.test-utils(?:\.[jt]s)?$/u;
+const caseNames = new Set(['test', 'it', 'describe']);
+const hiddenCases = new Set(['skip', 'skipIf', 'if', 'runIf', 'only', 'todo', 'fails', 'failing']);
 const spyCapable = new Set(['mock', 'doMock', 'mockRequire', 'doMockRequire', 'mockObject']);
 const recorderExpectation = /^expect\([\w.]+\)/u;
 const rstestReplacements = new Set(['stubGlobal', 'importMock', 'requireMock']);
@@ -30,11 +32,18 @@ function registerBindings(importClause: ts.ImportClause | undefined, runner: Run
     runner.namespaces.add(bindings.name.text);
     return;
   }
+  registerNames(bindings, runner);
+}
+
+function registerNames(bindings: ts.NamedImports | ts.ObjectBindingPattern, runner: RunnerBindings) {
   const { elements } = bindings;
   for (const element of elements) {
-    const imported = element.propertyName?.text ?? element.name.text;
-    if (!element.isTypeOnly && runner.exports.includes(imported)) {
-      runner.names.set(element.name.text, imported);
+    if ((ts.isImportSpecifier(element) && element.isTypeOnly) || !ts.isIdentifier(element.name)) {
+      continue;
+    }
+    const imported = element.propertyName ?? element.name;
+    if ((ts.isIdentifier(imported) || ts.isStringLiteral(imported)) && runner.exports.includes(imported.text)) {
+      runner.names.set(element.name.text, imported.text);
     }
   }
 }
@@ -44,7 +53,7 @@ function readBindings(source: ts.SourceFile) {
   rstest.names.set('rstest', 'rstest');
   rstest.names.set('rs', 'rs');
   const bun = bindingsFor('mock');
-  const tests = bindingsFor('test', 'it', 'describe', 'beforeEach', 'afterEach', 'beforeAll', 'afterAll', 'expect');
+  const tests = bindingsFor(...caseNames, 'beforeEach', 'afterEach', 'beforeAll', 'afterAll', 'expect');
   tests.names.set('expect', 'expect');
   const fixtures = bindingsFor('withLocale');
   const msw = bindingsFor('setupWorker', 'setupServer');
@@ -94,8 +103,24 @@ function binding(node: ts.Expression, runner: RunnerBindings) {
 
 type Bindings = ReturnType<typeof readBindings>;
 
+function isBunTestType(type: ts.TypeNode | undefined) {
+  return (
+    type !== undefined &&
+    ts.isImportTypeNode(type) &&
+    type.isTypeOf &&
+    ts.isLiteralTypeNode(type.argument) &&
+    ts.isStringLiteral(type.argument.literal) &&
+    type.argument.literal.text === 'bun:test'
+  );
+}
+
 function recordBinding(node: ts.VariableDeclaration, bindings: Bindings) {
   const { initializer, name } = node;
+  if (ts.isObjectBindingPattern(name) && isBunTestType(node.type)) {
+    registerNames(name, bindings.bun);
+    registerNames(name, bindings.tests);
+    return;
+  }
   if (!(ts.isIdentifier(name) && initializer)) {
     return;
   }
@@ -162,6 +187,9 @@ function harnessViolation(node: ts.CallExpression, bindings: Bindings) {
   const method = binding(target, bindings.tests);
   if (method && callee?.name !== 'extend' && !(ts.isIdentifier(target) && target.text === method)) {
     return `call ${method} by its original name to keep it visible to Landmines.`;
+  }
+  if (callee && method && caseNames.has(method) && hiddenCases.has(callee.name)) {
+    return `register an unconditional case instead of using ${method}.${callee.name}; assert expected errors directly.`;
   }
   return callee && (callee.name === 'listen' || callee.name === 'start')
     ? mswViolation(callee.owner, node.arguments[0], bindings)
