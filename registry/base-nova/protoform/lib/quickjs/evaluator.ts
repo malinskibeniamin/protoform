@@ -9,13 +9,7 @@ export async function evaluateQuickJs(request: unknown) {
   if (source.length > QUICKJS_TEXT_LIMIT || input.length > QUICKJS_TEXT_LIMIT) {
     throw new Error('Input too large');
   }
-  const QuickJS = await newQuickJSWASMModuleFromVariant(
-    newVariant(RELEASE_SYNC, { wasmMemory: new WebAssembly.Memory({ initial: 256, maximum: 512 }) })
-  );
-  return Scope.withScope((scope) => {
-    const context = createQuickJsContext(scope, QuickJS.newRuntime());
-    const result = context.evalCode(
-      `"use strict"; (() => {
+  const program = `"use strict"; (() => {
       const stringify = JSON.stringify.bind(JSON);
       const freeze = value => {
         if (value !== null && typeof value === "object") {
@@ -28,9 +22,13 @@ export async function evaluateQuickJs(request: unknown) {
       const fields = freeze(JSON.parse(${JSON.stringify(JSON.stringify(fieldInfo ?? {}))}));
       const evaluate = (${source}\n);
       return stringify(evaluate(form, fields));
-    })()`,
-      'form-rule.js'
-    );
+    })()`;
+  const QuickJS = await newQuickJSWASMModuleFromVariant(
+    newVariant(RELEASE_SYNC, { wasmMemory: new WebAssembly.Memory({ initial: 256, maximum: 512 }) })
+  );
+  return Scope.withScope((scope) => {
+    const context = createQuickJsContext(scope, QuickJS.newRuntime());
+    const result = context.evalCode(program, 'form-rule.js');
     if (result.error) {
       result.error.dispose();
       throw new Error('Script failed, exceeded resources, or is incomplete');
