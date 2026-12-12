@@ -26,7 +26,7 @@
     "docs:blume:test": "node scripts/run-tests.ts e2e e2e/docs-contract.spec.ts e2e/demo-catalog.spec.ts e2e/form-resilience.spec.ts",
     "docs:blume:translate": "blume translate --codex",
     "docs:blume:translate:check": "blume translate --check",
-    "docs:blume:validate": "blume validate",
+    "docs:blume:validate": "bun --bun run blume validate",
     "docs:blume:validate:gate": "bun run scripts/check-blume-validation.ts",
     "doctor": "react-doctor . --yes --scope full --blocking warning --no-respect-inline-disables --no-score --no-supply-chain",
     "doctor:strict": "bun run doctor",
