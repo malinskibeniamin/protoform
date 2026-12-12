@@ -296,14 +296,14 @@ would give the same commit different tools over time and conflict with this proj
 
 ### Suite discovery and CI ownership
 
-`bun run test:discovery` runs `test:unit:ci` with a fresh Bun timings report, then asks each
+`bun run test:discovery` runs `test:unit` with a fresh Bun timings report, then asks each
 Rstest suite for its files without starting servers. Each authored runtime test must appear
 once. Both host viewports are required and count as one suite; compiler fixtures are separate.
 `verify` rebuilds the registry and fails on drift. In parallel, `docs` owns the built-site
 browser journeys and audit against the checked-in registry. `quality:gate` runs both locally.
 
-The CI unit suite runs serially so another test's compiler process cannot compete with a
-50 ms QuickJS evaluation. The Chromium component suite uses one worker to keep page startup
+QuickJS execution uses Chromium's WebAssembly engine, not Bun's. The separate worker suite
+exercises the production worker boundary. Chromium uses one worker to keep page startup
 out of another test's form and tooltip timing budgets. Built-site and installed-consumer projects are independent.
 The docs runner awaits the build before it starts measuring preview readiness.
 

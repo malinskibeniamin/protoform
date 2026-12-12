@@ -1,8 +1,7 @@
 import RELEASE_SYNC from '@jitl/quickjs-wasmfile-release-sync';
+import { expect, test } from '@rstest/core';
 import { DefaultIntrinsics, errors, newQuickJSWASMModuleFromVariant, Scope } from 'quickjs-emscripten-core';
 import { createQuickJsContext, executionLimitReached } from './runtime';
-
-declare const { expect, test }: typeof import('bun:test');
 
 test('interrupts at the 50 ms execution boundary, not one clock tick later', () => {
   expect(executionLimitReached(100, 149.99)).toBe(false);

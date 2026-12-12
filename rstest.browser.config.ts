@@ -11,7 +11,7 @@ export default defineConfig({
     instances: [{ browserName: 'chromium' }],
     provider: 'playwright',
   },
-  include: ['registry/**/*.browser.test.tsx', 'components/**/*.browser.test.tsx', 'examples/**/*.browser.test.tsx'],
+  include: ['{components,examples,registry}/**/*.browser.test.{ts,tsx}'],
   plugins: [
     pluginReact({
       reactCompiler: {

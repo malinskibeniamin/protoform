@@ -1,39 +1,32 @@
 import { create } from '@bufbuild/protobuf';
+import { expect, rs, test } from '@rstest/core';
 import { PresenceMatrixSchema } from '../../../../../conformance/gen/protoform/conformance/v1/conformance_pb';
 import { captureRejection } from '../core/rejection.test-utils';
 import { evaluateQuickJs } from './evaluator';
 
-declare const { expect, jest, test }: typeof import('bun:test');
-
 const quickJs = await import('quickjs-emscripten-core');
 
 test('each evaluation has independent WASM memory that cannot grow past 32 MiB', async () => {
-  const createModule = jest.spyOn(quickJs, 'newQuickJSWASMModuleFromVariant');
+  const newRuntime = rs.spyOn(quickJs.QuickJSWASMModule.prototype, 'newRuntime');
 
   try {
     const results = await Promise.all(
       Array.from({ length: 2 }, () => evaluateQuickJs({ fields: [], source: '() => ({fields:{}})', values: {} }))
     );
     expect(results).toStrictEqual([{}, {}]);
-    const memories = await Promise.all(
-      createModule.mock.results.map(async ({ type, value }) => {
-        if (type !== 'return' || !(value instanceof Promise)) {
-          throw new TypeError('Expected the WASM factory to return a promise.');
-        }
-        const module: unknown = await value;
-        if (!(module instanceof quickJs.QuickJSWASMModule)) {
-          throw new TypeError('Expected the promise to resolve to a QuickJS module.');
-        }
-        return module.getWasmMemory();
-      })
-    );
+    const memories = newRuntime.mock.contexts.map((module: unknown) => {
+      if (!(module instanceof quickJs.QuickJSWASMModule)) {
+        throw new TypeError('Expected a QuickJS module to own the runtime.');
+      }
+      return module.getWasmMemory();
+    });
     expect(new Set(memories).size).toBe(2);
     for (const memory of memories) {
       const pagesPastCap = 513 - memory.buffer.byteLength / 65_536;
       expect(() => memory.grow(pagesPastCap)).toThrow(RangeError);
     }
   } finally {
-    createModule.mockRestore();
+    newRuntime.mockRestore();
   }
 });
 
@@ -48,9 +41,9 @@ test('evaluates explicit schema fields, including fields without current values'
 });
 
 test('starts the execution budget after context creation, interrupts the guest, and disposes its runtime', async () => {
-  const newRuntime = jest.spyOn(quickJs.QuickJSWASMModule.prototype, 'newRuntime');
-  const newContext = jest.spyOn(quickJs.QuickJSRuntime.prototype, 'newContext');
-  const clock = jest.spyOn(performance, 'now');
+  const newRuntime = rs.spyOn(quickJs.QuickJSWASMModule.prototype, 'newRuntime');
+  const newContext = rs.spyOn(quickJs.QuickJSRuntime.prototype, 'newContext');
+  const clock = rs.spyOn(performance, 'now');
   try {
     const error = await captureRejection(evaluateQuickJs({ fields: [], source: '() => {while(true){}}', values: {} }));
     expect(error).toBeInstanceOf(Error);
@@ -68,8 +61,9 @@ test('starts the execution budget after context creation, interrupts the guest, 
       throw new Error('Expected context creation and the execution clock to be observed.');
     }
     expect(startOrder).toBeGreaterThan(contextOrder);
-    const budgetReached = clock.mock.results.find(({ value }) => typeof value === 'number' && value >= started + 50);
-    expect(budgetReached).toBe(clock.mock.results.at(-1));
+    const readings = clock.mock.results;
+    const budgetReached = readings.findIndex(({ value }) => typeof value === 'number' && value >= started + 50);
+    expect(budgetReached).toBe(readings.length - 1);
     const runtime: unknown = newRuntime.mock.results[0]?.value;
     if (!(runtime instanceof quickJs.QuickJSRuntime)) {
       throw new TypeError('Expected the real QuickJS runtime.');

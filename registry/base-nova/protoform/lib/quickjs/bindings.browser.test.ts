@@ -1,4 +1,5 @@
 import { create } from '@bufbuild/protobuf';
+import { expect, test } from '@rstest/core';
 import {
   CollectionMatrixSchema,
   MatrixStatus,
@@ -9,8 +10,6 @@ import { protoToFormValues } from '../protobuf-provider/hook-runtime';
 import { parseProtoSchema } from '../protobuf-provider/provider';
 import { createQuickJsFormRequest } from './bindings';
 import { evaluateQuickJs } from './evaluator';
-
-declare const { expect, test }: typeof import('bun:test');
 
 const rule = {
   id: 'company',

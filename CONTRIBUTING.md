@@ -40,7 +40,8 @@ bun run quality:gate
   the hook-rendering `use-proto-form.test.ts` is explicitly assigned to the DOM project.
 - `bun run test:conformance`: schema/CEL/Protobuf and form-adapter conformance in Happy DOM.
 - `bun run test:browser`: real Chromium component tests, including native keyboard/focus,
-  timestamp precision and large-form interactions. The `.browser.test.tsx` infix selects this runner.
+  timestamp precision, QuickJS WASM execution and large-form interactions. Use
+  `.browser.test.ts` for plain TypeScript or `.browser.test.tsx` for JSX.
 - `bun run test:e2e`: Rstest's Playwright integration against the built, running docs application
   and Connect server, not component mounts. Files use `.e2e.test.ts`. Chromium is the supported automated engine;
   Firefox and WebKit are intentionally no longer in the supported test matrix.

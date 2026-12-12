@@ -1,8 +1,7 @@
+import { expect, test } from '@rstest/core';
 import { captureRejection } from '../../registry/base-nova/protoform/lib/core/rejection.test-utils';
 import { evaluateQuickJs } from '../../registry/base-nova/protoform/lib/quickjs/evaluator';
 import { orderReviewRule } from './order-review';
-
-declare const { expect, test }: typeof import('bun:test');
 
 test.each([
   { lines: [{ sku: 'BOOK-1', quantity: 0 }], stock: [{ key: 'BOOK-1', value: 4 }] },

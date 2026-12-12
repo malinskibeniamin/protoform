@@ -25,10 +25,10 @@ used by CI. See the [rule inventory and detection limits](../ui-toolchain.md#lan
 
 | Suite               | Before | After |
 | ------------------- | -----: | ----: |
-| Bun unit            |    375 |   297 |
+| Bun unit            |    375 |   253 |
 | Rstest integration  |    447 |   363 |
 | Conformance         |    193 |   170 |
-| Chromium components |     55 |    76 |
+| Chromium components |     55 |   120 |
 | Built docs          |    272 |   152 |
 
 These are runner case counts, not a coverage percentage. Baseline counts include discovered
@@ -47,7 +47,8 @@ The browser canary, installed consumers and QuickJS worker suite run separately.
   oneof branch and the actual submitted values before and after removing a repeated item.
 - Removed duplicate malformed-input combinations and upstream-only decoder checks. Kept
   each hostile provider response shape, retry behavior and conformance across form engines.
-- Real QuickJS exercises independent WASM memory, interruption and disposal. A failed
+- The 44 QuickJS cases that exercise the engine and its bindings run in Chromium, with
+  independent WASM memory, interruption and disposal. A failed
   context creation exercises runtime cleanup without manufacturing an out-of-memory event.
   The clock comparison also has a deterministic test for exactly 50 ms.
 - Moved all 388 shadcn type assertions and the protobuf form-value contracts to compiler
