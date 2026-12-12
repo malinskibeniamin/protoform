@@ -3,8 +3,8 @@ import { render } from '@rstest/browser-react';
 import { expect, test } from '@rstest/core';
 import { useState } from 'react';
 import { ProtoProvider } from '@/registry/base-nova/protoform/lib/protobuf-provider/provider';
+import { createPerformanceDescriptor } from '@/registry/base-nova/protoform/lib/protobuf-provider/provider.performance.fixture';
 import { AutoForm } from '.';
-import { createPerformanceDescriptor } from './index.performance.fixture';
 
 const budgets = [
   { fields: 50, render: 1000, change: 500, step: 1000 },

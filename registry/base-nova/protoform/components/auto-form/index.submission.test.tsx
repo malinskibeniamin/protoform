@@ -7,6 +7,7 @@ import { setupServer } from 'msw/node';
 import { Button } from '@/components/ui/button';
 import { SubmitBasicFormRequestSchema } from '@/examples/gen/protoform/examples/v1/forms_pb.js';
 import { AutoForm } from '.';
+import type { SchemaProvider } from './core-types';
 import { Form } from './field-wrapper';
 
 const actionUrl = 'http://localhost/api/profiles';
@@ -77,9 +78,12 @@ describe('autoForm native submission', () => {
     { failure: 'HTTP', response: () => new HttpResponse(null, { status: 503 }), message: 'Submission failed.' },
     { failure: 'network', response: () => HttpResponse.error(), message: 'Failed to fetch' },
   ])('renders $failure request failures and allows a successful retry', async ({ response, message }) => {
+    let requests = 0;
     server.use(
-      http.post(actionUrl, response, { once: true }),
-      http.post(actionUrl, () => new HttpResponse(null, { status: 204 }))
+      http.post(actionUrl, () => {
+        requests += 1;
+        return requests === 1 ? response() : new HttpResponse(null, { status: 204 });
+      })
     );
     const saved = Promise.withResolvers<Response>();
     const onError = rs.fn();
@@ -96,16 +100,63 @@ describe('autoForm native submission', () => {
     await user.click(screen.getByRole('button', { name: 'Submit' }));
     expect(await screen.findByText(message)).toBeVisible();
     expect(onError).toHaveBeenCalledTimes(1);
+    expect(requests).toBe(1);
 
     await user.click(screen.getByRole('button', { name: 'Submit' }));
     const retried = await saved.promise;
     expect(retried.status).toBe(204);
+    expect(requests).toBe(2);
     expect(onError).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  test('blocks the POST on a custom provider error and submits the corrected value once', async () => {
+    const provider: SchemaProvider = {
+      getDefaultValues: () => ({ name: 'admin' }),
+      parseSchema: () => ({ fields: [{ key: 'name', required: true, type: 'string' }] }),
+      validateSchema: (values) =>
+        values['name'] === 'admin'
+          ? { errors: [{ message: 'Name is reserved', path: ['name'] }], success: false }
+          : { data: values, success: true },
+    };
+    const requests: Request[] = [];
+    server.use(
+      http.post(actionUrl, ({ request }) => {
+        requests.push(request);
+        return new HttpResponse(null, { status: 204 });
+      })
+    );
+    const saved = Promise.withResolvers<Response>();
+    const user = userEvent.setup();
+    render(
+      <AutoForm
+        formProps={{
+          action: actionUrl,
+          encType: 'application/json',
+          onSuccess: ({ response }) => saved.resolve(response),
+        }}
+        schema={provider}
+        withSubmit
+      />
+    );
+    const submit = screen.getByRole('button', { name: 'Submit' });
+    await user.click(submit);
+    expect(await screen.findByText('Name is reserved')).toBeVisible();
+    expect(requests).toHaveLength(0);
+
+    const input = screen.getByRole('textbox');
+    await user.clear(input);
+    await user.type(input, 'Ada');
+    await user.click(submit);
+    const result = await saved.promise;
+    expect(result.status).toBe(204);
+    expect(requests).toHaveLength(1);
+    await expect(requests[0]?.json()).resolves.toStrictEqual({ name: 'Ada' });
+    expect(screen.queryByText('Name is reserved')).not.toBeInTheDocument();
+  });
+
   test.each([
-    { blockedBy: 'provider validation', email: 'invalid', message: /valid email address/iu },
+    { blockedBy: 'descriptor validation', email: 'invalid', message: /valid email address/iu },
     { blockedBy: 'a reported field error', email: validDefaults.email, message: 'Email is already registered' },
     { blockedBy: 'a rejected callback', email: validDefaults.email, message: 'Preparation failed' },
   ])('makes no request when blocked by $blockedBy', async ({ blockedBy, email, message }) => {
