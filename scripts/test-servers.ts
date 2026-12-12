@@ -8,6 +8,7 @@ const processColumns = /\s+/u;
 
 interface TestServer {
   args: string[];
+  buildArgs?: string[];
   command: string;
   cwd?: string;
   timeout: number;
@@ -15,12 +16,12 @@ interface TestServer {
 }
 
 function liveGroupMembers(pid: number) {
-  const processes = execFileSync('ps', ['-axo', 'pgid=,pid=,ppid=,uid=,stat=,comm='], {
+  const processes = execFileSync('ps', ['-axo', 'pgid=,pid=,stat='], {
     encoding: 'utf8',
     timeout: 2000,
   });
   return processes.split('\n').filter((line) => {
-    const { 0: group, 4: state } = line.trim().split(processColumns);
+    const { 0: group, 2: state } = line.trim().split(processColumns);
     return Number(group) === pid && state !== undefined && !state.startsWith('Z');
   });
 }
@@ -104,6 +105,31 @@ async function waitForServer(child: ChildProcess, server: TestServer, signal?: A
   await poll();
 }
 
+async function requireAvailable(url: string) {
+  if ((await isReady(url)) === true) {
+    throw new Error(`Refusing to reuse an existing test server at ${url}`);
+  }
+}
+
+async function prepareServer(server: TestServer, signal?: AbortSignal) {
+  signal?.throwIfAborted();
+  await requireAvailable(server.url);
+  if (!server.buildArgs) {
+    return;
+  }
+  const build = spawn(server.command, server.buildArgs, { cwd: server.cwd, detached: true, stdio: 'inherit' });
+  try {
+    await once(build, 'exit', signal ? { signal } : undefined);
+    if (build.exitCode !== 0) {
+      throw new Error(`Test server ${server.url} build exited with code ${build.exitCode ?? build.signalCode}`);
+    }
+  } catch (error) {
+    await stop(build);
+    throw error;
+  }
+  await requireAvailable(server.url);
+}
+
 export async function startTestServers(servers: TestServer[], signal?: AbortSignal) {
   const children: ChildProcess[] = [];
   const close = async () => {
@@ -112,9 +138,8 @@ export async function startTestServers(servers: TestServer[], signal?: AbortSign
   try {
     await servers.reduce<Promise<void>>(async (previous: Promise<void>, server) => {
       await previous;
-      if ((await isReady(server.url)) === true) {
-        throw new Error(`Refusing to reuse an existing test server at ${server.url}`);
-      }
+      await prepareServer(server, signal);
+      signal?.throwIfAborted();
       const child = spawn(server.command, server.args, { cwd: server.cwd, detached: true, stdio: 'inherit' });
       children.push(child);
       await waitForServer(child, server, signal);

@@ -27,6 +27,20 @@ test('starts a real server and closes it after the run', async () => {
   await expect(fetch(url)).rejects.toThrow();
 });
 
+test('reports the actual build failure instead of starting a preview or timing out on readiness', async () => {
+  await expect(
+    startTestServers([
+      {
+        command: process.execPath,
+        buildArgs: ['-e', 'process.exit(23)'],
+        args: ['-e', 'process.exit(7)'],
+        url: 'http://127.0.0.1:55129',
+        timeout: 5000,
+      },
+    ])
+  ).rejects.toThrow('build exited with code 23');
+});
+
 test('rejects failed startup without leaving earlier servers alive', async () => {
   await expect(
     startTestServers([

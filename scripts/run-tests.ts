@@ -70,7 +70,13 @@ try {
     close = await startTestServers(
       suite === 'e2e'
         ? [
-            { command: 'bun', args: ['run', 'docs:blume:e2e'], url: `${docsBaseURL}/docs`, timeout: 120_000 },
+            {
+              command: 'bun',
+              buildArgs: ['run', 'docs:blume:build'],
+              args: ['run', 'docs:blume:preview'],
+              url: `${docsBaseURL}/docs`,
+              timeout: 120_000,
+            },
             {
               command: 'bun',
               args: ['run', 'examples:server'],

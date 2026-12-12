@@ -96,12 +96,22 @@ function outlineFailures({ cases, state }: { cases: typeof outlineCases; state: 
   });
 }
 
-function paintedOutline(element: Element) {
+async function focusPaint(element: Element, selectors?: { boundary: string; owner: string }) {
+  const section = element.closest('section[data-testid]') ?? element;
+  const transitions = section
+    .getAnimations({ subtree: true })
+    .filter((animation) => animation instanceof CSSTransition);
+  await Promise.all(transitions.map((transition) => transition.finished));
   const style = getComputedStyle(element);
-  if (style.opacity === '0' || style.outlineWidth === '0px' || style.outlineColor === 'rgba(0, 0, 0, 0)') {
-    return 'none';
-  }
-  return style.outlineStyle;
+  const transparent =
+    style.opacity === '0' || style.outlineWidth === '0px' || style.outlineColor === 'rgba(0, 0, 0, 0)';
+  const boundary = selectors && section.querySelector(selectors.boundary);
+  return {
+    outline: transparent ? 'none' : style.outlineStyle,
+    boundaryShadow: boundary && getComputedStyle(boundary).boxShadow,
+    nativeShadow: style.boxShadow,
+    isOwner: selectors && element.matches(selectors.owner),
+  };
 }
 
 for (const colorScheme of ['light', 'dark'] as const) {
@@ -128,15 +138,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
       const input = section.locator(control).first();
       await input.press('Shift');
       await expect(input).toBeFocused();
-      await expect.poll(() => input.evaluate(paintedOutline)).toBe('none');
-      const boundary = section.locator(name === 'otp' && state === 'focus' ? '[data-active=true]' : owner).first();
-      await expect
-        .poll(() => boundary.evaluate((element) => getComputedStyle(element).boxShadow))
-        .toMatch(/0px 0px 0px [23]px/u);
-      const nativeShadow = await input.evaluate((element) => getComputedStyle(element).boxShadow);
-      expect(/0px 0px 0px [23]px/u.test(nativeShadow), name).toBe(
-        await input.evaluate((element, selector) => element.matches(selector), owner)
-      );
+      const boundary = name === 'otp' && state === 'focus' ? '[data-active=true]' : owner;
+      const paint = await input.evaluate(focusPaint, { boundary, owner });
+      expect(paint.outline, name).toBe('none');
+      expect(paint.boundaryShadow, name).toMatch(/0px 0px 0px [23]px/u);
+      expect(/0px 0px 0px [23]px/u.test(paint.nativeShadow), name).toBe(paint.isOwner);
       await expect.poll(() => page.evaluate(outlineFailures, { cases: [entry], state })).toStrictEqual([]);
       await checkFocus(index + 1, state);
     }
@@ -163,7 +169,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
       const control = section.locator(selector).first();
       await control.press('Shift');
       await expect(control).toBeFocused();
-      await expect.poll(() => control.evaluate(paintedOutline)).toBe('none');
+      const { outline } = await control.evaluate(focusPaint);
+      expect(outline, name).toBe('none');
       const boundary = name === 'calendar' ? section.locator('.rdp-dropdown_root').first() : control;
       const half = colorScheme === 'dark' && name.startsWith('button-');
       const expected = await page.evaluate(
@@ -207,7 +214,8 @@ test('installed custom focus boundaries retain a visible system outline in force
       .first();
     await control.press('Shift');
     await expect(control).toBeFocused();
-    await expect.poll(() => control.evaluate(paintedOutline)).not.toBe('none');
+    const { outline } = await control.evaluate(focusPaint);
+    expect(outline, name).not.toBe('none');
     await checkSystemOutline(index + 1);
   }
   await checkSystemOutline(0);
