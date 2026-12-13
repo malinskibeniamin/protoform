@@ -6,26 +6,18 @@ interface JavaScriptModule {
   imports: string[];
 }
 
-function staticSource(node: ts.Node): string | undefined {
-  if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
-    const { moduleSpecifier } = node;
-    if (moduleSpecifier !== undefined && ts.isStringLiteralLike(moduleSpecifier)) {
-      return moduleSpecifier.text;
-    }
-  }
-  return undefined;
+function staticSource(node: ts.Node) {
+  const specifier = ts.isImportDeclaration(node) || ts.isExportDeclaration(node) ? node.moduleSpecifier : undefined;
+  return specifier !== undefined && ts.isStringLiteralLike(specifier) ? specifier.text : undefined;
 }
 
-function runtimeSource(node: ts.Node): { kind: 'import' | 'worker'; argument: ts.Expression | undefined } | undefined {
+function runtimeSource(node: ts.Node) {
   if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
     const [argument] = node.arguments;
-    return { argument, kind: 'import' };
+    return { argument, kind: 'import' } as const;
   }
-  if (ts.isNewExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'Worker') {
-    const [argument] = node.arguments ?? [];
-    return { argument, kind: 'worker' };
-  }
-  return undefined;
+  const worker = ts.isNewExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'Worker';
+  return worker ? ({ argument: node.arguments?.[0], kind: 'worker' } as const) : undefined;
 }
 
 function moduleReferences(url: string, text: string) {
@@ -68,7 +60,7 @@ export async function measureJavaScriptPayload(
       pending.push(url);
     }
   };
-  const visit = async (url: string): Promise<void> => {
+  const visit: (url: string) => Promise<void> = async (url) => {
     const text = inline.get(url) ?? (await readModule(url));
     const { imports, deferredImports, computed } = moduleReferences(url, text);
     if (computed.import > 0) {
@@ -82,7 +74,7 @@ export async function measureJavaScriptPayload(
       schedule(dependency);
     }
   };
-  const visitBatch = async (): Promise<void> => {
+  const visitBatch: () => Promise<void> = async () => {
     const batch = pending.splice(0, 8);
     if (batch.length === 0) {
       return;

@@ -4,18 +4,21 @@ import { authoredFiles } from './source-files';
 
 const biomeExtension = /\.(?:[cm]?[jt]sx?|astro|s?css|graphql|html|jsonc?|md|ya?ml)$/u;
 const oxlintExtension = /\.(?:[cm]?[jt]sx?|astro)$/u;
-const processedFilePattern = /^\s*- (.+)$/gmu;
+const processedFilePattern = /^\s*- (?<file>.+)$/gmu;
 
-const result = spawnSync(
-  'biome',
-  ['check', '.', '--verbose', '--formatter-enabled=false', '--assist-enabled=false', '--max-diagnostics=none'],
-  { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }
-);
-if (result.error) {
-  throw result.error;
+const result = spawnSync('biome', ['check', '.', '--verbose', '--error-on-warnings'], {
+  encoding: 'utf8',
+  maxBuffer: 32 * 1024 * 1024,
+  stdio: ['ignore', 'pipe', 'inherit'],
+});
+if (result.error || result.status !== 0) {
+  throw result.error ?? new Error('Biome check failed.');
 }
-const output = stripVTControlCharacters(`${result.stdout}\n${result.stderr}`);
-const processed = output.split('Files processed:')[1]?.split('Files fixed:')[0] ?? '';
+const output = stripVTControlCharacters(result.stdout);
+const processed = output.split('Files processed:')[1]?.split('Files fixed:')[0];
+if (!processed) {
+  throw new Error('Biome did not report processed files.');
+}
 const biomeFiles = new Set([...processed.matchAll(processedFilePattern)].map((match) => match[1]));
 const oxlint = spawnSync('oxlint', ['--config', '.oxlintrc.jsonc', '--debug', 'files'], {
   encoding: 'utf8',

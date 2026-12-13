@@ -19,7 +19,7 @@ interface FieldMetadataRegistry {
   resolve: (field: ParsedField, context: FieldMatchContext) => FieldTypeMetadata | undefined;
 }
 
-function isKeyValueScalarField(field: { type?: string | undefined } | undefined): boolean {
+function isKeyValueScalarField(field: { type?: string | undefined } | undefined) {
   if (!field) {
     return false;
   }
@@ -35,7 +35,7 @@ function isSimpleKeyValueLikeObject(
         schema?: Array<{ key: string; type?: string | undefined }> | undefined;
       }
     | undefined
-): boolean {
+) {
   if (!(field?.type === 'object' && field.schema?.length === 2)) {
     return false;
   }
@@ -328,18 +328,18 @@ let defaultFieldMetadataRegistry: FieldMetadataRegistry = {
 };
 let builtInRenderers: Readonly<Record<string, unknown>> = BUILT_IN_RENDERER_TYPES;
 
-export function getDefaultFieldMetadataRegistry(): FieldMetadataRegistry {
+export function getDefaultFieldMetadataRegistry() {
   return defaultFieldMetadataRegistry;
 }
 
-export function hasBuiltInFieldRenderer(name: string): boolean {
+export function hasBuiltInFieldRenderer(name: string) {
   return name !== 'fallback' && Object.hasOwn(builtInRenderers, name);
 }
 
 export function bindDefaultFieldMetadataRegistry(
   registry: FieldMetadataRegistry,
   renderers: Readonly<Record<string, unknown>>
-): void {
+) {
   defaultFieldMetadataRegistry = registry;
   builtInRenderers = renderers;
 }

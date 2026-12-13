@@ -23,7 +23,7 @@ async function loadProjects(query: string, { signal, page }: { signal: AbortSign
   }
   const matches = projects.filter((label) => label.toLowerCase().includes(query.toLowerCase()));
   return {
-    items: matches.slice(page * 2, page * 2 + 2).map((label): ComboboxOption => ({ label, value: label })),
+    items: matches.slice(page * 2, page * 2 + 2).map<ComboboxOption>((label) => ({ label, value: label })),
     hasMore: matches.length > page * 2 + 2,
   };
 }

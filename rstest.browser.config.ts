@@ -11,7 +11,7 @@ export default defineConfig({
     instances: [{ browserName: 'chromium' }],
     provider: 'playwright',
   },
-  include: ['registry/**/*.browser.test.tsx'],
+  include: ['{components,examples,registry}/**/*.browser.test.{ts,tsx}'],
   plugins: [
     pluginReact({
       reactCompiler: {
@@ -21,5 +21,6 @@ export default defineConfig({
       },
     }),
   ],
-  setupFiles: ['./rstest.browser.setup.ts'],
+  pool: { maxWorkers: 1 },
+  setupFiles: ['./rstest.setup.ts'],
 });

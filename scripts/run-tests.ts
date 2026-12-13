@@ -16,6 +16,17 @@ const configs = {
   dom: 'rstest.dom.config.ts',
 };
 
+function installedConsumer(cwd: string, url: string) {
+  return {
+    command: 'bun',
+    buildArgs: ['x', '--no-install', 'vite', 'build'],
+    args: ['x', '--no-install', 'vite', 'preview', '--strictPort', '--host', '127.0.0.1', '--port', new URL(url).port],
+    cwd,
+    url,
+    timeout: 60_000,
+  };
+}
+
 const [suite, ...args] = process.argv.slice(2);
 function isSuite(value: string | undefined): value is keyof typeof configs {
   return value !== undefined && Object.hasOwn(configs, value);
@@ -27,9 +38,8 @@ if (!config) {
   console.error(`Unknown test suite: ${suite ?? 'missing'}.`);
   process.exit(1);
 }
-const needsServers =
-  (suite === 'e2e' || suite === 'host' || suite === 'quickjs') &&
-  args.every((arg) => !['--help', '-h', 'list'].includes(arg));
+const running = args.every((arg) => !['--help', '-h', 'list'].includes(arg));
+const needsServers = running && (suite === 'e2e' || suite === 'host' || suite === 'quickjs');
 if (args.includes('--update') || args.includes('-u')) {
   process.env['PROTOFORM_UPDATE_SCREENSHOTS'] = 'true';
 }
@@ -44,7 +54,7 @@ const handleSignal = (signal: NodeJS.Signals) => {
 process.once('SIGINT', handleSignal);
 process.once('SIGTERM', handleSignal);
 try {
-  if ((needsServers && suite !== 'quickjs') || suite === 'canary') {
+  if ((needsServers && suite !== 'quickjs') || (running && suite === 'canary')) {
     const build = spawnSync(
       'bun',
       ['build', 'scripts/e2e-accessibility.ts', '--target=browser', '--outfile=.tmp/e2e/accessibility.js'],
@@ -71,7 +81,13 @@ try {
     close = await startTestServers(
       suite === 'e2e'
         ? [
-            { command: 'bun', args: ['run', 'docs:blume:e2e'], url: `${docsBaseURL}/docs`, timeout: 120_000 },
+            {
+              command: 'bun',
+              buildArgs: ['run', 'docs:blume:build'],
+              args: ['run', 'docs:blume:preview'],
+              url: `${docsBaseURL}/docs`,
+              timeout: 120_000,
+            },
             {
               command: 'bun',
               args: ['run', 'examples:server'],
@@ -80,27 +96,9 @@ try {
             },
           ]
         : [
-            {
-              command: 'bun',
-              args: ['x', '--no-install', 'vite', '--host', '127.0.0.1', '--port', new URL(hostBaseURL).port],
-              cwd: '.tmp/host-consumer-fixture',
-              url: hostBaseURL,
-              timeout: 60_000,
-            },
-            {
-              command: 'bun',
-              args: ['x', '--no-install', 'vite', '--host', '127.0.0.1', '--port', new URL(reliabilityBaseURL).port],
-              cwd: '.tmp/consumer-fixture',
-              url: reliabilityBaseURL,
-              timeout: 60_000,
-            },
-            {
-              command: 'bun',
-              args: ['x', '--no-install', 'vite', '--host', '127.0.0.1', '--port', new URL(tanstackBaseURL).port],
-              cwd: '.tmp/tanstack-consumer-fixture',
-              url: tanstackBaseURL,
-              timeout: 60_000,
-            },
+            installedConsumer('.tmp/host-consumer-fixture', hostBaseURL),
+            installedConsumer('.tmp/consumer-fixture', reliabilityBaseURL),
+            installedConsumer('.tmp/tanstack-consumer-fixture', tanstackBaseURL),
           ],
       controller.signal
     );

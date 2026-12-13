@@ -1,5 +1,5 @@
 import { page } from '@rstest/browser';
-import { afterEach, expect, rs, test } from '@rstest/core';
+import { afterEach, expect, test } from '@rstest/core';
 import {
   createMemoryHistory,
   createRootRoute,
@@ -9,7 +9,7 @@ import {
   Link as RouterLink,
   RouterProvider,
 } from '@tanstack/react-router';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 
 import { Link } from '.';
@@ -18,7 +18,13 @@ afterEach(cleanup);
 
 test('preserves router preloading, refs and client navigation', async () => {
   const ref = createRef<HTMLAnchorElement>();
-  const loadPost = rs.fn(() => 'Loaded');
+  const preloaded = Promise.withResolvers<undefined>();
+  let loads = 0;
+  function loadPost() {
+    loads += 1;
+    preloaded.resolve(undefined);
+    return 'Loaded';
+  }
   const linkProps = {
     className: 'mt-2',
     hash: 'details',
@@ -61,9 +67,10 @@ test('preserves router preloading, refs and client navigation', async () => {
   expect(link).toHaveAttribute('data-testid', 'post-link');
   expect(link).toHaveClass('font-medium', 'text-primary', 'underline', 'mt-2');
   expect(link).not.toHaveAttribute('as');
-  expect(loadPost).not.toHaveBeenCalled();
+  expect(loads).toBe(0);
   await page.getByRole('link', { name: 'Read post' }).hover();
-  await waitFor(() => expect(loadPost).toHaveBeenCalledTimes(1));
+  await preloaded.promise;
+  expect(loads).toBe(1);
   expect(router.state.location.pathname).toBe('/');
   await page.getByRole('link', { name: 'Read post' }).click();
   await screen.findByRole('heading', { name: 'Post loaded' });

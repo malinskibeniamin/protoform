@@ -8,7 +8,7 @@ import type { ProtoformMessageFormatter } from '../core/messages.js';
 import { formatProtoformMessage } from '../core/messages.js';
 import { humanizeValidationError } from './humanize-validation-error.js';
 
-function violationPathKeys(segment: Violation['field'][number]): PropertyKey[] {
+function violationPathKeys(segment: Violation['field'][number]) {
   switch (segment.kind) {
     case 'field':
       return segment.oneof ? [segment.oneof.localName, 'value'] : [segment.localName];
@@ -25,16 +25,17 @@ function violationPathKeys(segment: Violation['field'][number]): PropertyKey[] {
   }
 }
 
-function violationToIssue(violation: Violation, formatter?: ProtoformMessageFormatter): StandardSchemaV1.Issue {
+function violationToIssue(violation: Violation, formatter?: ProtoformMessageFormatter) {
   const path = violation.field.flatMap(violationPathKeys);
   const message = humanizeValidationError(violation.message, formatter);
-  return path.length > 0 ? { message, path } : { message };
+  const result: StandardSchemaV1.Issue = path.length > 0 ? { message, path } : { message };
+  return result;
 }
 
 export function createDescriptorAwareStandardSchema<Desc extends DescMessage>(
   desc: Desc,
   options?: ValidatorOptions & { formatMessage?: ProtoformMessageFormatter | undefined }
-): StandardSchemaV1<MessageShape<Desc>, MessageValidType<Desc>> {
+) {
   const { formatMessage, ...validatorOptions } = options ?? {};
   const registry = createRegistry(
     desc,
@@ -43,7 +44,7 @@ export function createDescriptorAwareStandardSchema<Desc extends DescMessage>(
   );
   const validator = createValidator({ ...validatorOptions, registry });
 
-  return {
+  const standardSchema: StandardSchemaV1<MessageShape<Desc>, MessageValidType<Desc>> = {
     '~standard': {
       validate: (value) => {
         if (typeof value !== 'object' || value === null) {
@@ -83,4 +84,5 @@ export function createDescriptorAwareStandardSchema<Desc extends DescMessage>(
       version: 1,
     },
   };
+  return standardSchema;
 }

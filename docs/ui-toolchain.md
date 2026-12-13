@@ -3,19 +3,21 @@
 Run `bun run lint:fix` and `bun run type:check` before submitting changes. CI also runs component,
 conformance, browser, registry-consumer and documentation tests.
 
-## Reviewed versions (updated 2026-12-06)
+## Reviewed versions (updated 2026-12-13)
 
-| Tool         | Version          | Responsibility                                      |
-| ------------ | ---------------- | --------------------------------------------------- |
-| Bun          | 1.4.4            | Package manager; pinned across workflows            |
-| Blume        | 2.2.7            | Astro/MDX checking, builds and audits               |
-| Ultracite    | 8.3.2            | Shared conventions and safe edit hooks              |
-| Biome        | 2.6.10           | General linting and source formatting               |
-| Oxlint       | 1.96.0           | Additional syntax, import, promise and test checks  |
-| tsrs         | 7.1.0-beta.tsrs8 | Strict source/test checks; type-aware Oxlint runner |
-| Oxfmt        | 0.81.0           | Astro/Markdown/YAML formatting                      |
-| React Doctor | 0.9.23           | Full warning-blocking component/design audit        |
-| React Scan   | 0.5.7            | Interactive profiling: `bun run scan:react`         |
+| Tool         | Version          | Responsibility                                       |
+| ------------ | ---------------- | ---------------------------------------------------- |
+| Bun          | 1.4.4            | Package manager; pinned across workflows             |
+| Blume        | 2.2.7            | Astro/MDX checking, builds and audits                |
+| Ultracite    | 8.3.2            | Shared conventions and safe edit hooks               |
+| Landmines    | 0.1.1            | Tests, module boundaries, comments and inference     |
+| Lintmax      | 0.1.109 profile  | Selected checks enforced in the existing Oxlint pass |
+| Biome        | 2.6.10           | General linting and source formatting                |
+| Oxlint       | 1.96.0           | Additional syntax, import, promise and test checks   |
+| tsrs         | 7.1.0-beta.tsrs8 | Strict source/test checks; type-aware Oxlint runner  |
+| Oxfmt        | 0.81.0           | Astro/Markdown/YAML formatting                       |
+| React Doctor | 0.9.23           | Full warning-blocking component/design audit         |
+| React Scan   | 0.5.7            | Interactive profiling: `bun run scan:react`          |
 
 Source, test, and authored-file coverage checks use the exactly pinned Rust compiler, `tsrs`.
 This release targets TypeScript 7.1 beta and uses upstream checker defaults. It supports macOS
@@ -161,6 +163,9 @@ leaf override without overriding an owner's exact pin. The [collection-exhaustio
 was not reachable through the old default object/scalar config schemas; nevertheless the new artifact fixes the embedded runtime.
 Verification uses fixture config only, never real credentials, token refresh or deployment. New DPoP/affinity APIs are not adopted.
 
+Dependency probes resolve each tool through its consuming package. The same tests exercise
+Bun’s isolated local install and the hoisted CI install without relying on root-level transitive packages.
+
 Run the owner compatibility checks with
 `node scripts/run-tests.ts integration scripts/dependency-overrides.integration.test.ts scripts/deepmerge.integration.test.ts`.
 These targeted probes do not certify every third-party feature or platform. Keep frozen installation, security audit,
@@ -223,6 +228,97 @@ selectors remain valid for ordered collection tests; underscore conventions and 
 minimum animation durations add noise here. Loop expressions now use named inputs before iteration. `Iterator.zip` remains unavailable
 in the project's Node 26 runtime.
 Other disabled additions target frameworks the project does not use.
+
+### Landmines and Ultracite 8.3
+
+The existing Biome core, React, Astro, Playwright, TanStack and type-aware presets now resolve to
+Ultracite 8.3.2. Biome keeps its previous automatic import style: mixed imports can inline their
+type specifiers, while pure type imports erase at runtime. Oxlint still rejects type-only
+specifiers that would emit an empty side-effect import. No lint severity was lowered to reconcile
+the preset's new separated-import default.
+
+Landmines 0.1.1 runs in the main Oxlint pass, not a separate check developers can forget.
+The checked-in JSONC mirrors
+`ultracite/oxlint/landmines`; `lint:rules` compares its plugin registrations and rule options with
+the installed preset and independently enumerates every rule exported by the four plugins.
+All ten rules must be errors, and scoped Landmines overrides are rejected.
+
+| Namespace             | Rules                                                                                       |
+| --------------------- | ------------------------------------------------------------------------------------------- |
+| `landmines-testing`   | `no-test-doubles`, `strict-msw`, `no-fixed-sleep`, `no-unsignaled-poll`, `no-flake-masking` |
+| `landmines-structure` | `colocated-tests`, `test-file-names`, `package-exports`                                     |
+| `landmines-style`     | `no-comments`                                                                               |
+| `landmines-types`     | `no-explicit-return-types`                                                                  |
+
+The stricter existing no-comment and no-suppression checks remain active. Native form code keeps
+its explicit public contracts through typed bindings, typed results, and type-only overloads
+instead of coercing narrowed values or unpinning declarations.
+
+**Detection limits.** Landmines 0.1.1 recognizes Jest and Vitest replacement APIs, but does not
+consistently recognize Rstest or Bun. `lint:tests` adds checks for direct Rstest module/global
+replacements and function-double factories, and Bun's `mock(implementation)` and `mock.module`.
+The supplement also checks direct Rstest retry/timeout configuration and polling on recorders
+through `rs.waitFor` or Testing Library’s `waitFor`. Keep test, hook, and assertion calls under their original names. A fixture
+can extend `test as base` but must register cases as `test(...)`. Skips, focused cases, conditional
+registration and expected-failure modifiers can hide a regression. They are rejected for runner
+imports, fixtures and Bun's typed globals. Assert the specific failure instead. A bare
+`expect(value)` is not an assertion. MSW 2 listeners and workers must explicitly set `onUnhandledRequest: 'error'`;
+allow real traffic with individual passthrough handlers. These are local AST checks, not
+whole-program data-flow analysis.
+
+Landmines' colocation rule resolves imports into conventional package `src/` roots. The local
+check also resolves runtime imports using the repository's TypeScript configuration and requires
+adjacency when it can identify a single implementation owner. It does not guess owners for
+multi-module workflows, E2E, or conformance suites.
+
+The existing Rstest **project** deadlines are separate from per-test timeout bumps and are not
+recognized by upstream's config visitor. Do not raise them to hide a failing test. Use explicit
+readiness, real HTTP responses, and native browser assertions instead.
+
+Oxlint now owns three orphaned Ultracite core checks: named capture groups, references to
+deprecated APIs, and confusing use of void results. Void-only shorthand and callbacks with void
+contracts stay valid because their callers discard the result; using a void result as a value
+still fails. No file is excluded from these rules.
+
+[AGENTS.md](../AGENTS.md) is the shared instruction entry point. Claude and Copilot have pointers to
+the same rules. CI runs the same checked-in commands for all contributors: neither an AI-specific
+hook nor an editor extension is necessary for enforcement. See the
+[adoption and coverage record](verification/landmines-migration.md).
+
+### Lintmax profile
+
+The [Lintmax 0.1.109 package](https://www.npmjs.com/package/lintmax/v/0.1.109) supplies the policy,
+not a second formatter. We enabled 78 more errors from its `oxlintrc.json` in the pinned
+Oxlint pass: 30 accessibility, 24 React, 21 test, two import and one TypeScript rule. For example,
+empty anchors, children on void elements and expectations without matchers now fail checks.
+The Vitest plugin does not recognize every Bun or Rstest binding; `lint:tests` covers the latter.
+
+Review upgrades against the published package's Oxlint categories, plugin list and explicit
+exceptions. Keep Biome and Oxfmt as the formatters. Running Lintmax's self-updating CLI in CI
+would give the same commit different tools over time and conflict with this project's style.
+
+### Suite discovery and CI ownership
+
+`bun run test:discovery` runs `test:unit` with a fresh Bun timings report, then asks each
+Rstest suite for its files without starting servers. Each authored runtime test must appear
+once. Both host viewports are required and count as one suite; compiler fixtures are separate.
+`verify` rebuilds the registry and fails on drift. In parallel, `docs` owns the built-site
+browser journeys and audit against the checked-in registry. `quality:gate` runs both locally.
+
+`doctor:strict` runs the same full, warning-blocking React Doctor command as `doctor`, once.
+It also checks the JSON report: a successful exit with skipped maintainability checks is
+not a clean scan. Every project must finish and scan files. The gate prints the reason
+for an incomplete run rather than retrying it or extending the analysis deadline.
+
+Installed consumers build each HTML entry before Vite serves it. Desktop and mobile tests
+share a two-worker pool. They check the optimized bundles without spending browser
+deadlines on compilation. The fixture leaves ring and error colors as host variables so
+the browser resolves the same color mix after minification.
+
+QuickJS execution uses Chromium's WebAssembly engine, not Bun's. The separate worker suite
+exercises the production worker boundary. Chromium uses one worker to keep page startup
+out of another test's form and tooltip timing budgets. Built-site and installed-consumer projects are independent.
+The docs runner awaits the build before it starts measuring preview readiness.
 
 ### Cloudflare Oxlint preset review
 
@@ -507,6 +603,8 @@ The scanner parses comments, including those after interpolated templates, rathe
 strings that merely document directives. Alternate/nested quality configs are rejected.
 
 `lint:coverage` verifies actual Biome/Oxlint file discovery, including Markdown, YAML and SCSS.
+It reads the file list from the same warning-blocking Biome check that enforces formatting,
+imports, and lint rules. A linter-only file filter or disabled linter would break this guarantee.
 The authored `buf.gen.*.yaml` configs are explicitly included after Ultracite's generated-file
 ignore; their names do not make them generated outputs.
 `typecheck:coverage` verifies native
@@ -519,6 +617,9 @@ required CI checks and review policy changes at the repository-hosting layer.
 
 ## Upstream evidence
 
+- [Landmines source and rule reference](https://github.com/interfere-inc/landmines)
+- [Ultracite 8.3.0 Landmines preset](https://www.ultracite.ai/changelog/ultracite-8-3-0)
+- [Ultracite 8.3.1 patch](https://www.ultracite.ai/changelog/ultracite-8-3-1)
 - [Biome 2.6.8 release notes](https://github.com/biomejs/biome/releases/tag/%40biomejs%2Fbiome%402.6.8)
 - [Biome 2.6.7 release notes](https://github.com/biomejs/biome/releases/tag/%40biomejs%2Fbiome%402.6.7)
 - [Biome 2.6.6 release notes](https://github.com/biomejs/biome/releases/tag/%40biomejs%2Fbiome%402.6.6)

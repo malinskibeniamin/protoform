@@ -28,18 +28,27 @@ bun run quality:gate
 ## Test runners
 
 - `bun test` or `bun run test:unit`: pure unit contracts in isolated Bun workers. `bunfig.toml`
-  excludes DOM, process/network integration, conformance, and browser suites.
-- `bun run test:integration`: Rstest Node integration and Happy DOM rendering projects.
+  excludes DOM, process/network integration, conformance, and browser suites. Compiler-only
+  `.typecheck.ts` fixtures run in `bun run type:check`, not in Bun.
+- `bun run test:discovery`: run the full Bun unit suite and compare its per-file report with
+  Rstest discovery. Each authored runtime test needs exactly one suite. Do not alias test or hook
+  calls: Landmines uses their names to recognize callbacks.
+- `bun run test:integration`: Rstest Node integration and DOM rendering projects. Most UI tests use Happy DOM;
+  JSDOM runs cases that need Node Fetch interoperability or hit Happy DOM's animation
+  cancellation bug. The setup registers matchers without overriding browser globals.
   The `.integration.test.ts` suffix identifies process, artifact, and network contracts;
   the hook-rendering `use-proto-form.test.ts` is explicitly assigned to the DOM project.
+  On a busy machine, use `PROTOFORM_SERIAL_INTEGRATION=1 bun run quality:gate` to run
+  integration files one at a time. This keeps the same tests and deadlines. CI uses four workers.
 - `bun run test:conformance`: schema/CEL/Protobuf and form-adapter conformance in Happy DOM.
 - `bun run test:browser`: real Chromium component tests, including native keyboard/focus,
-  timestamp precision and large-form interactions. Simulated-DOM shims never replace native browser APIs.
+  timestamp precision, QuickJS WASM execution and large-form interactions. Use
+  `.browser.test.ts` for plain TypeScript or `.browser.test.tsx` for JSX.
 - `bun run test:e2e`: Rstest's Playwright integration against the built, running docs application
-  and Connect server, not component mounts. Chromium is the supported automated engine;
+  and Connect server, not component mounts. Files use `.e2e.test.ts`. Chromium is the supported automated engine;
   Firefox and WebKit are intentionally no longer in the supported test matrix.
-- `bun run registry:host-browser`: desktop/mobile installed-consumer applications. First run
-  `bun run registry:consumer-smoke` to install the real source-copy fixtures.
+- `bun run registry:host-browser`: build the installed consumers and exercise the production
+  bundles on desktop and mobile. First run `bun run registry:consumer-smoke` to install the fixtures.
 - `bun run test:e2e:canary`: real-browser runner compatibility contracts.
 
 Use `scripts/run-tests.ts` through these scripts for app E2E: it builds the accessibility
@@ -128,6 +137,9 @@ feedback remain unconfigured. Default Markdown, JSON, search, and agent-skill ou
 - Use failing-test-first development for behavior changes.
 - Co-locate unit and integration tests with their source.
 - Do not edit generated files independently. Run `bun run proto:generate` or `bun run registry:build`.
+  For catalog changes, run `bun run demos:generate` first. It records the formatted wrappers in
+  `scripts/generated-demo-wrappers.json`. Move local edits aside if generation stops: the generator
+  will not overwrite or delete a wrapper that no longer matches its recorded digest.
 - Keep public protobuf changes compatible with `bun run proto:breaking -- --against '.git#ref=origin/main'`.
 - Use `type(scope): description` commit messages.
 - Do not add source comments or inline lint suppressions; name code so it explains itself. New or broadened rule

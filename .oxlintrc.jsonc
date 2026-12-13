@@ -1,7 +1,37 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "jsdoc", "node", "promise", "vitest"],
-  "jsPlugins": [{ "name": "quality", "specifier": "./scripts/cloudflare-quality-plugin.ts" }],
+  "plugins": [
+    "eslint",
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import",
+    "jsdoc",
+    "node",
+    "promise",
+    "vitest",
+    "jsx-a11y",
+    "react"
+  ],
+  "jsPlugins": [
+    {
+      "name": "landmines-structure",
+      "specifier": "@interfere/landmines/structure"
+    },
+    {
+      "name": "landmines-style",
+      "specifier": "@interfere/landmines/style"
+    },
+    {
+      "name": "landmines-testing",
+      "specifier": "@interfere/landmines/testing"
+    },
+    {
+      "name": "landmines-types",
+      "specifier": "@interfere/landmines/types"
+    },
+    { "name": "quality", "specifier": "./scripts/cloudflare-quality-plugin.ts" }
+  ],
   "options": {
     "denyWarnings": true,
     "maxWarnings": 0,
@@ -19,6 +49,17 @@
     "registry/base-nova/protoform/lib/protobuf-v1-bridge/**"
   ],
   "rules": {
+    // Ultracite 8.3 Landmines preset; lint:rules verifies these decisions against the installed preset.
+    "landmines-structure/colocated-tests": "error",
+    "landmines-structure/package-exports": "error",
+    "landmines-structure/test-file-names": "error",
+    "landmines-style/no-comments": ["error", { "allow": ["WARNING", "SAFETY"] }],
+    "landmines-testing/no-fixed-sleep": "error",
+    "landmines-testing/no-flake-masking": "error",
+    "landmines-testing/no-test-doubles": "error",
+    "landmines-testing/no-unsignaled-poll": "error",
+    "landmines-testing/strict-msw": "error",
+    "landmines-types/no-explicit-return-types": "error",
     // Adopt the compatible anti-slop checks from Cloudflare's quality plugin.
     "quality/no-reduce-accumulator-copy": "error",
     "quality/no-widen-then-assert": "error",
@@ -378,8 +419,8 @@
     "prefer-destructuring": "error",
     // Reviewed: enforce as an error, including nursery checks.
     "prefer-exponentiation-operator": "error",
-    // Reviewed prefer-named-capture-group: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "prefer-named-capture-group": "off",
+    // Oxlint owns named capture groups; Biome does not duplicate the check.
+    "prefer-named-capture-group": "error",
     // Reviewed: enforce as an error, including nursery checks.
     "prefer-numeric-literals": "error",
     // Reviewed: enforce as an error, including nursery checks.
@@ -452,16 +493,14 @@
     "import/no-amd": "error",
     // Reviewed import/no-anonymous-default-export: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
     "import/no-anonymous-default-export": "off",
-    // Reviewed import/no-commonjs: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "import/no-commonjs": "off",
+    "import/no-commonjs": "error",
     // Reviewed: enforce as an error, including nursery checks.
     "import/no-cycle": "error",
     // Reviewed import/no-default-export: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
     "import/no-default-export": "off",
     // Reviewed: enforce as an error, including nursery checks.
     "import/no-duplicates": "error",
-    // Reviewed import/no-dynamic-require: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "import/no-dynamic-require": "off",
+    "import/no-dynamic-require": "error",
     // Reviewed: enforce as an error, including nursery checks.
     "import/no-empty-named-blocks": "error",
     // Reviewed: enforce as an error, including nursery checks.
@@ -670,78 +709,48 @@
     "jsdoc/require-yields-description": "error",
     // Reviewed: enforce as an error, including nursery checks.
     "jsdoc/require-yields-type": "error",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/alt-text": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/anchor-ambiguous-text": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/anchor-has-content": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/anchor-is-valid": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/aria-activedescendant-has-tabindex": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/aria-props": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/aria-proptypes": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/aria-role": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/aria-unsupported-elements": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/autocomplete-valid": "off",
+    "jsx-a11y/alt-text": "error",
+    "jsx-a11y/anchor-ambiguous-text": "error",
+    "jsx-a11y/anchor-has-content": "error",
+    "jsx-a11y/anchor-is-valid": "error",
+    "jsx-a11y/aria-activedescendant-has-tabindex": "error",
+    "jsx-a11y/aria-props": "error",
+    "jsx-a11y/aria-proptypes": "error",
+    "jsx-a11y/aria-role": "error",
+    "jsx-a11y/aria-unsupported-elements": "error",
+    "jsx-a11y/autocomplete-valid": "error",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "jsx-a11y/click-events-have-key-events": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "jsx-a11y/control-has-associated-label": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/heading-has-content": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/html-has-lang": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/iframe-has-title": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/img-redundant-alt": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/interactive-supports-focus": "off",
+    "jsx-a11y/heading-has-content": "error",
+    "jsx-a11y/html-has-lang": "error",
+    "jsx-a11y/iframe-has-title": "error",
+    "jsx-a11y/img-redundant-alt": "error",
+    "jsx-a11y/interactive-supports-focus": "error",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "jsx-a11y/label-has-associated-control": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/lang": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/media-has-caption": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/mouse-events-have-key-events": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/no-access-key": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/no-aria-hidden-on-focusable": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/no-autofocus": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/no-distracting-elements": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/no-interactive-element-to-noninteractive-role": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/no-noninteractive-element-interactions": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/no-noninteractive-element-to-interactive-role": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/no-noninteractive-tabindex": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/no-redundant-roles": "off",
+    "jsx-a11y/lang": "error",
+    "jsx-a11y/media-has-caption": "error",
+    "jsx-a11y/mouse-events-have-key-events": "error",
+    "jsx-a11y/no-access-key": "error",
+    "jsx-a11y/no-aria-hidden-on-focusable": "error",
+    "jsx-a11y/no-autofocus": "error",
+    "jsx-a11y/no-distracting-elements": "error",
+    "jsx-a11y/no-interactive-element-to-noninteractive-role": "error",
+    "jsx-a11y/no-noninteractive-element-interactions": "error",
+    "jsx-a11y/no-noninteractive-element-to-interactive-role": "error",
+    "jsx-a11y/no-noninteractive-tabindex": "error",
+    "jsx-a11y/no-redundant-roles": "error",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "jsx-a11y/no-static-element-interactions": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "jsx-a11y/prefer-tag-over-role": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "jsx-a11y/role-has-required-aria-props": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/role-supports-aria-props": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/scope": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "jsx-a11y/tabindex-no-positive": "off",
+    "jsx-a11y/role-supports-aria-props": "error",
+    "jsx-a11y/scope": "error",
+    "jsx-a11y/tabindex-no-positive": "error",
     // nextjs is not the UI runtime/test framework. React/Astro/Rstest/Playwright checks own this surface.
     "nextjs/google-font-display": "off",
     // nextjs is not the UI runtime/test framework. React/Astro/Rstest/Playwright checks own this surface.
@@ -896,8 +905,7 @@
     "react/button-has-type": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/capitalized-calls": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/checked-requires-onchange-or-readonly": "off",
+    "react/checked-requires-onchange-or-readonly": "error",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/display-name": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
@@ -912,8 +920,7 @@
     "react/forbid-dom-props": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/forbid-elements": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/forward-ref-uses-ref": "off",
+    "react/forward-ref-uses-ref": "error",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/function-component-definition": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
@@ -922,8 +929,7 @@
     "react/hook-use-state": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/hooks": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/iframe-missing-sandbox": "off",
+    "react/iframe-missing-sandbox": "error",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/immutability": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
@@ -940,30 +946,23 @@
     "react/jsx-fragments": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/jsx-handler-names": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/jsx-key": "off",
+    "react/jsx-key": "error",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/jsx-max-depth": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/jsx-no-comment-textnodes": "off",
+    "react/jsx-no-comment-textnodes": "error",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/jsx-no-constructed-context-values": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/jsx-no-duplicate-props": "off",
+    "react/jsx-no-duplicate-props": "error",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/jsx-no-literals": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/jsx-no-script-url": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/jsx-no-target-blank": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/jsx-no-undef": "off",
+    "react/jsx-no-script-url": "error",
+    "react/jsx-no-target-blank": "error",
+    "react/jsx-no-undef": "error",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/jsx-no-useless-fragment": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/jsx-pascal-case": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/jsx-props-no-spread-multi": "off",
+    "react/jsx-props-no-spread-multi": "error",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/jsx-props-no-spreading": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
@@ -974,48 +973,37 @@
     "react/no-children-prop": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/no-clone-element": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/no-danger": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/no-danger-with-children": "off",
+    "react/no-danger": "error",
+    "react/no-danger-with-children": "error",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/no-deriving-state-in-effects": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/no-did-mount-set-state": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/no-did-update-set-state": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/no-direct-mutation-state": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/no-find-dom-node": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/no-is-mounted": "off",
+    "react/no-direct-mutation-state": "error",
+    "react/no-find-dom-node": "error",
+    "react/no-is-mounted": "error",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/no-multi-comp": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/no-namespace": "off",
+    "react/no-namespace": "error",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/no-object-type-as-default-prop": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/no-react-children": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/no-redundant-should-component-update": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/no-render-return-value": "off",
+    "react/no-render-return-value": "error",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/no-set-state": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/no-string-refs": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/no-this-in-sfc": "off",
+    "react/no-string-refs": "error",
+    "react/no-this-in-sfc": "error",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/no-unescaped-entities": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/no-unknown-property": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/no-unsafe": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/no-unstable-nested-components": "off",
+    "react/no-unsafe": "error",
+    "react/no-unstable-nested-components": "error",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/no-will-update-set-state": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
@@ -1032,8 +1020,7 @@
     "react/react-in-jsx-scope": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/refs": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/require-render-return": "off",
+    "react/require-render-return": "error",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/rule-suppression": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
@@ -1048,8 +1035,7 @@
     "react/state-in-constructor": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/static-components": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/style-prop-object": "off",
+    "react/style-prop-object": "error",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/syntax": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
@@ -1058,8 +1044,7 @@
     "react/unsupported-syntax": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/use-memo": "off",
-    // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
-    "react/void-dom-elements-no-children": "off",
+    "react/void-dom-elements-no-children": "error",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
     "react/void-use-memo": "off",
     // React Doctor and Biome own React Compiler, accessibility and component contracts; avoid contradictory duplicate diagnostics.
@@ -1121,10 +1106,13 @@
     "typescript/no-base-to-string": "off",
     // Reviewed: enforce as an error, including nursery checks.
     "typescript/no-confusing-non-null-assertion": "error",
-    // Void-returning expression callbacks are the project convention; no-floating-promises separately rejects discarded async work.
-    "typescript/no-confusing-void-expression": "off",
-    // Compatibility mocks intentionally implement legacy browser APIs; stable and experimental adapters must coexist.
-    "typescript/no-deprecated": "off",
+    // A shorthand callback may discard void; capturing a void result must remain an error.
+    "typescript/no-confusing-void-expression": [
+      "error",
+      { "ignoreArrowShorthand": true, "ignoreVoidReturningFunctions": true }
+    ],
+    // Flag references to APIs whose installed declaration is deprecated.
+    "typescript/no-deprecated": "error",
     // Reviewed: enforce as an error, including nursery checks.
     "typescript/no-duplicate-enum-values": "error",
     // Reviewed: enforce as an error, including nursery checks.
@@ -1231,8 +1219,7 @@
     "typescript/no-unsafe-unary-minus": "error",
     // Reviewed: enforce as an error, including nursery checks.
     "typescript/no-useless-default-assignment": "error",
-    // A standalone CLI may need explicit module scope; moduleDetection force also enforces that scope.
-    "typescript/no-useless-empty-export": "off",
+    "typescript/no-useless-empty-export": "error",
     // Compatible with Biome and the TypeScript compiler contract.
     "typescript/no-var-requires": "error",
     // Reviewed: enforce as an error, including nursery checks.
@@ -1609,48 +1596,33 @@
     "vitest/max-expects": "off",
     // Reviewed vitest/max-nested-describe: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
     "vitest/max-nested-describe": "off",
-    // Reviewed vitest/no-alias-methods: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "vitest/no-alias-methods": "off",
-    // Reviewed vitest/no-commented-out-tests: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "vitest/no-commented-out-tests": "off",
-    // Reviewed vitest/no-conditional-expect: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "vitest/no-conditional-expect": "off",
+    "vitest/no-alias-methods": "error",
+    "vitest/no-commented-out-tests": "error",
+    "vitest/no-conditional-expect": "error",
     // Reviewed vitest/no-conditional-in-test: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
     "vitest/no-conditional-in-test": "off",
     // Reviewed vitest/no-conditional-tests: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
     "vitest/no-conditional-tests": "off",
-    // Reviewed vitest/no-disabled-tests: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "vitest/no-disabled-tests": "off",
-    // Reviewed vitest/no-duplicate-hooks: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "vitest/no-duplicate-hooks": "off",
-    // Reviewed vitest/no-focused-tests: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "vitest/no-focused-tests": "off",
+    "vitest/no-disabled-tests": "error",
+    "vitest/no-duplicate-hooks": "error",
+    "vitest/no-focused-tests": "error",
     // Reviewed vitest/no-hooks: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
     "vitest/no-hooks": "off",
-    // Reviewed vitest/no-identical-title: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "vitest/no-identical-title": "off",
-    // Reviewed vitest/no-import-node-test: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "vitest/no-import-node-test": "off",
+    "vitest/no-identical-title": "error",
+    "vitest/no-import-node-test": "error",
     // Reviewed vitest/no-importing-vitest-globals: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
     "vitest/no-importing-vitest-globals": "off",
-    // Reviewed vitest/no-interpolation-in-snapshots: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "vitest/no-interpolation-in-snapshots": "off",
-    // Reviewed vitest/no-large-snapshots: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "vitest/no-large-snapshots": "off",
-    // Reviewed vitest/no-mocks-import: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "vitest/no-mocks-import": "off",
+    "vitest/no-interpolation-in-snapshots": "error",
+    "vitest/no-large-snapshots": "error",
+    "vitest/no-mocks-import": "error",
     // Reviewed vitest/no-restricted-matchers: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
     "vitest/no-restricted-matchers": "off",
     // Reviewed vitest/no-restricted-vi-methods: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
     "vitest/no-restricted-vi-methods": "off",
-    // Reviewed vitest/no-standalone-expect: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "vitest/no-standalone-expect": "off",
-    // Reviewed vitest/no-test-prefixes: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "vitest/no-test-prefixes": "off",
-    // Reviewed vitest/no-test-return-statement: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "vitest/no-test-return-statement": "off",
-    // Reviewed vitest/no-unneeded-async-expect-function: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "vitest/no-unneeded-async-expect-function": "off",
+    "vitest/no-standalone-expect": "error",
+    "vitest/no-test-prefixes": "error",
+    "vitest/no-test-return-statement": "error",
+    "vitest/no-unneeded-async-expect-function": "error",
     // Reviewed vitest/padding-around-after-all-blocks: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
     "vitest/padding-around-after-all-blocks": "off",
     // Reviewed vitest/padding-around-after-each-blocks: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
@@ -1727,8 +1699,7 @@
     "vitest/prefer-to-have-length": "off",
     // Reviewed vitest/prefer-todo: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
     "vitest/prefer-todo": "off",
-    // Reviewed vitest/require-awaited-expect-poll: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "vitest/require-awaited-expect-poll": "off",
+    "vitest/require-awaited-expect-poll": "error",
     // Reviewed vitest/require-hook: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
     "vitest/require-hook": "off",
     // Reviewed vitest/require-local-test-context-for-concurrent-snapshots: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
@@ -1741,16 +1712,11 @@
     "vitest/require-to-throw-message": "off",
     // Top-level Playwright tests are valid; forcing a Vitest grouping API breaks runner-neutral tests.
     "vitest/require-top-level-describe": "off",
-    // Reviewed vitest/valid-describe-callback: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "vitest/valid-describe-callback": "off",
-    // Reviewed vitest/valid-expect: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "vitest/valid-expect": "off",
-    // Reviewed vitest/valid-expect-in-promise: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "vitest/valid-expect-in-promise": "off",
-    // Reviewed vitest/valid-title: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "vitest/valid-title": "off",
-    // Reviewed vitest/warn-todo: Biome/Ultracite owns this convention or rejects the opposite construct; do not add a competing style restriction.
-    "vitest/warn-todo": "off",
+    "vitest/valid-describe-callback": "error",
+    "vitest/valid-expect": "error",
+    "vitest/valid-expect-in-promise": "error",
+    "vitest/valid-title": "error",
+    "vitest/warn-todo": "error",
     // vue is not the UI runtime/test framework. React/Astro/Rstest/Playwright checks own this surface.
     "vue/component-definition-name-casing": "off",
     // vue is not the UI runtime/test framework. React/Astro/Rstest/Playwright checks own this surface.

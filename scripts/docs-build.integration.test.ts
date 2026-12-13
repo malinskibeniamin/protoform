@@ -78,6 +78,7 @@ test('builds missing standalone docs and reuses the complete unchanged artifact'
   try {
     const first = docs.run();
     expect(first.status, first.stdout + first.stderr).toBe(0);
+    writeFileSync(join(docs.directory, '.envrc'), 'not a dotenv input');
     const repeated = docs.run({ npm_lifecycle_event: 'build', npm_lifecycle_script: 'a different parent command' });
     expect(repeated.status, repeated.stdout + repeated.stderr).toBe(0);
     expect(docs.count()).toBe(1);
@@ -107,6 +108,7 @@ test.each([
   'blume.config.ts',
   'bun.lock',
   'untracked.ts',
+  '.env',
   '.env.local',
 ])('rebuilds when dirty input %s changes without a new commit', (path) => {
   const docs = fixture();

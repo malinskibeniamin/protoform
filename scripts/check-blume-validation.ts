@@ -11,7 +11,7 @@ const validationReport = z.object({
 const localExampleWarning =
   'In OpenAPI spec "./openapi.yaml": The spec\'s server http://127.0.0.1:55012 is a local address,';
 
-export function assertBlumeValidation(output: string): void {
+export function assertBlumeValidation(output: string) {
   const { diagnostics, summary } = validationReport.parse(JSON.parse(output));
   const warnings = diagnostics.filter((diagnostic) => diagnostic.severity === 'warning');
   if (

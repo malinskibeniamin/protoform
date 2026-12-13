@@ -24,10 +24,13 @@ const definition = definePrimitive({
   name: 'protoform-rating',
   options: optionSchema,
   controlled: ['value'],
-  state: (options: RatingOptions): { value: number; focused: string | null } => ({
-    value: checkedRating(options.value ?? options.defaultValue ?? 0),
-    focused: null,
-  }),
+  state: (options: RatingOptions) => {
+    const state: { value: number; focused: string | null } = {
+      value: checkedRating(options.value ?? options.defaultValue ?? 0),
+      focused: null,
+    };
+    return state;
+  },
   sync: (options) => (options.value === undefined ? {} : { value: checkedRating(options.value) }),
   api: (context) => {
     const change = createChange(context);

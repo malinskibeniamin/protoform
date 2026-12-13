@@ -133,9 +133,9 @@ The [order review example](../examples/quickjs/README.md) keeps host drafts and 
 
 ## Execution and failure boundary
 
-- Each evaluation has its own worker, WASM module/memory, and QuickJS runtime. Runtime/context cleanup is attempted on failures, including context-creation exceptions; the client terminates the worker after success, failure, abort, or timeout. Prefer the worker client, never the evaluator on the UI thread.
+- Each evaluation has its own worker, WASM module/memory, and QuickJS runtime. The evaluator registers the runtime in a QuickJS disposal scope before creating the context, so a context-creation exception also releases the runtime; the client terminates the worker after success, failure, abort, or timeout. Prefer the worker client, never the evaluator on the UI thread.
 - No host functions or module loader are installed in the guest. It has no DOM, fetch, filesystem, or credentials. The worker itself loads bundled WASM; this is distinct from granting the guest network access.
-- Guest execution has a 50 ms cooperative deadline, an 8 MiB QuickJS heap setting, and a 256 KiB stack setting. These are best-effort engine settings, not total browser-memory or host-stack guarantees.
+- Guest execution has a 50 ms cooperative deadline measured from context readiness, an 8 MiB QuickJS heap setting, and a 256 KiB stack setting. These are best-effort engine settings, not total browser-memory or host-stack guarantees.
 - A fresh `WebAssembly.Memory` starts at 16 MiB and has a separate **32 MiB maximum** (256 and 512 WASM pages). This bounds that module's linear memory independently of QuickJS allocation accounting. It does not bound browser/process memory, host strings, compilation, worker overhead, or concurrent evaluations across forms.
 - A host timer terminates the worker after 5 seconds, including startup and WASM loading. `timeoutMs` accepts 1–10000 ms. Browser scheduling/background throttling can delay timers; this is not a real-time deadline.
 - Source, combined serialized values/field metadata, and serialized output are limited to 16,384 UTF-16 code units; at most 200 explicit fields. Input traversal allows at most 16 levels below the value/metadata roots and 2,000 visited nodes in total. Output size is checked after guest serialization and before returning its result.
@@ -146,7 +146,7 @@ The [order review example](../examples/quickjs/README.md) keeps host drafts and 
 
 The pinned QuickJS 0.32.0 runtime has open reports of [under-enforced heap accounting and host-stack overflow](https://github.com/justjake/quickjs-emscripten/issues/275), and [WASM abort during out-of-memory cleanup](https://github.com/justjake/quickjs-emscripten/issues/257). We do not claim to fix those upstream defects. The separate linear-memory cap uses the version's supported `newVariant(..., { wasmMemory })` API, not the unreleased `maxMemoryBytes` option proposed in [upstream PR 283](https://github.com/justjake/quickjs-emscripten/pull/283).
 
-The evaluator test instantiates real WASM modules and verifies that their actual memories are independent and reject growth past 32 MiB. Browser tests reject an infinite loop, a bounded 40 MiB buffer attempt, and recursion, then successfully evaluate another rule in a fresh worker. These checks demonstrate those failure/recovery paths, not exhaustive denial-of-service resistance. No large allocation stress payloads or browser/process memory ceilings are certified. Review this boundary again before enabling unreviewed code.
+The Chromium evaluator suite instantiates real WASM modules and verifies that their actual memories are independent and reject growth past 32 MiB. Browser tests reject an infinite loop, a bounded 40 MiB buffer attempt, and recursion, then successfully evaluate another rule in a fresh worker. These checks demonstrate those failure/recovery paths, not exhaustive denial-of-service resistance. No large allocation stress payloads or browser/process memory ceilings are certified. Review this boundary again before enabling unreviewed code.
 
 ## Bundlers and CSP
 

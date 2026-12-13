@@ -7,7 +7,7 @@ type DefinedProps<T> = {
 function hasDefinedValues<T extends object>(props: T): props is T & DefinedProps<T> {
   return Reflect.ownKeys(props).every((key) => Reflect.get(props, key) !== undefined);
 }
-export function definedProps<T extends object>(props: T): DefinedProps<T> {
+export function definedProps<T extends object>(props: T) {
   const result = { ...props };
   for (const key of Reflect.ownKeys(result)) {
     if (Reflect.get(result, key) === undefined) {
@@ -15,7 +15,8 @@ export function definedProps<T extends object>(props: T): DefinedProps<T> {
     }
   }
   if (hasDefinedValues(result)) {
-    return result;
+    const defined: DefinedProps<T> = result;
+    return defined;
   }
   throw new TypeError('Could not normalize UI properties.');
 }

@@ -917,7 +917,7 @@
         "useGlobalThis": "error",
         "useGraphqlNamingConvention": "error",
         "useGroupedAccessorPairs": "error",
-        "useImportType": "error",
+        "useImportType": { "level": "error", "options": { "style": "auto" } },
         "useInputName": "error",
         "useLiteralEnumMembers": "error",
         "useLoneExecutableDefinition": "error",
@@ -1233,8 +1233,6 @@
       "includes": [
         "registry/base-nova/protoform/hooks/use-proto-form-tanstack-v2/index.test.tsx",
         "registry/base-nova/protoform/hooks/use-proto-form-tanstack/index.test.tsx",
-        "registry/base-nova/protoform/hooks/use-proto-form-v8/conformance.test.tsx",
-        "registry/base-nova/protoform/hooks/use-proto-form/partial-edit-validation.test.tsx",
         "registry/base-nova/protoform/hooks/use-proto-form/use-proto-form.test.ts"
       ],
       "linter": {
@@ -1265,18 +1263,6 @@
         "rules": {
           "nursery": {
             "noBaseToString": "off"
-          }
-        }
-      }
-    },
-    {
-      // ResizeObserver requires instance methods even though this no-op DOM mock has no state.
-      "includes": ["rstest.shared.setup.ts"],
-      "linter": {
-        "rules": {
-          "nursery": {},
-          "style": {
-            "useThisInClassMethods": "off"
           }
         }
       }
@@ -1466,7 +1452,7 @@
     {
       // Tests are executable specifications: native controls, Node fixtures, and long scenario
       // bodies make the exercised behavior clearer than production abstractions would.
-      "includes": ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "**/*.spec.tsx"],
+      "includes": ["**/*.test.ts", "**/*.test.tsx"],
       "linter": {
         "rules": {
           "complexity": {
@@ -1603,7 +1589,7 @@
     {
       // These workflows are intentionally sequential because each iteration mutates shared
       // browser or request state before the next one starts.
-      "includes": ["e2e/docs-screenshots.spec.ts", "registry/**/lib/protobuf-provider/aip-client-workflow.ts"],
+      "includes": ["registry/**/lib/protobuf-provider/aip-client-workflow.ts"],
       "linter": {
         "rules": {
           "performance": {

@@ -2181,6 +2181,11 @@
           "target": "@lib/quickjs/evaluator.ts"
         },
         {
+          "path": "registry/base-nova/protoform/lib/quickjs/runtime.ts",
+          "type": "registry:lib",
+          "target": "@lib/quickjs/runtime.ts"
+        },
+        {
           "path": "registry/base-nova/protoform/lib/quickjs/worker.ts",
           "type": "registry:lib",
           "target": "@lib/quickjs/worker.ts"

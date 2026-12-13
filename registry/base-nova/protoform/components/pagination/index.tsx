@@ -26,7 +26,7 @@ type PaginationLinkProps = {
   isActive?: boolean;
 } & Pick<React.ComponentProps<typeof Button>, 'size'> &
   React.ComponentProps<'a'>;
-function PaginationLink({ className, isActive, size = 'icon', ...props }: PaginationLinkProps) {
+function PaginationLink({ children, className, isActive, size = 'icon', ...props }: PaginationLinkProps) {
   return (
     <a
       aria-current={isActive === true ? 'page' : undefined}
@@ -34,7 +34,9 @@ function PaginationLink({ className, isActive, size = 'icon', ...props }: Pagina
       data-active={isActive}
       data-slot="pagination-link"
       {...props}
-    />
+    >
+      {children}
+    </a>
   );
 }
 function PaginationPrevious({
