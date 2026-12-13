@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import type { Hash } from 'node:crypto';
 import { createHash } from 'node:crypto';
 import {
+  globSync,
   lstatSync,
   mkdirSync,
   readdirSync,
@@ -15,7 +16,6 @@ import {
 import { delimiter, join } from 'node:path';
 
 const receiptPath = '.tmp/docs-build.json';
-const envFilePattern = /^\.env(?:\.|$)/u;
 const started = performance.now();
 const commandLabels = new Set(['npm_lifecycle_event', 'npm_lifecycle_script', '_', 'SHLVL']);
 const environment = Object.fromEntries(Object.entries(process.env).filter(([name]) => !commandLabels.has(name)));
@@ -72,7 +72,7 @@ function inputsDigest() {
   );
   hash.update(readFileSync(import.meta.filename));
   const sources = git(['ls-files', '--cached', '--others', '--exclude-standard', '-z']).split('\0').filter(Boolean);
-  const envFiles = readdirSync('.').filter((name) => envFilePattern.test(name));
+  const envFiles = globSync(['.env', '.env.*']);
   const inputPaths = [...new Set([...sources, ...envFiles])].sort((left, right) => left.localeCompare(right));
   for (const path of inputPaths) {
     hashPath(hash, path, true);
