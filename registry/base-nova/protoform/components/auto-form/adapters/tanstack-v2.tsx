@@ -407,21 +407,20 @@ export function TanStackV2Engine({
     getFieldInvalid: (path) =>
       (fieldErrors.get(path)?.length ?? 0) > 0 || (nativeFieldErrors.get(path)?.length ?? 0) > 0,
     getValues: () => form.state.values,
-    handleSubmit: (onValid) => (event) => {
+    handleSubmit: (onValid) => async (event) => {
       event.preventDefault();
       setIsAutoFormSubmitting(true);
       validatedValuesRef.current = undefined;
-      form
-        .handleSubmit()
-        .then(async (submitErrors) => {
-          if (submitErrors.length === 0) {
-            await onValid(validatedValuesRef.current ?? form.state.values);
-          }
-        })
-        .catch((error: unknown) => {
-          setSubmitError(error instanceof Error ? error.message : 'Submission failed.');
-        })
-        .finally(() => setIsAutoFormSubmitting(false));
+      try {
+        const submitErrors = await form.handleSubmit();
+        if (submitErrors.length === 0) {
+          await onValid(validatedValuesRef.current ?? form.state.values);
+        }
+      } catch (error) {
+        setSubmitError(error instanceof Error ? error.message : 'Submission failed.');
+      } finally {
+        setIsAutoFormSubmitting(false);
+      }
     },
     isDirty,
     isSubmitting: state.isSubmitting || isAutoFormSubmitting,

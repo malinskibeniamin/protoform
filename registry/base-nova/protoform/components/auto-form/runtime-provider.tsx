@@ -120,7 +120,9 @@ function buildPayloadState<TNativeForm>({
       signal,
     });
     if (isPromiseLike(validationResult)) {
-      Promise.resolve(validationResult).catch(() => undefined);
+      queueMicrotask(async () => {
+        await Promise.allSettled([validationResult]);
+      });
       bestEffort = true;
     } else if (isValidationSuccess(validationResult)) {
       validationSuccess = true;
@@ -294,14 +296,12 @@ function AutoFormPayloadController<TNativeForm>({
   );
 
   const handleJsonTextChange = React.useCallback(
-    (value: string) => {
+    async (value: string) => {
       setJsonEditorText(value);
       try {
         const parsed: unknown = JSON.parse(value);
         setJsonEditorError(undefined);
-        applyPayloadToForm(parsed).catch((error: unknown) => {
-          setJsonEditorError(error instanceof Error ? error.message : 'AutoForm could not apply this payload.');
-        });
+        await applyPayloadToForm(parsed);
       } catch (error) {
         setJsonEditorError(error instanceof Error ? error.message : 'Invalid JSON');
       }
@@ -314,15 +314,13 @@ function AutoFormPayloadController<TNativeForm>({
     setJsonEditorText(payloadText);
   }, [payloadText]);
 
-  const handleFormatJson = React.useCallback(() => {
+  const handleFormatJson = React.useCallback(async () => {
     try {
       const parsed: unknown = JSON.parse(jsonEditorText);
       const formatted = JSON.stringify(parsed, null, 2);
       setJsonEditorText(formatted);
       setJsonEditorError(undefined);
-      applyPayloadToForm(parsed).catch((error: unknown) => {
-        setJsonEditorError(error instanceof Error ? error.message : 'AutoForm could not apply this payload.');
-      });
+      await applyPayloadToForm(parsed);
     } catch (error) {
       setJsonEditorError(error instanceof Error ? error.message : 'Invalid JSON');
     }
@@ -385,11 +383,13 @@ export function AutoFormRuntimeProvider<TNativeForm>({
     const prev = prevValuesRef.current;
     for (const key of Object.keys(watchedValues)) {
       if (watchedValues[key] !== prev[key]) {
-        Promise.resolve()
-          .then(() => onFieldChange(key, watchedValues[key], methods.nativeForm as TNativeForm))
-          .catch((error: unknown) => {
+        queueMicrotask(async () => {
+          try {
+            await onFieldChange(key, watchedValues[key], methods.nativeForm as TNativeForm);
+          } catch (error) {
             methods.setRootError(error instanceof Error ? error.message : 'Field change handler failed.');
-          });
+          }
+        });
       }
     }
     prevValuesRef.current = { ...watchedValues };

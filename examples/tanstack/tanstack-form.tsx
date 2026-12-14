@@ -50,12 +50,14 @@ export function TanStackFormExample({ baseUrl }: { baseUrl?: string }) {
   return (
     <form
       className="space-y-6"
-      onSubmit={(event) => {
+      onSubmit={async (event) => {
         event.preventDefault();
         event.stopPropagation();
-        form.handleSubmit().catch((error: unknown) => {
+        try {
+          await form.handleSubmit();
+        } catch (error) {
           setRootErrors([error instanceof Error ? error.message : 'The request could not be sent.']);
-        });
+        }
       }}
     >
       <FieldGroup>

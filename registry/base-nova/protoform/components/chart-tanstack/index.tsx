@@ -6,7 +6,10 @@ import type { CSSProperties } from 'react';
 import { lazy, Suspense } from 'react';
 import { cn } from '@/registry/base-nova/protoform/lib/utils';
 
-const ChartModule = lazy(() => import('./chart-module').then((module) => ({ default: module.ChartModule })));
+const ChartModule = lazy(async () => {
+  const module = await import('./chart-module');
+  return { default: module.ChartModule };
+});
 
 export type TanStackChartProps<
   TDatum,

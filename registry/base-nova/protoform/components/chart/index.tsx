@@ -12,11 +12,18 @@ import type {
 import { cn } from '@/registry/base-nova/protoform/lib/utils';
 
 type ChartTheme = 'light' | 'dark';
-const RechartsPrimitiveLegend = React.lazy(() => import('recharts').then((module) => ({ default: module.Legend })));
-const RechartsPrimitiveTooltip = React.lazy(() => import('recharts').then((module) => ({ default: module.Tooltip })));
-const RechartsPrimitiveResponsiveContainer = React.lazy(() =>
-  import('recharts').then((module) => ({ default: module.ResponsiveContainer }))
-);
+const RechartsPrimitiveLegend = React.lazy(async () => {
+  const module = await import('recharts');
+  return { default: module.Legend };
+});
+const RechartsPrimitiveTooltip = React.lazy(async () => {
+  const module = await import('recharts');
+  return { default: module.Tooltip };
+});
+const RechartsPrimitiveResponsiveContainer = React.lazy(async () => {
+  const module = await import('recharts');
+  return { default: module.ResponsiveContainer };
+});
 
 const INITIAL_DIMENSION = {
   width: 320,

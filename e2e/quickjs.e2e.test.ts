@@ -23,17 +23,14 @@ test('real WASM worker rejects runaway code, bounded memory pressure, and recurs
         resolve();
       });
     });
-    const rejected = await Promise.all(
+    const outcomes = await Promise.allSettled(
       [
         '() => {while(true){}}',
         '() => {const data = new ArrayBuffer(40 * 1024 * 1024); return {fields:{company:{visible:data.byteLength > 0}}}}',
         '() => {const recurse = () => recurse() + 1; return {fields:{company:{visible:recurse() > 0}}}}',
-      ].map((source) =>
-        evaluateQuickJsInWorker({ ...request, source })
-          .then(() => false)
-          .catch(() => true)
-      )
+      ].map((source) => evaluateQuickJsInWorker({ ...request, source }))
     );
+    const rejected = outcomes.map(({ status }) => status === 'rejected');
     await frame;
     const recovered = await evaluateQuickJsInWorker({ ...request, values: { kind: 'personal' } });
     return { first, recovered, rejected, responsive };
@@ -53,30 +50,29 @@ test('cancellation and watchdog terminate unfinished workers', async ({ page }) 
     const controller = new AbortController();
     const running = evaluateQuickJsInWorker(request, { signal: controller.signal });
     controller.abort();
-    const cancelled = await running
-      .then(() => 'unexpected success')
-      .catch((error: unknown) => {
+    async function rejectionMessage(task: Promise<unknown>) {
+      try {
+        await task;
+        return 'unexpected success';
+      } catch (error) {
         if (!(error instanceof Error)) {
           throw error;
         }
         return error.message;
-      });
-    const timedOut = await evaluateQuickJsInWorker(request, {
-      createWorker: () => {
-        const url = URL.createObjectURL(new Blob(['onmessage = () => {};'], { type: 'text/javascript' }));
-        const worker = new Worker(url);
-        URL.revokeObjectURL(url);
-        return worker;
-      },
-      timeoutMs: 25,
-    })
-      .then(() => 'unexpected success')
-      .catch((error: unknown) => {
-        if (!(error instanceof Error)) {
-          throw error;
-        }
-        return error.message;
-      });
+      }
+    }
+    const cancelled = await rejectionMessage(running);
+    const timedOut = await rejectionMessage(
+      evaluateQuickJsInWorker(request, {
+        createWorker: () => {
+          const url = URL.createObjectURL(new Blob(['onmessage = () => {};'], { type: 'text/javascript' }));
+          const worker = new Worker(url);
+          URL.revokeObjectURL(url);
+          return worker;
+        },
+        timeoutMs: 25,
+      })
+    );
     return [cancelled, timedOut];
   });
   expect(messages).toStrictEqual(['QuickJS evaluation cancelled', 'QuickJS worker timed out']);

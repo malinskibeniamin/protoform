@@ -23,7 +23,7 @@ import { createLibraryService, formExamplesService } from './service.js';
 declare const { describe, expect, test }: typeof import('bun:test');
 
 async function expectConnectCode(action: () => unknown, code: Code) {
-  expect(await captureRejection(Promise.resolve().then(action))).toMatchObject({ code });
+  expect(await captureRejection(Promise.try(action))).toMatchObject({ code });
 }
 
 function captureConnectError(action: () => unknown) {

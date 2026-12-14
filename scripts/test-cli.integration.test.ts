@@ -67,7 +67,7 @@ test('reports SIGINT as an interrupted run, not success or an assertion failure'
     config,
     `export default { root: ${JSON.stringify(directory)}, include: ['fixture.test.ts'], pool: { maxWorkers: 1 }, testEnvironment: 'node', testTimeout: 15000 };`
   );
-  const readySignal = Promise.withResolvers();
+  const readySignal = Promise.withResolvers<undefined>();
   const watcher = watch(directory, (_, filename) => {
     if (filename === 'ready') {
       readySignal.resolve(undefined);
@@ -79,12 +79,10 @@ test('reports SIGINT as an interrupted run, not success or an assertion failure'
   });
   const exited: Promise<unknown[]> = once(runner, 'exit');
   try {
-    await Promise.race([
-      readySignal.promise,
-      exited.then(() => {
-        throw new Error('Runner exited before registering its test');
-      }),
-    ]);
+    const first = await Promise.race([readySignal.promise, exited]);
+    if (first !== undefined) {
+      throw new Error('Runner exited before registering its test');
+    }
     runner.kill('SIGINT');
     const [code, signal] = await exited;
     expect(signal).toBe(null);

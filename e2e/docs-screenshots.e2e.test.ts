@@ -27,11 +27,14 @@ const wideDemoExamples = [
   },
 ] as const;
 async function inOrder<T>(items: readonly T[], execute: (item: T) => Promise<void>) {
-  let sequence = Promise.resolve();
-  for (const item of items) {
-    sequence = sequence.then(() => execute(item));
+  async function runNext(iterator: Iterator<T>) {
+    const next = iterator.next();
+    if (next.done !== true) {
+      await execute(next.value);
+      await runNext(iterator);
+    }
   }
-  await sequence;
+  await runNext(items.values());
 }
 
 interface DocsPage {

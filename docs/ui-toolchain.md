@@ -519,14 +519,13 @@ configuration, about 20% faster. Each figure is five warm runs on a shared machi
 
 ### Biome 2.6.11 additions
 
-Seven new nursery rules run as errors. `noUnknownAtRuleDescriptor` checks CSS descriptors and
+All eight new nursery rules run as errors. `noUnknownAtRuleDescriptor` checks CSS descriptors and
 `usePackageJsonValidOs` checks package metadata. `useRegexIgnoreCase` flags redundant case pairs.
 `noUnsafeMemberAccess`, `useConsistentGenericConstructors`, `usePromiseParamNames` and `useSetHas`
 agree with existing Oxlint checks.
 
-`useAwaitInsteadOfThen` stays off, matching Oxlint's `promise/prefer-await-to-then` decision.
-Synchronous React effects can attach rejection and cleanup handlers to background work while
-returning a teardown function. Requiring `await` there would introduce extra async wrappers.
+`useAwaitInsteadOfThen` requires `await` for promise results and `try`/`catch`/`finally` for error
+handling and cleanup. Biome owns this convention instead of Oxlint's `promise/prefer-await-to-then`.
 
 ### Strictness follow-up (reviewed 2026-12-06)
 

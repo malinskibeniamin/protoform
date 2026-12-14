@@ -131,7 +131,7 @@ function createValidator<Input, Output>(
   const validate: FormValidator<Input> = (values) => {
     const result = schema['~standard'].validate(values, getStandardSchemaOptions(options));
     return isPromiseLike<StandardSchemaV1.Result<Output>>(result)
-      ? Promise.resolve(result).then((resolved) => resultToErrors(resolved, options))
+      ? (async () => resultToErrors(await result, options))()
       : resultToErrors(result, options);
   };
   return validate;

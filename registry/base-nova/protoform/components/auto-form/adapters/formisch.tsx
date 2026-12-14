@@ -229,14 +229,16 @@ export function FormischEngine({ children, defaultValues, onDirtyChange, storage
     focus,
     getFieldInvalid: (path) => [...errors.keys()].some((name) => includesPath(name, [path])),
     getValues: () => getInput(form),
-    handleSubmit: (onValid) => (event) => {
+    handleSubmit: (onValid) => async (event) => {
       event.preventDefault();
       if (form.isSubmitting) {
         return;
       }
-      handleSubmit(form, onValid)().catch((error: unknown) => {
+      try {
+        await handleSubmit(form, onValid)();
+      } catch (error) {
         setErrors(form, { errors: [error instanceof Error ? error.message : 'Submission failed.'] });
-      });
+      }
     },
     isDirty,
     isSubmitting: form.isSubmitting,

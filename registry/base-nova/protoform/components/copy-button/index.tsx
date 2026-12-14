@@ -72,25 +72,28 @@ function CopyButton({
     onCopyChange?.(isCopiedState);
   };
 
-  const handleCopy = (event: React.MouseEvent<HTMLButtonElement>) => {
+  async function copyText(text: string) {
+    setCopyError(undefined);
+    try {
+      await navigator.clipboard.writeText(text);
+      handleIsCopied(true);
+      setTimeout(() => handleIsCopied(false), delay);
+      onCopy?.(text);
+    } catch (error) {
+      setCopyError(error instanceof Error ? error.message : 'Clipboard access failed.');
+      handleIsCopied(false);
+    }
+  }
+
+  const handleCopy = async (event: React.MouseEvent<HTMLButtonElement>) => {
     if (copied === true) {
       return;
     }
-    if (content !== undefined && content !== '') {
-      setCopyError(undefined);
-      navigator.clipboard
-        .writeText(content)
-        .then(() => {
-          handleIsCopied(true);
-          setTimeout(() => handleIsCopied(false), delay);
-          onCopy?.(content);
-        })
-        .catch((error: unknown) => {
-          setCopyError(error instanceof Error ? error.message : 'Clipboard access failed.');
-          handleIsCopied(false);
-        });
-    }
+    const copying = content !== undefined && content !== '' ? copyText(content) : undefined;
     onClick?.(event);
+    if (copying !== undefined) {
+      await copying;
+    }
   };
 
   return (
