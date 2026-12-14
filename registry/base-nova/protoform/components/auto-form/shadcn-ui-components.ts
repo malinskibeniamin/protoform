@@ -46,9 +46,10 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { Heading, Text } from '@/components/ui/typography';
 import type { ProtoformUIComponentMap } from './ui-component-map';
 
-const LazyCalendar = React.lazy(() =>
-  import('@/components/ui/calendar').then((module) => ({ default: module.Calendar }))
-);
+const LazyCalendar = React.lazy(async () => {
+  const module = await import('@/components/ui/calendar');
+  return { default: module.Calendar };
+});
 
 function legacyTestIds(Component: React.ElementType) {
   return function LegacyControl(props: Record<string, unknown>) {

@@ -15,9 +15,19 @@ import { Heading, Text } from '@/components/ui/typography';
 import type { SharedProps } from '@/registry/base-nova/protoform/lib/utils';
 import { cn } from '@/registry/base-nova/protoform/lib/utils';
 
-const JSONCodeEditor = React.lazy(() =>
-  import('./json-code-editor').then((module) => ({ default: module.JSONCodeEditor }))
-);
+const JSONCodeEditor = React.lazy(async () => {
+  const module = await import('./json-code-editor');
+  return { default: module.JSONCodeEditor };
+});
+
+async function notifyJsonCopied() {
+  const { toast } = await import('@/components/ui/toast');
+  toast.add({
+    description: 'The JSON data was copied to your clipboard.',
+    title: 'JSON copied',
+    type: 'success',
+  });
+}
 
 function isJsonValue(value: unknown): value is JSONValue {
   if (value === null || typeof value === 'string' || typeof value === 'boolean' || typeof value === 'number') {
@@ -389,14 +399,14 @@ const JSONField = ({
                   handleFieldChange(path, undefined);
                 }
               }}
-              onCreateOption={(newValue) => {
+              onCreateOption={async (newValue) => {
                 if (customFieldConfig.onCreateOption) {
-                  customFieldConfig
-                    .onCreateOption(newValue, path, handleFieldChange)
-                    .then(() => setOptionError(undefined))
-                    .catch((error: unknown) => {
-                      setOptionError(error instanceof Error ? error.message : 'Could not create the option.');
-                    });
+                  try {
+                    await customFieldConfig.onCreateOption(newValue, path, handleFieldChange);
+                    setOptionError(undefined);
+                  } catch (error) {
+                    setOptionError(error instanceof Error ? error.message : 'Could not create the option.');
+                  }
                 } else {
                   const newOption = { label: newValue, value: newValue };
                   customFieldConfig.options.push(newOption);
@@ -811,16 +821,8 @@ const JSONField = ({
           <>
             <CopyButton
               content={JSON.stringify(value, null, 2)}
-              onCopy={() => {
-                import('@/components/ui/toast')
-                  .then(({ toast }) => {
-                    toast.add({
-                      description: 'The JSON data was copied to your clipboard.',
-                      title: 'JSON copied',
-                      type: 'success',
-                    });
-                  })
-                  .catch(() => undefined);
+              onCopy={async () => {
+                await Promise.allSettled([notifyJsonCopied()]);
               }}
               size="sm"
               type="button"

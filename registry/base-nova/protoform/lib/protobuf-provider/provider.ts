@@ -1036,7 +1036,7 @@ function validateProtoValues<Desc extends DescMessage>(
 ) {
   const result = validateFormValuesAgainstProtoSchema(desc, values, schema, options);
   if (result instanceof Promise) {
-    return result.then((resolved) => mapResultToSchemaValidation<Desc>(resolved));
+    return (async () => mapResultToSchemaValidation<Desc>(await result))();
   }
   return mapResultToSchemaValidation<Desc>(result);
 }

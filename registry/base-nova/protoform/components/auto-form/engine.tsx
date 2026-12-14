@@ -4,6 +4,28 @@ import React from 'react';
 
 import type { SchemaValidationError } from './core-types';
 
+function acquireSubmission(inFlightRef: React.RefObject<boolean>) {
+  if (inFlightRef.current) {
+    return;
+  }
+  inFlightRef.current = true;
+  return function release() {
+    inFlightRef.current = false;
+  };
+}
+
+export async function submitOnce<T>(inFlightRef: React.RefObject<boolean>, submit: () => Promise<T>) {
+  const release = acquireSubmission(inFlightRef);
+  if (!release) {
+    return false;
+  }
+  try {
+    return await submit();
+  } finally {
+    release();
+  }
+}
+
 export interface AutoFormFieldController {
   errors: string[];
   name: string;

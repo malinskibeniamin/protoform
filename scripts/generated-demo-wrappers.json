@@ -111,6 +111,6 @@
   "ssr-hydration.tsx": "fca922f796ffd79ab00eb75a8b8f388ae7ea008085815bef2431c01dbae9824a",
   "standard-schema.tsx": "38a42a2ec06c0b86e2e5d708c749c39d9a6af4f1d932e4dec9cdbfa69ee2ceda",
   "stepper.tsx": "7573bb4212dd53c010268c177d3d5dcbf88ae32040f0da8e98caf85ca21702cf",
-  "tanstack-form.tsx": "c32677356dbcf50b0f171349839be1fd8331697b44badf3866f9222263642d18",
+  "tanstack-form.tsx": "ec6b43e7b76b141044ecf68961b1b9000941e22652cf7cacca6a4d42df303dd8",
   "untrusted-input.tsx": "396b86814dd0fcf19c283132361301cc2f7d10a2bf073f7afbe46af196c788f9"
 }

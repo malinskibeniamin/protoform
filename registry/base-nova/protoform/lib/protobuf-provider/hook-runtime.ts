@@ -1019,8 +1019,7 @@ export interface NormalizedProtoIssue {
 }
 
 export type NormalizedProtoValidationResult<Output> =
-  | StandardSchemaV1.SuccessResult<Output>
-  | { readonly issues: readonly NormalizedProtoIssue[] };
+  StandardSchemaV1.SuccessResult<Output> | { readonly issues: readonly NormalizedProtoIssue[] };
 
 export interface ProtoValidationContext {
   validationMask?: FieldMask | undefined;
@@ -1322,9 +1321,13 @@ export function validateFormValuesAgainstProtoSchema<Desc extends DescMessage>(
     const validationResult = schema['~standard'].validate(message);
 
     if (validationResult instanceof Promise) {
-      return validationResult
-        .then((result) => normalizeValidationResult(desc, values, result, message, context))
-        .catch((error: unknown) => toFailureResult(error));
+      return (async () => {
+        try {
+          return normalizeValidationResult(desc, values, await validationResult, message, context);
+        } catch (error) {
+          return toFailureResult(error);
+        }
+      })();
     }
 
     return normalizeValidationResult(desc, values, validationResult, message, context);

@@ -350,12 +350,14 @@ export function TanStackEngine({ children, defaultValues, formOptions, values, o
     getFieldInvalid: (path) =>
       (state.fieldMeta[path]?.errors.length ?? 0) > 0 || (fieldErrors.get(path)?.length ?? 0) > 0,
     getValues: () => form.state.values,
-    handleSubmit: (onValid) => (event) => {
+    handleSubmit: (onValid) => async (event) => {
       event.preventDefault();
       submitRef.current = onValid;
-      Promise.resolve(form.handleSubmit()).catch((error: unknown) => {
+      try {
+        await form.handleSubmit();
+      } catch (error) {
         setSubmitError(error instanceof Error ? error.message : 'Submission failed.');
-      });
+      }
     },
     isDirty,
     isSubmitting: state.isSubmitting,

@@ -43,7 +43,7 @@
     },
     {
       "path": "registry/base-nova/protoform/lib/quickjs/worker.ts",
-      "content": "import { evaluateQuickJs } from './evaluator';\n\nglobalThis.addEventListener('message', (event: MessageEvent<unknown>) => {\n  evaluateQuickJs(event.data)\n    .then((presentation) => {\n      globalThis.postMessage({ ok: true, presentation }, { transfer: [] });\n    })\n    .catch(() => {\n      globalThis.postMessage({ ok: false }, { transfer: [] });\n    });\n});\n",
+      "content": "import { evaluateQuickJs } from './evaluator';\n\nglobalThis.addEventListener('message', async (event: MessageEvent<unknown>) => {\n  try {\n    const presentation = await evaluateQuickJs(event.data);\n    globalThis.postMessage({ ok: true, presentation }, { transfer: [] });\n  } catch {\n    globalThis.postMessage({ ok: false }, { transfer: [] });\n  }\n});\n",
       "type": "registry:lib",
       "target": "@lib/quickjs/worker.ts"
     },

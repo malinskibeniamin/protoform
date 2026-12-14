@@ -16,6 +16,7 @@ import {
 import type { AutoFormDiagnostic } from './configuration';
 import { inspectAutoFormConfiguration } from './configuration';
 import type { AutoFormEngine } from './engine';
+import { submitOnce } from './engine';
 import {
   ArrayElementWrapper,
   ArrayWrapper,
@@ -234,7 +235,7 @@ function AutoFormContent<T extends Record<string, unknown>, TNativeForm, TCustom
 }: AutoFormContentProps<T, TNativeForm, TCustomFieldType>) {
   const testIdPrefix = resolveAutoFormTestIdPrefix(testId);
   const submitControllerRef = React.useRef<AbortController | undefined>(undefined);
-  const submissionInFlightRef = React.useRef(false);
+  const submissionInFlightRef = React.useRef<boolean>(false);
   const validationControllerRef = React.useRef<AbortController | undefined>(undefined);
   const initializedFormRef = React.useRef<unknown>(undefined);
   const advancedFields = mergeFieldOverrides(resolvedSchema.parsedSchema.fields, fieldConfigOverrides);
@@ -317,11 +318,14 @@ function AutoFormContent<T extends Record<string, unknown>, TNativeForm, TCustom
       return;
     }
     const controller = beginValidation();
-    const result = await validateWithProvider(valuesToValidate, controller.signal);
-    if (controller.signal.aborted) {
-      return;
+    try {
+      const result = await validateWithProvider(valuesToValidate, controller.signal);
+      if (!controller.signal.aborted) {
+        engine.setValidationErrors(result.success ? [] : result.errors);
+      }
+    } catch (error) {
+      engine.setRootError(error instanceof Error ? error.message : 'Validation failed.');
     }
-    engine.setValidationErrors(result.success ? [] : result.errors);
   }
 
   const runLifecycleValidationEffect = React.useEffectEvent(runLifecycleValidation);
@@ -333,11 +337,9 @@ function AutoFormContent<T extends Record<string, unknown>, TNativeForm, TCustom
     previousLifecycleValuesRef.current = engine.values;
     const lifecycleMode = hasSubmittedRef.current ? revalidationMode : validationMode;
     if (lifecycleMode === 'change') {
-      runLifecycleValidationEffect(engine.values).catch((error: unknown) => {
-        engine.setRootError(error instanceof Error ? error.message : 'Validation failed.');
-      });
+      React.startTransition(() => runLifecycleValidationEffect(engine.values));
     }
-  }, [engine.setRootError, engine.values, revalidationMode, validationMode]);
+  }, [engine.values, revalidationMode, validationMode]);
 
   function routeToFirstStepError() {
     if (!stepper) {
@@ -406,14 +408,8 @@ function AutoFormContent<T extends Record<string, unknown>, TNativeForm, TCustom
     }
   }
 
-  async function handleSubmit(submittedValues: Record<string, unknown>) {
-    if (submissionInFlightRef.current) {
-      return false;
-    }
-    submissionInFlightRef.current = true;
-    return await runSubmission(submittedValues).finally(() => {
-      submissionInFlightRef.current = false;
-    });
+  function handleSubmit(submittedValues: Record<string, unknown>) {
+    return submitOnce(submissionInFlightRef, () => runSubmission(submittedValues));
   }
 
   async function runSubmission(submittedValues: Record<string, unknown>) {
@@ -571,12 +567,10 @@ function AutoFormContent<T extends Record<string, unknown>, TNativeForm, TCustom
   function renderFormContent(content: React.ReactNode) {
     const elementProps = {
       ...formProps,
-      onBlurCapture: (event: React.FocusEvent<HTMLFormElement>) => {
+      onBlurCapture: async (event: React.FocusEvent<HTMLFormElement>) => {
         formOnBlurCapture?.(event);
         if (activeValidationMode() === 'blur') {
-          runLifecycleValidation(engine.getValues()).catch((error: unknown) => {
-            engine.setRootError(error instanceof Error ? error.message : 'Validation failed.');
-          });
+          await runLifecycleValidation(engine.getValues());
         }
       },
       testId: testIdPrefix,

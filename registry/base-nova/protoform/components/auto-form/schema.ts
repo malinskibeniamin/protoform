@@ -127,8 +127,7 @@ export function mergeFieldOverrides<TCustom extends string = never>(
 }
 
 export type ValidatedFormValues =
-  | { success: true; data: Record<string, unknown> }
-  | Extract<SchemaValidation, { success: false }>;
+  { success: true; data: Record<string, unknown> } | Extract<SchemaValidation, { success: false }>;
 
 export function normalizeSchemaValidation(result: SchemaValidation) {
   if (!result.success) {

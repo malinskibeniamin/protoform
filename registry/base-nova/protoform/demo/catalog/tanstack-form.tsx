@@ -36,15 +36,17 @@ export function TanstackFormDemo() {
       <Badge variant="primary-inverted">TanStack Form interop</Badge>
       <form
         className="space-y-6"
-        onSubmit={(event) => {
+        onSubmit={async (event) => {
           event.preventDefault();
           event.stopPropagation();
           setSubmittedValue(undefined);
           setSubmissionError(undefined);
-          form.handleSubmit().catch((error: unknown) => {
+          try {
+            await form.handleSubmit();
+          } catch (error) {
             const message = errorMessage(error);
             setSubmissionError(message !== undefined && message !== '' ? message : 'Submission failed. Try again.');
-          });
+          }
         }}
       >
         <form.Field name="email">

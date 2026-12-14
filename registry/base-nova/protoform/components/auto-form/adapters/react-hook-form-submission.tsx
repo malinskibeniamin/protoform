@@ -4,6 +4,7 @@ import { useRef, useSyncExternalStore } from 'react';
 import type { FormProps } from 'react-hook-form';
 import { Form, useFormContext } from 'react-hook-form';
 import type { AutoFormFormRenderProps } from '../auto-form-core';
+import { submitOnce } from '../engine';
 
 type FormValues = Record<string, unknown>;
 
@@ -26,7 +27,7 @@ export function ReactHookFormSubmission({
   options,
 }: AutoFormFormRenderProps & { options: AutoFormSubmissionProps }) {
   const form = useFormContext<FormValues, unknown, FormValues>();
-  const inFlightRef = useRef<boolean>(false);
+  const submissionInFlightRef = useRef<boolean>(false);
   const mounted = useSyncExternalStore(
     subscribeToHydration,
     () => true,
@@ -70,16 +71,12 @@ export function ReactHookFormSubmission({
           noValidate={options.noValidate ?? mounted}
           onSubmit={async (event) => {
             event.preventDefault();
-            if (inFlightRef.current) {
-              return;
-            }
-            inFlightRef.current = true;
             const requestSubmit: (...args: Parameters<typeof submit>) => unknown = submit;
-            await Promise.resolve(requestSubmit(event))
-              .catch(reportSubmissionError)
-              .finally(() => {
-                inFlightRef.current = false;
-              });
+            try {
+              await submitOnce(submissionInFlightRef, () => Promise.resolve(requestSubmit(event)));
+            } catch (error) {
+              reportSubmissionError(error);
+            }
           }}
         >
           {children}

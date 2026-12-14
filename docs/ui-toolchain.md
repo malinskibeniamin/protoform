@@ -12,7 +12,7 @@ conformance, browser, registry-consumer and documentation tests.
 | Ultracite    | 8.3.2            | Shared conventions and safe edit hooks               |
 | Landmines    | 0.1.1            | Tests, module boundaries, comments and inference     |
 | Lintmax      | 0.1.109 profile  | Selected checks enforced in the existing Oxlint pass |
-| Biome        | 2.6.10           | General linting and source formatting                |
+| Biome        | 2.6.11           | General linting and source formatting                |
 | Oxlint       | 1.96.0           | Additional syntax, import, promise and test checks   |
 | tsrs         | 7.1.0-beta.tsrs8 | Strict source/test checks; type-aware Oxlint runner  |
 | Oxfmt        | 0.81.0           | Astro/Markdown/YAML formatting                       |
@@ -517,10 +517,20 @@ On this repository, `biome check .` averaged 20.7 s on 2.6.10 and 25.9 s on 2.6.
 configuration, about 20% faster. Each figure is five warm runs on a shared machine (18.7–23.4 s and
 24.7–27.5 s). With the 21 new error rules it averaged 19.7 s.
 
+### Biome 2.6.11 additions
+
+All eight new nursery rules run as errors. `noUnknownAtRuleDescriptor` checks CSS descriptors and
+`usePackageJsonValidOs` checks package metadata. `useRegexIgnoreCase` flags redundant case pairs.
+`noUnsafeMemberAccess`, `useConsistentGenericConstructors`, `usePromiseParamNames` and `useSetHas`
+agree with existing Oxlint checks.
+
+`useAwaitInsteadOfThen` requires `await` for promise results and `try`/`catch`/`finally` for error
+handling and cleanup. Biome owns this convention instead of Oxlint's `promise/prefer-await-to-then`.
+
 ### Strictness follow-up (reviewed 2026-12-06)
 
-The current npm stable tags are Biome 2.6.10, Ultracite 8.3.2, Blume 2.2.7 and React Doctor
-0.9.23; all four are already pinned. This follow-up adds enforcement rather than changing
+At review time, the npm stable tags were Biome 2.6.10, Ultracite 8.3.2, Blume 2.2.7 and React Doctor
+0.9.23; all four were already pinned. This follow-up adds enforcement rather than changing
 dependency versions or switching presets.
 
 - `noMisusedSpread` and `noYamlEmptyMapValues` run without waivers. A checked `JSONValue[]` annotation

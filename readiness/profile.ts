@@ -48,11 +48,7 @@ export interface ExcludedRequirement extends RequirementBase {
 }
 
 export type ReadinessRequirement =
-  | ExcludedRequirement
-  | MissingRequirement
-  | OptionalRequirement
-  | PlannedRequirement
-  | VerifiedRequirement;
+  ExcludedRequirement | MissingRequirement | OptionalRequirement | PlannedRequirement | VerifiedRequirement;
 
 export interface ReadinessSummary {
   applicable: number;
