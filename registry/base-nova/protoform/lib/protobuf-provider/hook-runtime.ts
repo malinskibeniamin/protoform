@@ -1019,8 +1019,7 @@ export interface NormalizedProtoIssue {
 }
 
 export type NormalizedProtoValidationResult<Output> =
-  | StandardSchemaV1.SuccessResult<Output>
-  | { readonly issues: readonly NormalizedProtoIssue[] };
+  StandardSchemaV1.SuccessResult<Output> | { readonly issues: readonly NormalizedProtoIssue[] };
 
 export interface ProtoValidationContext {
   validationMask?: FieldMask | undefined;

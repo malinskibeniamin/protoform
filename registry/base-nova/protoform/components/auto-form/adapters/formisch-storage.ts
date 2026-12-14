@@ -8,9 +8,7 @@ type Values = Record<string, unknown>;
 type Segment = string | number;
 const ARRAY_INDEX = /^\d+$/u;
 type Storage =
-  | { kind: 'leaf' }
-  | { kind: 'array'; item: Storage }
-  | { kind: 'object'; entries: Record<string, Storage> };
+  { kind: 'leaf' } | { kind: 'array'; item: Storage } | { kind: 'object'; entries: Record<string, Storage> };
 
 function fieldStorage(field: ParsedField): Storage;
 function fieldStorage(field: ParsedField) {
